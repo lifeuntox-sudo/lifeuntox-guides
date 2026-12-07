@@ -55,7 +55,6 @@ Eggs carry more marketing per square inch than almost anything in the store, so 
 **The label line:** "Pasture-raised" with a [Certified Humane stamp](https://certifiedhumane.org/range-requirements/), which means at least 2.5 acres for every 1,000 hens, or 108 square feet each.
 
 :::promo
-![Untox: healthier swaps, right on your list. A better-graded pick for anything below an A.](assets/banners/untox-founding-promo-1.jpg)
 That was one aisle. A full cart holds dozens of packages like it, and every one is written to sell.
 
 So we built Untox, an iPhone app we have been working on for months. It shows you the cleaner pick for anything you buy, in seconds.
@@ -148,7 +147,6 @@ You do not have to switch every brand this week. Change the aisles you buy from 
 Every brand you switch is one less label to second-guess next week. Start with the egg carton on your next trip, and let the rest of the cart follow.
 
 :::cta You have the brands for 5 aisles. Get the rest before the doors close.
-![Untox: add it, grade it, swap it. Three app screens: a weekly shop, a list summary and healthier swaps for a cereal.](assets/banners/untox-founding-cta-1.jpg)
 Here is the quiet truth. This guide covers 5 aisles, but your store has dozens more, each full of good marketing.
 
 You can keep reading cartons in the aisle, or keep buying the same brands and hoping. Neither one gives you your evenings back.

@@ -55,7 +55,6 @@ These four brands publish that an outside lab tests their coffee for mold toxins
 **Price tier:** premium, about $29 for a 12-ounce bag.
 
 :::promo
-![Untox: healthier swaps, right on your list. A better-graded pick for anything below an A.](assets/banners/untox-founding-promo-1.jpg)
 That was one bag of coffee. Your cart holds dozens more products, and almost none of them tell you the whole story.
 
 So we built Untox, an iPhone app we have been working on for months. It shows you the healthier pick for what you already buy, in seconds.
@@ -185,7 +184,6 @@ You do not have to change your whole routine. Check the bag you already own, the
 One bag is all it takes to start. Check the one in your cupboard tonight, and make tomorrow's cup the first clean one.
 
 :::cta You fixed your coffee. Now fix the rest of the cart before the doors close.
-![Untox: add it, grade it, swap it. Three app screens: a weekly shop, a list summary and healthier swaps for a cereal.](assets/banners/untox-founding-cta-1.jpg)
 Here is the quiet truth. Coffee is one product, and checking it took a whole guide. Your cart holds dozens more.
 
 You could spend your evenings reading labels and lab reports. Or you could keep buying the same things and hope.

@@ -55,7 +55,6 @@ These are the treat kids ask for by name, so they are the easiest place to start
 **The label line:** high fructose corn syrup and "artificial flavor" are both missing.
 
 :::promo
-![Untox: healthier swaps, right on your list. A better-graded pick for anything below an A.](assets/banners/untox-founding-promo-1.jpg)
 That was one swap. Your weekly shop holds dozens more, and nobody has hours to research every aisle.
 
 So we built Untox, an iPhone app we have been working on for months. It finds the cleaner swap for anything you buy, in seconds.
@@ -167,7 +166,6 @@ You do not need to change everything this week. Start with one swap, and the res
 Every box you swap is one less label to argue with. Start with the item your kids eat most, and make that one change on your next grocery run.
 
 :::cta You have 8 cleaner swaps. Get the rest before the doors close.
-![Untox: add it, grade it, swap it. Three app screens: a weekly shop, a list summary and healthier swaps for a cereal.](assets/banners/untox-founding-cta-1.jpg)
 Here is the quiet truth. This guide covers 8 lunchbox staples, but your weekly shop holds dozens more.
 
 You can keep flipping boxes in the aisle, or keep buying the same things and hoping. Neither one gives you your evenings back.

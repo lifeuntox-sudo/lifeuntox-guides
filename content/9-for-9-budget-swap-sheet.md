@@ -55,7 +55,6 @@ Rotisserie chicken feels like the healthy shortcut, which is why this swap matte
 **The budget truth:** one organic bird costs more than the $4.99 rotisserie, but it feeds you twice. Roast it Sunday, eat it Monday, and boil the bones for broth.
 
 :::promo
-![Untox: healthier swaps, right on your list. A better-graded pick for anything below an A.](assets/banners/untox-founding-promo-1.jpg)
 That was one item. Your cart holds dozens more, and each one takes 10 minutes of label reading to get right.
 
 So we built Untox, an iPhone app we have been working on for months. It finds the cleaner pick for the brands you already buy.
@@ -204,7 +203,6 @@ You do not have to switch all 9 this week. Start with what you buy most often, a
 Every swap you make is one less label to second-guess next week. Start with the three items you buy most, and let the rest of the cart follow.
 
 :::cta You have the swaps for 9 items. Get the rest of your cart before the doors close.
-![Untox: add it, grade it, swap it. Three app screens: a weekly shop, a list summary and healthier swaps for a cereal.](assets/banners/untox-founding-cta-1.jpg)
 Here is the quiet truth. This sheet covers 9 items, but your weekly shop has dozens more, each one written to sell.
 
 You can keep reading labels in the aisle, or keep buying the same brands and hoping. Neither one gives you your evenings back.

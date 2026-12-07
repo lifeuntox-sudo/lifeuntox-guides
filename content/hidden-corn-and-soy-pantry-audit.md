@@ -148,7 +148,6 @@ Tick these off as you go. Print this page and keep it on the fridge door.
 Each clean swap you keep is one less label you ever have to read again. Within a month, your regular shop quietly takes care of itself. Start with the bottle of oil next to your stove tonight.
 
 :::cta You know where corn and soy hide. Now let Untox check the rest.
-![Untox app: add it, grade it, swap it. A grocery list graded item by item, with a cleaner swap for each low-scoring product.](assets/banners/untox-app-cta-1.jpg)
 Here is the quiet truth. This checklist covers two crops, but your cart holds hundreds of ingredients.
 
 And brands change their recipes without telling you. The jar you checked in spring can carry a new oil by fall.
