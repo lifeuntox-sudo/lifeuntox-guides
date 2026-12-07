@@ -21,6 +21,11 @@ const PARTNER_PLACEMENTS = false;
 // both at the user's request. Guides keep their :::gate lines either way.
 const EMAIL_GATE = true;
 
+// Untox app boxes (guides with `placements: untox`). false = the build leaves out both
+// boxes (:::promo and :::cta) on every Untox guide; the blocks stay in the Markdown.
+// Switched off 2026-12-07 at the user's request, until they say otherwise.
+const UNTOX_PLACEMENTS = false;
+
 // Untox app placements (guides with `placements: untox`). One place for every guide:
 //   calendar: the date tile in the first box (:::promo): month, day and a short note.
 //             Left out automatically once the day after `date` has passed, or set it to null.
@@ -55,4 +60,4 @@ function siteUrl() {
   return u.replace(/\/+$/, '');
 }
 
-module.exports = { ROOT, SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, COVERS_DIR, DEFAULT_SITE_URL, PARTNER_PLACEMENTS, EMAIL_GATE, UNTOX, loadEnv, siteUrl };
+module.exports = { ROOT, SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, COVERS_DIR, DEFAULT_SITE_URL, PARTNER_PLACEMENTS, EMAIL_GATE, UNTOX_PLACEMENTS, UNTOX, loadEnv, siteUrl };

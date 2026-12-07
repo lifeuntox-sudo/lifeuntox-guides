@@ -18,7 +18,7 @@
 //   ![alt](assets/banners/x.jpg) a line holding only an image. Inside :::promo or
 //                                :::cta it is the banner ad, linked to the button URL.
 
-const { PARTNER_PLACEMENTS, UNTOX } = require('./config');
+const { PARTNER_PLACEMENTS, UNTOX_PLACEMENTS, UNTOX } = require('./config');
 const { imageSize } = require('./images');
 const LOGO = imageSize('assets/notoxchef-logo.png') || { width: 512, height: 512 };   // the NOTOXCHEF logo shown in the promo mark
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -199,7 +199,7 @@ function renderBlock(n, ctx) {
     case 'checks': return `<div class="checks">${n.items.map(i => `<span>${inline(i)}</span>`).join('')}</div>`;
     case 'buy': return `<div class="buy"><b>Where to buy:</b> ${body(c, ctx)}</div>`;
     case 'promo': {
-      if (ctx.app) return untoxPromo(c, ctx);
+      if (ctx.app) return UNTOX_PLACEMENTS ? untoxPromo(c, ctx) : '';
       if (ctx.partner === false) return '';
       const { rest: afterButton, label, url } = splitButton(c);
       const href = url || ctx.partner1 || 'https://notoxchef.com';
@@ -211,7 +211,7 @@ function renderBlock(n, ctx) {
         `<a class="btn btn-solid" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop NOTOXCHEF')}</a>\n</div>`;
     }
     case 'cta': {
-      if (ctx.app) return untoxCta(n, c, ctx);
+      if (ctx.app) return UNTOX_PLACEMENTS ? untoxCta(n, c, ctx) : '';
       if (ctx.partner === false) return '';
       const { rest: afterButton, label, url } = splitButton(c);
       const href = url || ctx.partner2 || 'https://notoxchef.com';
