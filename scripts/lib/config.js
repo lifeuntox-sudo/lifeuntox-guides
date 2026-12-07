@@ -17,9 +17,9 @@ const DEFAULT_SITE_URL = 'https://guides.lifeuntox.com';
 const PARTNER_PLACEMENTS = false;
 
 // Email gate. true = everything after :::gate is blurred until the reader subscribes.
-// false = every guide renders fully unlocked (switched off 2026-11-27 at the user's
-// request, until they say otherwise). Guides keep their :::gate lines either way.
-const EMAIL_GATE = false;
+// false = every guide renders fully unlocked. Switched off 2026-11-27, back on 2026-12-07,
+// both at the user's request. Guides keep their :::gate lines either way.
+const EMAIL_GATE = true;
 
 // Untox app placements (guides with `placements: untox`). One place for every guide:
 //   calendar: the date tile in the first box (:::promo): month, day and a short note.

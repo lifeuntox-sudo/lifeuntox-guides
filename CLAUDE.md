@@ -224,7 +224,7 @@ Both pages get their header and footer from `nav.json` at build time (`{{HEADER}
 
 ### Email gate switch
 
-`EMAIL_GATE` in `scripts/lib/config.js` is currently **false** (switched off on 2026-11-27 at the user's request, until they say otherwise): every guide renders already unlocked (`<body class="unlocked">`, the content without `aria-hidden`), so the full text shows with no blur and no email form. The gate markup stays in the page, hidden by the `.unlocked` rules, so the page script, the phone step and the disclosure line keep working, and guides keep their `:::gate` lines (check-guide still requires them). Set it to true and rebuild to bring the gate back on every guide. Note: a `npm run dev` started before a config change keeps rebuilding `site/` with the old setting; restart it, or deploy from a fresh build.
+`EMAIL_GATE` in `scripts/lib/config.js` is currently **true** (switched off on 2026-11-27, back on 2026-12-07, both at the user's request): everything after `:::gate` is blurred until the reader subscribes. When false, every guide renders already unlocked (`<body class="unlocked">`, the content without `aria-hidden`), so the full text shows with no blur and no email form; the gate markup stays in the page, hidden by the `.unlocked` rules, so the page script, the phone step and the disclosure line keep working, and guides keep their `:::gate` lines either way (check-guide still requires them). Note: a `npm run dev` started before a config change keeps rebuilding `site/` with the old setting; restart it, or deploy from a fresh build.
 
 ### Sponsor placements switch
 
