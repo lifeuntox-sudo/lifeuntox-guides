@@ -220,7 +220,8 @@ function sponsorBox(kind, n, c, ctx) {
     return `<div class="promo${ad ? ' has-ad sponsor' : ''}${t.cls}">\n${ad ? ad + '\n' : ''}${t.decor}${mark}\n${renderNodes(rest, ctx)}\n` +
       `<a class="btn btn-solid" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop ' + ctx.sponsor)}</a>\n</div>`;
   }
-  return `<div class="cta${ad ? ' has-ad' : ''}${t.cls}">\n${t.decor}${ad ? ad + '\n' : ''}${n.arg ? `<h3>${inline(n.arg)}</h3>\n` : ''}${renderNodes(rest, ctx)}\n` +
+  // Like the promo: with an ad, the baubles hang from the ad's bottom edge so they never cover its headline.
+  return `<div class="cta${ad ? ' has-ad sponsor' : ''}${t.cls}">\n${ad ? ad + '\n' : ''}${t.decor}${n.arg ? `<h3>${inline(n.arg)}</h3>\n` : ''}${renderNodes(rest, ctx)}\n` +
     `<a class="btn" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop ' + ctx.sponsor)}</a>\n` +
     `<small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>\n</div>`;
 }

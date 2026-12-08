@@ -1,0 +1,30 @@
+{
+  "style": "Bright, natural-light editorial farm and food photograph for a calm, warm wellness guide, cream (#faf8f3), soft greens and warm wood tones, soft daylight, realistic, magazine style, gentle shadows, no clutter. Every package, box, bag, label and sign is plain and unprinted: no brand names, no logos, no words. No text anywhere in the image.",
+  "images": [
+    {
+      "name": "pasture",
+      "aspect": "3:2",
+      "prompt": "A family-run regenerative cattle farm in early morning light: a small herd of red and black cattle grazing tall, varied green grass and clover in a fenced paddock, a portable electric fence line, rolling hills and a simple red barn in the distance, dew on the grass. Peaceful, honest, real farm. No text, no logos, no signs."
+    },
+    {
+      "name": "rancher",
+      "aspect": "3:2",
+      "prompt": "A friendly rancher in a worn canvas jacket and cap talking with a customer holding a small notebook at a wooden farm gate, a pasture with grazing cattle behind them, warm late-afternoon light. Natural, candid moment, both smiling. No text, no logos, no signs."
+    },
+    {
+      "name": "chickens",
+      "aspect": "3:2",
+      "prompt": "One single full-frame photograph, edge to edge, no borders or panels. Pasture-raised chickens foraging in green grass and clover in front of a movable wooden-and-wire chicken shelter on wheels on an open pasture, rolling hills behind, soft morning sun. Healthy brown and white birds, a real working farm. No people. No text, no logos."
+    },
+    {
+      "name": "freezer",
+      "aspect": "3:2",
+      "prompt": "A chest freezer open in a tidy farmhouse utility room, neatly stacked with plain white butcher paper parcels and clear vacuum-sealed packs of beef cuts and whole chickens, organised in labeled-looking but blank rows, a clipboard on top. Bright, satisfying, organised. Plain paper with no writing. No text, no logos."
+    },
+    {
+      "name": "christmas",
+      "aspect": "3:2",
+      "prompt": "One single continuous photograph, not a collage. A Christmas dinner table: a golden roast pasture-raised chicken and a sliced herb-crusted beef roast on wooden boards, roasted root vegetables, rosemary and cranberries, a small clear glass honey dispenser with a honeycomb pattern and a silver lever top filled with golden honey beside a honey-glazed carrot dish, candles and pine sprigs, a softly glowing Christmas tree out of focus behind. Warm golden festive light. No text, no logos, no brand names."
+    }
+  ]
+}
