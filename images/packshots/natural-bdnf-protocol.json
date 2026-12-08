@@ -1,0 +1,21 @@
+{
+  "slug": "natural-bdnf-protocol",
+  "pairs": [
+    { "name": "fishoil", "title": "Omega-3 fish oil",
+      "usual": [["nature-made-fish-oil-1200", "Nature Made Fish Oil 1200 mg"]],
+      "swap": [["nordic-naturals-ultimate-omega", "Nordic Naturals Ultimate Omega"]] },
+    { "name": "mushroom", "title": "Lion's Mane",
+      "usual": [["host-defense-lions-mane", "Host Defense Lion's Mane Capsules"]],
+      "swap": [["real-mushrooms-lions-mane", "Real Mushrooms Lion's Mane Capsules"]] },
+    { "name": "cocoa", "title": "Cocoa",
+      "usual": [["nestle-rich-milk-chocolate-hot-cocoa", "Nestle Rich Milk Chocolate Hot Cocoa Mix"]],
+      "swap": [["cocoavia-500mg-flavanols-powder", "CocoaVia 500 mg Cocoa Flavanols Powder"]] },
+    { "name": "sardines", "title": "Canned fish",
+      "usual": [["starkist-chunk-light-tuna-water", "StarKist Chunk Light Tuna in Water"]],
+      "swap": [["wild-planet-sardines-evoo", "Wild Planet Wild Sardines in Extra Virgin Olive Oil"]] }
+  ],
+  "crop": {
+    "nordic-naturals-ultimate-omega": [0.08, 0.16, 0.46, 0.92],
+    "nestle-rich-milk-chocolate-hot-cocoa": [0, 0.08, 1, 0.74]
+  }
+}
