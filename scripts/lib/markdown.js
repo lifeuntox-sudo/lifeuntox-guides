@@ -32,7 +32,8 @@ const THEME = PARTNER_THEME === 'christmas' ? XMAS : { cls: '', decor: '' };
 const SPONSOR_THEMES = {
   evergreen: XMAS,
   crimson: { cls: ' xmas crimson', decor: BAUBLES([['#1f6b3a', 34], ['#c9a227', 58], ['#f4e6cf', 22]]) },
-  frost: { cls: ' xmas frost', decor: BAUBLES([['#b3261e', 34], ['#c9a227', 58], ['#dfe9f5', 22]]) }
+  frost: { cls: ' xmas frost', decor: BAUBLES([['#b3261e', 34], ['#c9a227', 58], ['#dfe9f5', 22]]) },
+  ice: { cls: ' xmas ice', decor: BAUBLES([['#c8d3dc', 34], ['#8fbcd6', 58], ['#e9f2f8', 22]]) }
 };
 const { imageSize } = require('./images');
 const LOGO = imageSize('assets/notoxchef-logo.png') || { width: 512, height: 512 };   // the NOTOXCHEF logo shown in the promo mark

@@ -1,0 +1,23 @@
+{
+  "slug": "toss-and-swap-clean-beauty-cheat-sheet",
+  "pairs": [
+    { "name": "powder", "title": "Baby powder",
+      "usual": [["johnsons-baby-powder", "Johnson's Cornstarch Baby Powder"]],
+      "swap": [["burts-bees-dusting-powder", "Burt's Bees Baby Dusting Powder"]] },
+    { "name": "mascara", "title": "Mascara",
+      "usual": [["loreal-lash-paradise-wp", "L'Oréal Lash Paradise Waterproof"]],
+      "swap": [["elf-lash-xtndr", "e.l.f. Lash XTNDR Tubing Mascara"]] },
+    { "name": "dry-shampoo", "title": "Dry shampoo",
+      "usual": [["dove-dry-shampoo", "Dove Volume & Fullness Dry Shampoo"]],
+      "swap": [["acure-dry-shampoo", "Acure Dry Shampoo powder"]] },
+    { "name": "sunscreen", "title": "Sunscreen",
+      "usual": [["neutrogena-beach-defense", "Neutrogena Beach Defense Spray SPF 70"]],
+      "swap": [["thinksport-spf50", "thinksport Mineral Sunscreen SPF 50"]] },
+    { "name": "cream", "title": "Body cream",
+      "usual": [["cerave-cream", "CeraVe Moisturizing Cream"]],
+      "swap": [["aquaphor-ointment", "Aquaphor Healing Ointment"]] },
+    { "name": "lotion", "title": "Body lotion",
+      "usual": [["jergens-original", "Jergens Original Scent"]],
+      "swap": [["cetaphil-lotion", "Cetaphil Moisturizing Lotion, Unscented"]] }
+  ]
+}
