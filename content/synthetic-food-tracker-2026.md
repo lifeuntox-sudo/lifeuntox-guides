@@ -20,7 +20,7 @@ disclosure: This guide is for education only and is not medical advice. Availabi
 ---
 
 :::inside
-The 2 technologies people confuse, the 5 companies cleared by US regulators, every grocery chain and restaurant selling the products, the 7 states that ban them, a 3-step label check, and the 3 signals that would mean a wider rollout.
+The 2 technologies people confuse, the 5 companies cleared by US regulators, the restaurants selling the products, the grocery rumor that is false, the 7 states that ban them, a 3-step label check, and the 3 signals that would mean a wider rollout.
 :::
 
 ## The panic, and the truth
@@ -77,7 +77,9 @@ The takeaway: five companies, three animals, and most of them still operating at
 
 This is the heart of the guide: every place synthetic meat and seafood is sold or served in the United States right now. Compare this list to what you see online, and the gap tells its own story.
 
-**Grocery stores.** [Sprouts Farmers Market](https://www.sprouts.com/) became the first US grocery chain to put cultivated meat on its shelves, starting at its Oakland, California store. The product is Mission Barns pork, sold as branded meatballs and bacon. These are hybrid items: cultivated pork fat blended with plant protein, not a slab of pure lab-grown muscle. The products carry their own brand name rather than being mixed into the regular meat case.
+**Grocery stores.** We found no US grocery chain that sells cultivated meat today. In 2025, news stories said Sprouts Farmers Market would stock Mission Barns pork. Sprouts says that is false: it [has never sold](https://www.sprouts.com/about/meat-sourcing/) lab-grown or cell-cultivated meat, Mission Barns included, and has no deal with the company.
+
+Mission Barns makes meatballs and bacon that blend a small share of cultivated pork fat with plant protein. Its first partner was a San Francisco restaurant. The products carry their own brand name, so they are never mixed into a regular meat case.
 
 **Restaurants.** The two chicken restaurants that first served cultivated meat in 2023, Bar Crenn in San Francisco and China Chilcano in Washington, DC, have since wound those menu items down. The active venues today are tastings on the West Coast:
 
@@ -86,14 +88,13 @@ This is the heart of the guide: every place synthetic meat and seafood is sold o
 |---|---|---|---|
 | Kann | Portland, OR | Cultivated salmon | Wildtype |
 | Fiorella | San Francisco, CA | Cultivated pork | Mission Barns |
-| Sprouts Farmers Market | Oakland, CA | Cultivated pork meatballs and bacon | Mission Barns |
 | Bar Crenn | San Francisco, CA | Cultivated chicken (paused) | UPSIDE Foods |
 | China Chilcano | Washington, DC | Cultivated chicken (paused) | GOOD Meat |
 :::
 
 **3D-printed products.** [Revo Foods](https://revofoods.com/) is the name to know. The company sells 3D-printed fillets, including a salmon-style product, built from mycoprotein, which is a protein grown from fungi, rather than animal cells. [Steakholder Foods](https://www.steakholderfoods.com/) supplies the printing technology itself to other manufacturers. Because these are plant and fungi based, they sit in the vegetarian aisle, not the meat case.
 
-Add it all up and synthetic animal meat sits in one grocery chain in one state and a handful of restaurants on the West Coast. If you shop at a normal supermarket outside California, you are not buying this by accident.
+Add it all up and synthetic animal meat sits in a handful of restaurants, mostly on the West Coast, and in no grocery chain. If you shop at a normal supermarket outside California, you are not buying this by accident.
 
 ## Part 3: Where it is banned, and how it is labeled
 
@@ -118,7 +119,7 @@ Three checks tell you in ten seconds whether a product is cultivated, printed or
 This tracker is a snapshot of a market that is still forming. Rather than reacting to every viral post, watch for the three signals that would actually mean a wider rollout is coming.
 
 - **Production scale.** Approved companies are still small. A real jump in output is the first sign of broader availability.
-- **National supply deals.** Today it is one chain in one state. A supply agreement with a national grocery brand would change the picture overnight.
+- **National supply deals.** Today no grocery chain stocks it. A supply agreement with a national grocery brand would change the picture overnight.
 - **State law outcomes.** The bans and the lawsuits around them will decide where this can and cannot be sold. Those rulings are worth following.
 
 Until those move, synthetic meat stays exactly where this guide places it: approved, labeled, and easy to avoid for anyone who wants to. This week, pick up any pack of meat you buy and read the front for a brand name. That one habit is all the protection you need.
@@ -156,3 +157,4 @@ Order it today, and the next real piece of meat you buy gets the thaw it deserve
 8. [Mission Barns: cultivated pork fat products](https://www.missionbarns.com/)
 9. [Believer Meats: cultivated chicken](https://www.believermeats.com/)
 10. [Revo Foods: 3D-printed mycoprotein fillets](https://revofoods.com/)
+11. [Sprouts Farmers Market: meat sourcing, including its statement on lab-grown meat](https://www.sprouts.com/about/meat-sourcing/)
