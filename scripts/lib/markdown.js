@@ -31,7 +31,8 @@ const THEME = PARTNER_THEME === 'christmas' ? XMAS : { cls: '', decor: '' };
 // so the card complements that guide's own ad images. '' / evergreen = the option 10 default.
 const SPONSOR_THEMES = {
   evergreen: XMAS,
-  crimson: { cls: ' xmas crimson', decor: BAUBLES([['#1f6b3a', 34], ['#c9a227', 58], ['#f4e6cf', 22]]) }
+  crimson: { cls: ' xmas crimson', decor: BAUBLES([['#1f6b3a', 34], ['#c9a227', 58], ['#f4e6cf', 22]]) },
+  frost: { cls: ' xmas frost', decor: BAUBLES([['#b3261e', 34], ['#c9a227', 58], ['#dfe9f5', 22]]) }
 };
 const { imageSize } = require('./images');
 const LOGO = imageSize('assets/notoxchef-logo.png') || { width: 512, height: 512 };   // the NOTOXCHEF logo shown in the promo mark

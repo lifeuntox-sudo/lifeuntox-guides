@@ -1,0 +1,14 @@
+{
+  "slug": "tastes-like-dessert-breakfast-vault",
+  "pairs": [
+    { "name": "yogurt", "title": "Yogurt",
+      "usual": [["yoplait-strawberry", "Yoplait Original Strawberry"]],
+      "swap": [["fage-total-2", "FAGE Total 2% Plain"]] },
+    { "name": "almondmilk", "title": "Almond milk",
+      "usual": [["silk-original-almond", "Silk Original Almondmilk"]],
+      "swap": [["three-trees-almond", "Three Trees Unsweetened Almond"]] },
+    { "name": "peanutbutter", "title": "Peanut butter",
+      "usual": [["jif-creamy", "Jif Creamy"]],
+      "swap": [["smuckers-natural-creamy", "Smucker's Natural Creamy"]] }
+  ]
+}
