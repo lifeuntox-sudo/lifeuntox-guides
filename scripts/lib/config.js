@@ -16,6 +16,13 @@ const DEFAULT_SITE_URL = 'https://guides.lifeuntox.com';
 // blocks in Markdown so they are ready to switch back on with one rebuild.
 const PARTNER_PLACEMENTS = false;
 
+// Seasonal look for the NOTOXCHEF boxes (:::promo and :::cta). 'christmas' = evergreen
+// and gold: velvet green card, gold foil frame and button, three gold-strung baubles on
+// the top edge (option 10 of mockup/christmas-ad-options.html, chosen 2026-12-08).
+// '' = the everyday look. Layout and copy are the same either way. Set it back to ''
+// after the holidays.
+const PARTNER_THEME = 'christmas';
+
 // Email gate. true = everything after :::gate is blurred until the reader subscribes.
 // false = every guide renders fully unlocked. Switched off 2026-11-27, back on 2026-12-07,
 // both at the user's request. Guides keep their :::gate lines either way.
@@ -60,4 +67,4 @@ function siteUrl() {
   return u.replace(/\/+$/, '');
 }
 
-module.exports = { ROOT, SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, COVERS_DIR, DEFAULT_SITE_URL, PARTNER_PLACEMENTS, EMAIL_GATE, UNTOX_PLACEMENTS, UNTOX, loadEnv, siteUrl };
+module.exports = { ROOT, SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, COVERS_DIR, DEFAULT_SITE_URL, PARTNER_PLACEMENTS, PARTNER_THEME, EMAIL_GATE, UNTOX_PLACEMENTS, UNTOX, loadEnv, siteUrl };

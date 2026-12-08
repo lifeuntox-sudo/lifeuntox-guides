@@ -228,7 +228,13 @@ Both pages get their header and footer from `nav.json` at build time (`{{HEADER}
 
 ### Sponsor placements switch
 
-`PARTNER_PLACEMENTS` in `scripts/lib/config.js` is currently **false** (switched off on 2026-09-21 at the user's request, until they say otherwise): the build leaves out the NOTOXCHEF header lockup, the `:::promo` card and the `:::cta` block on every guide. Set it to true and rebuild to show all of them again, ads included; guides keep their `:::promo` and `:::cta` blocks in Markdown either way (the design system and `check-guide` require them). While it is off, `check-guide` fails if "NOTOXCHEF" appears on a built page; while it is on, it fails if the header lockup is missing.
+`PARTNER_PLACEMENTS` in `scripts/lib/config.js` is currently **false** (switched off on 2026-09-21 at the user's request; never switch it on, or show NOTOXCHEF anywhere, unless the user says so in so many words). When false, the build leaves out the NOTOXCHEF header lockup, the `:::promo` card and the `:::cta` block on every guide; when true, all of them show, ads included; guides keep their `:::promo` and `:::cta` blocks in Markdown either way (the design system and `check-guide` require them). While it is off, `check-guide` fails if "NOTOXCHEF" appears on a built page; while it is on, it fails if the header lockup is missing.
+
+### Seasonal look for the partner boxes
+
+`PARTNER_THEME` in `scripts/lib/config.js` is currently **'christmas'** (set 2026-12-08 at the user's request, option 10 "Evergreen and gold" of `mockup/christmas-ad-options.html`, renders in `mockup/christmas-renders/`): the NOTOXCHEF `:::promo` and `:::cta` boxes get the class `xmas` (velvet evergreen card, gold foil frame and button, three baubles hanging from the top edge). Layout and copy do not change. The markup is `THEME` in `scripts/lib/markdown.js`, the CSS the "Seasonal: Christmas" block in `templates/guide.html`. It shows only while `PARTNER_PLACEMENTS` is true. Set it back to `''` after the holidays.
+
+**Standing rule for new lead magnets (the user's direction, 2026-12-08):** when the user creates a new lead magnet, they say which product its CTA boxes promote. Use these Christmas boxes (option 10 layout and dressing) for that product's `:::promo` and `:::cta`. Never assume the product: NOTOXCHEF only when the user names it. Recolour each guide's boxes to complement its own CTA images so they never clash: sample the dominant colours of that guide's promo and cta images, then pick the card colour, frame and button so they harmonise with the image (keep the evergreen-and-gold if it already works, otherwise shift the card hue or the metal tone). Check the result in a render next to the image before shipping. Keep the baubles, the full-width square ad first, the mark, copy and button order.
 
 ### Untox boxes switch
 

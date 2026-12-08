@@ -107,6 +107,23 @@
   .cta small{display:block;margin-top:10px;font-size:13px;color:rgba(255,255,255,.65);}
   .cta.has-ad .ad{display:block;margin:-28px -28px 24px;border-radius:2px 2px 0 0;overflow:hidden;}
   .cta.has-ad p{max-width:60ch;}
+  /* Seasonal: Christmas (PARTNER_THEME = 'christmas' in scripts/lib/config.js; chosen 2026-12-08,
+     option 10 of mockup/christmas-ad-options.html). Evergreen velvet, gold foil frame and button,
+     three baubles hanging from the top edge. Gold keeps it reading as commercial. */
+  .promo.xmas,.cta.xmas{--foil:linear-gradient(135deg,#f3dc8a,#c9a227 45%,#8a6d12 70%,#e9cf72);position:relative;border:2px solid transparent;border-radius:6px;background:radial-gradient(120% 80% at 20% 0,#1f5a3c,#0f3d2e 50%,#08231a) padding-box,var(--foil) border-box;color:#fff;}
+  .promo.xmas.has-ad .ad{margin:-18px -20px 18px;border-radius:4px 4px 0 0;overflow:hidden;}
+  .cta.xmas.has-ad .ad{margin:-28px -28px 24px;border-radius:4px 4px 0 0;}
+  .promo.xmas .mark img{background:#fff;padding:4px 8px;height:30px;box-sizing:content-box;border-radius:3px;}
+  .promo.xmas .mark small{color:#e9cf72;}
+  .promo.xmas p{color:rgba(255,255,255,.88);}
+  .promo.xmas p a,.cta.xmas p a{color:#f3dc8a;}
+  .promo.xmas .btn,.cta.xmas .btn,.promo.xmas .btn:hover,.cta.xmas .btn:hover{background:var(--foil);color:#2d2205;font-weight:600;}
+  .promo.xmas .btn:hover,.cta.xmas .btn:hover{filter:brightness(1.08);}
+  .xmas .baubles{position:absolute;top:-2px;right:26px;display:flex;gap:10px;z-index:2;align-items:flex-start;pointer-events:none;}
+  .xmas .baubles span{display:flex;flex-direction:column;align-items:center;}
+  .xmas .baubles span::before{content:"";width:1.5px;height:var(--h);background:#c9a227;}
+  .xmas .baubles svg{display:block;width:30px;height:45px;margin-top:-10px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));}
+  @media (max-width:600px){.xmas .baubles{right:12px;gap:6px;}.xmas .baubles svg{width:24px;height:36px;}}
   /* Untox app placements (placements: untox). House style for every Untox CTA, chosen 2026-11-20:
      white card in a teal-to-lime gradient frame, pill flag on the top edge, launch-date tile in the first box. */
   .promo.untox,.cta.untox{--ux:#147967;--ux-ink:#0b2b25;--lime:#d1ef84;--lime-2:#e6f7b9;position:relative;border:3px solid transparent;border-left:3px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--ux),var(--lime)) border-box;color:#27312e;margin:46px 0 36px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;}

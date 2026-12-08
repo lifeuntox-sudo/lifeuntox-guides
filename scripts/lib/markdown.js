@@ -18,7 +18,13 @@
 //   ![alt](assets/banners/x.jpg) a line holding only an image. Inside :::promo or
 //                                :::cta it is the banner ad, linked to the button URL.
 
-const { PARTNER_PLACEMENTS, UNTOX_PLACEMENTS, UNTOX } = require('./config');
+const { PARTNER_PLACEMENTS, PARTNER_THEME, UNTOX_PLACEMENTS, UNTOX } = require('./config');
+
+// Seasonal dressing for the NOTOXCHEF boxes (PARTNER_THEME in config.js).
+const BAUBLE = c => `<svg viewBox="0 0 40 60" width="30" height="45"><rect x="15" y="10" width="10" height="7" rx="1.5" fill="#c9a227"/><circle cx="20" cy="36" r="17" fill="${c}"/><path d="M5 36 Q20 28 35 36" stroke="#fff" stroke-width="1.5" fill="none" opacity=".45"/><ellipse cx="13" cy="29" rx="4" ry="6" fill="#fff" opacity=".35" transform="rotate(30 13 29)"/></svg>`;
+const THEME = PARTNER_THEME === 'christmas'
+  ? { cls: ' xmas', decor: '<div class="baubles" aria-hidden="true">' + [['#b3261e', 34], ['#c9a227', 58], ['#1f6b3a', 22]].map(([c, h]) => `<span style="--h:${h}px">${BAUBLE(c)}</span>`).join('') + '</div>\n' }
+  : { cls: '', decor: '' };
 const { imageSize } = require('./images');
 const LOGO = imageSize('assets/notoxchef-logo.png') || { width: 512, height: 512 };   // the NOTOXCHEF logo shown in the promo mark
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -207,7 +213,7 @@ function renderBlock(n, ctx) {
       const mark = ad
         ? `<div class="mark"><img src="assets/notoxchef-logo.png" alt="NOTOXCHEF" width="${LOGO.width}" height="${LOGO.height}" loading="lazy" decoding="async"><small>Official partner of Lifeuntox</small></div>`
         : `<div class="mark">NOTOXCHEF<small>Official partner</small></div>`;
-      return `<div class="promo${ad ? ' has-ad' : ''}">\n${ad ? ad + '\n' : ''}${mark}\n${renderNodes(rest, ctx)}\n` +
+      return `<div class="promo${ad ? ' has-ad' : ''}${THEME.cls}">\n${THEME.decor}${ad ? ad + '\n' : ''}${mark}\n${renderNodes(rest, ctx)}\n` +
         `<a class="btn btn-solid" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop NOTOXCHEF')}</a>\n</div>`;
     }
     case 'cta': {
@@ -216,7 +222,7 @@ function renderBlock(n, ctx) {
       const { rest: afterButton, label, url } = splitButton(c);
       const href = url || ctx.partner2 || 'https://notoxchef.com';
       const { rest, ad } = splitBanner(afterButton, href);
-      return `<div class="cta${ad ? ' has-ad' : ''}">\n${ad ? ad + '\n' : ''}${n.arg ? `<h3>${inline(n.arg)}</h3>\n` : ''}${renderNodes(rest, ctx)}\n` +
+      return `<div class="cta${ad ? ' has-ad' : ''}${THEME.cls}">\n${THEME.decor}${ad ? ad + '\n' : ''}${n.arg ? `<h3>${inline(n.arg)}</h3>\n` : ''}${renderNodes(rest, ctx)}\n` +
         `<a class="btn" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop NOTOXCHEF cookware')}</a>\n` +
         `<small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>\n</div>`;
     }

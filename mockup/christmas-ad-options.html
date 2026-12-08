@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOTOXCHEF ad boxes: Christmas options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&display=swap" rel="stylesheet">
+<style>
+  /* Site tokens and the partner boxes as they are in templates/guide.html */
+  :root{--ink:#1a1a1a;--ink-soft:#5f5f5c;--ink-mute:#8d8a80;--forest:#1a4a1a;--moss:#2d5a2d;--leaf:#7cb342;--paper:#faf8f3;--paper-2:#f5f2ea;--line:#e2ded1;--gold:#a8871c;--red:#8b2c2c;
+    --berry:#b3261e;--berry-d:#7d1712;--pine:#0f3d2e;--foil:linear-gradient(135deg,#f3dc8a,#c9a227 45%,#8a6d12 70%,#e9cf72);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:300 18px/1.6 'League Spartan',system-ui,sans-serif;}
+  code{font-size:.9em;background:var(--paper-2);padding:1px 5px;border-radius:3px}
+  .intro{max-width:680px;margin:0 auto;padding:48px 20px 8px}
+  .intro h1{font:800 34px/1.1 'League Spartan';color:var(--forest);margin:0 0 14px}
+  .intro p{font-size:16px;color:var(--ink-soft);margin:0 0 12px}
+  .opt{max-width:680px;margin:0 auto;padding:48px 20px 56px;border-bottom:1px solid var(--line);}
+  .opt-h{font:600 15px/1.2 'League Spartan';letter-spacing:.06em;color:var(--ink-mute);margin:0 0 4px;text-transform:uppercase}
+  .opt-h b{color:var(--forest);font-size:26px;letter-spacing:0;margin-right:10px}
+  .opt-d{font-size:15px;color:var(--ink-soft);margin:0 0 26px}
+  .art p{margin:0 0 16px}
+  .art h2{font:600 26px/1.2 'League Spartan';color:var(--forest);margin:28px 0 10px}
+  body.solo .intro{display:none} body.solo .opt{border:0}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:2px;font-family:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer;border:0;}
+  .btn-solid{background:var(--forest);color:#fff;}
+  .promo{position:relative;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);padding:18px 20px;margin:30px 0;font-size:16px;}
+  .promo .ad,.cta .ad{display:block}
+  .promo .ad img,.cta .ad img{display:block;width:100%;height:auto;}
+  .promo.has-ad .ad{margin:-18px -20px 18px;}
+  .promo .mark{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-weight:700;color:var(--forest);font-size:14px}
+  .promo .mark img,.cta .mark img{display:block;height:26px;width:auto;}
+  .promo .mark small{display:block;font-weight:300;color:var(--ink-mute);font-size:12px;}
+  .promo p{margin:0 0 12px;font-size:15.5px;max-width:60ch}
+  .promo .btn{margin-top:4px}
+  .cta{position:relative;background:var(--forest);color:#fff;padding:28px;border-radius:2px;margin:36px 0;}
+  .cta.has-ad .ad{margin:-28px -28px 24px;overflow:hidden;}
+  .cta h3{color:#fff;margin:0 0 8px;font-size:22px;font-weight:600;line-height:1.25}
+  .cta p{color:rgba(255,255,255,.85);margin:0 0 16px;font-size:16.5px;max-width:60ch}
+  .cta .btn{background:var(--gold);color:#fff;}
+  .cta small{display:block;margin-top:10px;font-size:13px;color:rgba(255,255,255,.65);}
+  :where(.promo,.cta) > :where(a,p,h3,small,div.mark){position:relative;z-index:1}
+  .greet{font:italic 500 21px/1.3 'Fraunces',Georgia,serif;text-align:center;margin:4px 0 14px!important;max-width:none!important}
+
+  /* falling snow layer (shared) */
+  .snow{position:absolute;inset:0;pointer-events:none;z-index:0;--s:#d6e3e8;
+    background-image:radial-gradient(circle,var(--s) 1.6px,transparent 2.2px),radial-gradient(circle,var(--s) 1.1px,transparent 1.7px),radial-gradient(circle,var(--s) 2.2px,transparent 2.8px);
+    background-size:70px 70px,43px 43px,110px 110px;background-position:0 0,20px 30px,50px 10px;animation:fall 14s linear infinite;}
+  @keyframes fall{to{background-position:30px 700px,0 430px,90px 1100px}}
+
+  /* ---------- 1. Ribbon and bow ---------- */
+  .x1 .ribbon{position:absolute;top:-1px;bottom:-1px;right:26px;width:20px;z-index:2;background:linear-gradient(90deg,#8e1b15,#c8372d 30%,#ec6a5e 50%,#c8372d 70%,#8e1b15);box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+  .x1 .bow{position:absolute;top:-50px;right:-28px;width:120px;height:80px;z-index:3;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+  .x1 :is(.promo,.cta) > :where(p,h3,small,.mark,.btn){margin-right:44px}
+  .x1 .promo .btn-solid{background:var(--berry)}
+  .x1 .cta .btn{background:var(--berry)}
+  .x1 .cta{border-radius:4px}
+
+  /* ---------- 2. Candy cane ---------- */
+  .x2 .promo{border:9px solid transparent;border-radius:14px;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(-45deg,#c8372d 0 11px,#fff 11px 22px) border-box;box-shadow:0 0 0 1px #ead7d3,0 10px 24px -16px rgba(139,44,44,.45)}
+  .x2 .promo .ad{border-radius:5px 5px 0 0;overflow:hidden}
+  .x2 .promo .btn-solid{background:var(--berry)}
+  .x2 .cta{border:9px solid transparent;border-radius:14px;background:linear-gradient(var(--forest),var(--forest)) padding-box,repeating-linear-gradient(-45deg,#c8372d 0 11px,#fff 11px 22px) border-box;}
+  .x2 .cta .ad{position:relative;border-radius:5px 5px 0 0}
+  .x2 .cta .ad::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,#c8372d 0 11px,#fff 11px 22px)}
+  .x2 .cane{display:none}
+
+  /* ---------- 3. Silent night ---------- */
+  .x3 .promo{overflow:hidden}
+  .x3 .cta{background:radial-gradient(120% 70% at 80% 0,#1d5c42 0,var(--pine) 45%,#071c14 100%);padding-bottom:84px;border-radius:6px;overflow:visible}
+  .x3 .cta .snow{--s:rgba(255,255,255,.75);border-radius:6px}
+  .x3 .cta .ad{border-radius:6px 6px 0 0}
+  .x3 .star{position:absolute;top:-26px;right:26px;width:52px;height:52px;color:#f2cf5b;z-index:3;filter:drop-shadow(0 0 10px rgba(242,207,91,.8))}
+  .x3 .pines{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px;color:#05140e;z-index:0}
+  .x3 .cta .btn{background:#e2b93b;color:#1b2410;font-weight:600;box-shadow:0 0 22px rgba(226,185,59,.45)}
+  .x3 .cta small{color:rgba(255,255,255,.7)}
+
+  /* ---------- 4. Gift box ---------- */
+  .x4 .promo{background:#fffaf0;border:2px solid var(--berry);border-radius:6px}
+  .x4 .promo.has-ad .ad{margin:-18px -20px 26px}
+  .x4 .ad{position:relative}
+  .x4 .ad::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:20px;z-index:2;background:linear-gradient(180deg,#f3dc8a,#c9a227 45%,#8a6d12 100%)}
+  .x4 .rib-v{position:absolute;top:0;bottom:0;right:34px;width:20px;z-index:2;background:linear-gradient(90deg,#8a6d12,#c9a227 30%,#f3dc8a 50%,#c9a227 70%,#8a6d12)}
+  .x4 .rib-h{display:none}
+  .x4 .bow{position:absolute;top:-50px;right:-16px;width:120px;height:80px;z-index:3;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+  .x4 :is(.promo,.cta) > :where(p,h3,small,.mark,.btn){margin-right:50px}
+  .x4 .promo .btn-solid{background:var(--berry)}
+  .x4 .cta{background:linear-gradient(160deg,#9e2219,var(--berry-d));border-radius:6px}
+  .x4 .cta.has-ad .ad{margin-bottom:32px}
+  .x4 .cta .btn{background:var(--foil);color:#3a2a05;font-weight:600}
+
+  /* ---------- 5. Christmas card ---------- */
+  .x5 .promo{background:#fbf6ea;border:5px double #c9a227;border-radius:4px}
+  .x5 .promo.has-ad .ad{margin:-18px -20px 18px}
+  .x5 .holly{position:absolute;width:96px;height:64px;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+  .x5 .h1{top:-28px;left:-30px;transform:rotate(-18deg)}
+  .x5 .h2{bottom:-22px;right:-28px;transform:rotate(160deg)}
+  .x5 .promo .greet{color:var(--berry)}
+  .x5 .promo .mark{justify-content:center}
+  .x5 .promo .btn-solid{background:var(--forest)}
+  .x5 .cta{border:5px double #c9a227;border-radius:4px;background:var(--pine)}
+  .x5 .cta.has-ad .ad{margin:-28px -28px 22px}
+  .x5 .cta .greet{color:#e9cf72}
+  .x5 .cta h3{text-align:center}
+
+  /* ---------- 6. String lights ---------- */
+  .x6 .lights{position:absolute;top:-14px;left:-6px;width:calc(100% + 12px);height:40px;z-index:3;overflow:visible}
+  .x6 .bulb ellipse:first-of-type{filter:drop-shadow(0 0 5px var(--c))}
+  .x6 .bulb{animation:twinkle 2.2s ease-in-out infinite alternate}
+  @keyframes twinkle{0%{opacity:1}100%{opacity:.55}}
+  .x6 .promo .btn-solid{background:var(--berry)}
+
+  /* ---------- 7. Christmas sweater ---------- */
+  .x7 .knit{position:absolute;left:0;right:0;top:0;height:28px;z-index:2;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect width='28' height='28' fill='%23b3261e'/%3E%3Cpath d='M0 3h28M0 25h28' stroke='%23fff' stroke-width='2' stroke-dasharray='2 2'/%3E%3Cpath d='M14 7L21 14L14 21L7 14Z' fill='%23fff'/%3E%3Cpath d='M14 11L17 14L14 17L11 14Z' fill='%231f6b3a'/%3E%3Ccircle cx='0' cy='14' r='2.2' fill='%23fff'/%3E%3Ccircle cx='28' cy='14' r='2.2' fill='%23fff'/%3E%3C/svg%3E") 0 0/28px 28px repeat-x}
+  .x7 .knit.bottom{top:auto;bottom:0;height:14px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Crect width='14' height='14' fill='%231f6b3a'/%3E%3Cpath d='M0 10L7 4L14 10' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") 0 0/14px 14px repeat-x}
+  .x7 .promo{padding-top:46px;padding-bottom:32px;border-left:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .x7 .promo.has-ad .ad{margin-top:-18px}
+  .x7 .promo .btn-solid{background:var(--berry)}
+  .x7 .cta{padding-top:56px;padding-bottom:42px;border-radius:6px;overflow:hidden}
+  .x7 .cta.has-ad .ad{margin-top:-28px}
+
+  /* ---------- 8. First snow ---------- */
+  .x8 .snowcap{position:absolute;top:-16px;left:-6px;width:calc(100% + 12px);height:34px;z-index:3;filter:drop-shadow(0 3px 2px rgba(40,70,90,.18))}
+  .x8 .promo{background:linear-gradient(180deg,#fff,#f0f7fa);border:1px solid #cfe2ea;border-left:4px solid var(--gold);border-radius:10px}
+  .x8 .promo .ad{border-radius:10px 10px 0 0;overflow:hidden}
+  .x8 .promo .btn-solid{background:#1d5a6b}
+  .x8 .cta{background:linear-gradient(180deg,#14404c,var(--pine));border-radius:10px}
+  .x8 .cta .ad{border-radius:10px 10px 0 0}
+  .x8 .cta .snow{--s:rgba(255,255,255,.7);border-radius:10px}
+
+  /* ---------- 9. Kraft paper and wax seal ---------- */
+  .x9 :is(.promo,.cta){border:0;border-radius:3px;color:#3a2716;
+    background:repeating-linear-gradient(90deg,rgba(120,80,40,.05) 0 2px,transparent 2px 7px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 5px),#cda679;box-shadow:0 10px 24px -14px rgba(80,50,20,.55)}
+  .x9 .tw-v{position:absolute;top:0;bottom:0;right:40px;width:6px;z-index:2;background:repeating-linear-gradient(160deg,#b3261e 0 5px,#fff 5px 10px);box-shadow:0 0 2px rgba(0,0,0,.25)}
+  .x9 .seal{position:absolute;top:-22px;right:12px;width:64px;height:64px;z-index:3;border-radius:47% 53% 50% 50%/52% 46% 54% 48%;
+    background:radial-gradient(circle at 36% 32%,#e0584b 0,#b3261e 38%,#7a120d 80%);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,255,255,.08),0 4px 8px rgba(0,0,0,.3);display:grid;place-items:center}
+  .x9 .seal svg{width:28px;height:28px;color:#6e130e;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35))}
+  .x9 :is(.promo,.cta) > :where(p,h3,small,.mark,.btn){margin-right:44px}
+  .x9 .promo .mark img,.x9 .cta .mark img{background:#fff;padding:4px 8px;height:34px;box-sizing:content-box;transform:rotate(-1.5deg);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+  .x9 .promo .mark small{color:#5b3f22}
+  .x9 .promo p{color:#3a2716}
+  .x9 .btn,.x9 .promo .btn-solid{background:#8b1a14;color:#fff3e2}
+  .x9 .cta h3{color:#2c1c0e}
+  .x9 .cta p{color:#3a2716}
+  .x9 .cta small{color:#5b3f22}
+
+  /* ---------- 10. Evergreen and gold ---------- */
+  .x10 :is(.promo,.cta){border:2px solid transparent;border-radius:6px;background:radial-gradient(120% 80% at 20% 0,#1f5a3c,var(--pine) 50%,#08231a) padding-box,var(--foil) border-box;color:#fff}
+  .x10 .promo .mark img{background:#fff;padding:4px 8px;height:30px;box-sizing:content-box;border-radius:3px}
+  .x10 .promo .mark small{color:#e9cf72}
+  .x10 .promo p{color:rgba(255,255,255,.88)}
+  .x10 .promo .ad{border-radius:4px 4px 0 0;overflow:hidden}
+  .x10 .cta .ad{border-radius:4px 4px 0 0}
+  .x10 :is(.promo .btn-solid,.cta .btn){background:var(--foil);color:#2d2205;font-weight:600}
+  .x10 .baubles{position:absolute;top:-2px;right:26px;display:flex;gap:10px;z-index:3;align-items:flex-start}
+  .x10 .baubles span{display:flex;flex-direction:column;align-items:center}
+  .x10 .baubles span::before{content:"";width:1.5px;height:var(--h);background:#c9a227}
+  .x10 .baubles svg{width:30px;height:45px;margin-top:-10px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+
+  @media (max-width:600px){
+    body{font-size:17px}
+    .opt{padding:36px 16px 44px}
+    .x1 .ribbon{right:14px;width:14px} .x1 .bow{width:64px;height:43px;top:-26px;right:-11px}
+    .x1 :is(.promo,.cta) > :where(p,h3,small,.mark,.btn){margin-right:24px}
+    .x4 .rib-v{right:16px;width:14px} .x4 .bow{width:64px;height:43px;top:-27px;right:-8px}
+    .x4 :is(.promo,.cta) > :where(p,h3,small,.mark,.btn){margin-right:26px}
+    .x5 .holly{width:70px;height:47px} .x5 .h1{left:-14px;top:-22px} .x5 .h2{right:-12px}
+    .x9 .tw-v{right:22px} .x9 .seal{width:50px;height:50px;right:0;top:-18px}
+    .x9 :is(.promo,.cta) > :where(p,h3,small,.mark,.btn){margin-right:26px}
+    .x10 .baubles{right:12px;gap:6px} .x10 .baubles svg{width:24px;height:36px}
+    .cta{padding:22px} .cta.has-ad .ad{margin:-22px -22px 20px} .x5 .cta.has-ad .ad{margin:-22px -22px 20px}
+    .x7 .cta{padding-top:50px} .x7 .cta.has-ad .ad{margin-top:-22px}
+  }
+  .x4 .cta.has-ad .ad{overflow:visible}
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="holly" viewBox="0 0 120 80">
+    <path d="M58 44 C44 20 22 14 4 22 C14 26 12 34 6 38 C16 38 18 46 14 52 C24 48 30 54 30 60 C38 52 48 50 58 44Z" fill="#1f6b3a"/>
+    <path d="M58 44 C40 34 22 30 6 34" stroke="#144d29" stroke-width="2" fill="none"/>
+    <path d="M62 44 C76 20 98 14 116 22 C106 26 108 34 114 38 C104 38 102 46 106 52 C96 48 90 54 90 60 C82 52 72 50 62 44Z" fill="#2a7d46"/>
+    <path d="M62 44 C80 34 98 30 114 34" stroke="#144d29" stroke-width="2" fill="none"/>
+    <circle cx="52" cy="50" r="9" fill="#c8372d"/><circle cx="68" cy="50" r="9" fill="#b3261e"/><circle cx="60" cy="38" r="9" fill="#d84236"/>
+    <circle cx="49" cy="47" r="2.6" fill="#fff" opacity=".6"/><circle cx="57" cy="35" r="2.6" fill="#fff" opacity=".6"/><circle cx="65" cy="47" r="2.6" fill="#fff" opacity=".6"/>
+  </symbol>
+  <symbol id="bow" viewBox="0 0 120 80">
+    <defs><linearGradient id="bowg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e5554a"/><stop offset="1" stop-color="#9e1f1a"/></linearGradient></defs>
+    <path d="M60 38 C40 4 6 4 8 26 C10 46 40 46 60 38Z" fill="url(#bowg)"/>
+    <path d="M60 38 C80 4 114 4 112 26 C110 46 80 46 60 38Z" fill="url(#bowg)"/>
+    <path d="M56 42 L36 78 L46 74 L50 80 L60 46Z" fill="#a8221c"/><path d="M64 42 L84 78 L74 74 L70 80 L60 46Z" fill="#b3261e"/>
+    <path d="M60 38 C46 20 22 14 18 26" stroke="#7d1712" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M60 38 C74 20 98 14 102 26" stroke="#7d1712" stroke-width="2" fill="none" opacity=".5"/>
+    <ellipse cx="60" cy="40" rx="11" ry="10" fill="#c8372d" stroke="#7d1712" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="goldbow" viewBox="0 0 120 80">
+    <defs><linearGradient id="gbg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f3dc8a"/><stop offset=".5" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d12"/></linearGradient></defs>
+    <path d="M60 38 C40 4 6 4 8 26 C10 46 40 46 60 38Z" fill="url(#gbg)"/>
+    <path d="M60 38 C80 4 114 4 112 26 C110 46 80 46 60 38Z" fill="url(#gbg)"/>
+    <path d="M56 42 L36 78 L46 74 L50 80 L60 46Z" fill="#a8871c"/><path d="M64 42 L84 78 L74 74 L70 80 L60 46Z" fill="#b8951f"/>
+    <ellipse cx="60" cy="40" rx="11" ry="10" fill="#d8b440" stroke="#8a6d12" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="star" viewBox="-20 -20 40 40"><path d="M0 -18 L5 -6 L18 -6 L8 2 L12 15 L0 7 L-12 15 L-8 2 L-18 -6 L-5 -6Z" fill="currentColor"/></symbol>
+  <symbol id="flake" viewBox="-20 -20 40 40">
+    <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M0 0V-17M0 -9l-5 -5M0 -9l5 -5"/>
+      <path d="M0 0V-17M0 -9l-5 -5M0 -9l5 -5" transform="rotate(60)"/><path d="M0 0V-17M0 -9l-5 -5M0 -9l5 -5" transform="rotate(120)"/>
+      <path d="M0 0V-17M0 -9l-5 -5M0 -9l5 -5" transform="rotate(180)"/><path d="M0 0V-17M0 -9l-5 -5M0 -9l5 -5" transform="rotate(240)"/>
+      <path d="M0 0V-17M0 -9l-5 -5M0 -9l5 -5" transform="rotate(300)"/>
+    </g>
+  </symbol>
+  <symbol id="bauble" viewBox="0 0 40 60">
+    <rect x="15" y="10" width="10" height="7" rx="1.5" fill="#c9a227"/>
+    <circle cx="20" cy="36" r="17" fill="currentColor"/>
+    <path d="M5 36 Q20 28 35 36" stroke="#fff" stroke-width="1.5" fill="none" opacity=".45"/>
+    <ellipse cx="13" cy="29" rx="4" ry="6" fill="#fff" opacity=".35" transform="rotate(30 13 29)"/>
+  </symbol>
+  <symbol id="pines" viewBox="0 0 600 70" preserveAspectRatio="none">
+    <path fill="currentColor" d="M0 70 L0 52 L18 52 L30 20 L42 52 L60 52 L78 8 L96 52 L120 52 L134 30 L148 52 L170 52 L190 0 L210 52 L236 52 L250 26 L264 52 L290 52 L308 12 L326 52 L350 52 L366 30 L382 52 L404 52 L424 4 L444 52 L468 52 L482 24 L496 52 L520 52 L538 14 L556 52 L578 52 L590 34 L600 52 L600 70Z"/>
+  </symbol>
+</svg>
+<header class="intro">
+  <h1>NOTOXCHEF ad boxes: ten Christmas options</h1>
+  <p>Each option shows both partner boxes in place, with the current Thaw Max square ads: the first box (<code>:::promo</code>) and the closing box (<code>:::cta</code>). The layout stays the house layout: square ad first at full width, then the NOTOXCHEF mark, the copy and the button. Only the dressing changes. The copy is a Christmas version of the chicken guide's placement copy.</p>
+</header>
+
+<section class="opt x1" id="o1">
+  <p class="opt-h"><b>1</b>Ribbon and bow</p>
+  <p class="opt-d">Today's boxes, wrapped like presents: a red satin ribbon runs down the right side and a bow sits on the top edge. The CTA button turns Christmas red.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <i class="ribbon"></i><svg class="bow" aria-hidden="true" ><use href="#bow"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <i class="ribbon"></i><svg class="bow" aria-hidden="true" ><use href="#bow"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x2" id="o2">
+  <p class="opt-h"><b>2</b>Candy cane</p>
+  <p class="opt-d">A red-and-white candy-cane border replaces the plain frame on both boxes. The closing box stays deep green with a candy stripe under the ad.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <i class="cane"></i>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x3" id="o3">
+  <p class="opt-h"><b>3</b>Silent night</p>
+  <p class="opt-d">Snow drifts across both boxes. The closing box becomes a deep evergreen night with a gold star and a row of pines under the ad.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <i class="snow"></i>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <i class="snow"></i><svg class="star" aria-hidden="true" ><use href="#star"/></svg><svg class="pines" aria-hidden="true" preserveAspectRatio="none"><use href="#pines"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x4" id="o4">
+  <p class="opt-h"><b>4</b>Gift box</p>
+  <p class="opt-d">Both boxes are presents: a gold ribbon crosses the ad like a parcel, tied in a gold bow on top. Red lid band, cream box.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <i class="rib-v"></i><i class="rib-h"></i><svg class="bow" aria-hidden="true" ><use href="#goldbow"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <i class="rib-v"></i><i class="rib-h"></i><svg class="bow" aria-hidden="true" ><use href="#goldbow"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x5" id="o5">
+  <p class="opt-h"><b>5</b>Christmas card</p>
+  <p class="opt-d">Cream card stock, a fine double gold rule and holly in the corners, with a serif greeting from the Lifeuntox Team. Reads like a card, sells like an ad.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <svg class="holly h1" aria-hidden="true" ><use href="#holly"/></svg><svg class="holly h2" aria-hidden="true" ><use href="#holly"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    <p class="greet">Season's greetings from the Lifeuntox Team</p>
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <svg class="holly h1" aria-hidden="true" ><use href="#holly"/></svg><svg class="holly h2" aria-hidden="true" ><use href="#holly"/></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    <p class="greet">Season's greetings from the Lifeuntox Team</p>
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x6" id="o6">
+  <p class="opt-h"><b>6</b>String lights</p>
+  <p class="opt-d">A string of twinkling holiday lights is draped along the top edge of each box, in red, gold, green and teal. Everything else is today's layout.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <svg class="lights" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L 20 12 Q 48 30 76 12 Q 104 30 132 12 Q 160 30 188 12 Q 216 30 244 12 Q 272 30 300 12 Q 328 30 356 12 Q 384 30 412 12 Q 440 30 468 12 Q 496 30 524 12 Q 552 30 580 12 L 600 12" stroke="#24312d" stroke-width="2" fill="none"/><g class="bulb" style="--c:#e5483c;animation-delay:0.00s"><rect x="17" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="20" cy="25" rx="6" ry="9" fill="#e5483c"/><ellipse cx="18" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#f2c94c;animation-delay:0.37s"><rect x="73" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="76" cy="25" rx="6" ry="9" fill="#f2c94c"/><ellipse cx="74" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#7cb342;animation-delay:0.74s"><rect x="129" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="132" cy="25" rx="6" ry="9" fill="#7cb342"/><ellipse cx="130" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#5fd1bb;animation-delay:1.11s"><rect x="185" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="188" cy="25" rx="6" ry="9" fill="#5fd1bb"/><ellipse cx="186" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#ff8a7a;animation-delay:1.48s"><rect x="241" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="244" cy="25" rx="6" ry="9" fill="#ff8a7a"/><ellipse cx="242" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#e5483c;animation-delay:1.85s"><rect x="297" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="300" cy="25" rx="6" ry="9" fill="#e5483c"/><ellipse cx="298" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#f2c94c;animation-delay:0.22s"><rect x="353" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="356" cy="25" rx="6" ry="9" fill="#f2c94c"/><ellipse cx="354" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#7cb342;animation-delay:0.59s"><rect x="409" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="412" cy="25" rx="6" ry="9" fill="#7cb342"/><ellipse cx="410" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#5fd1bb;animation-delay:0.96s"><rect x="465" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="468" cy="25" rx="6" ry="9" fill="#5fd1bb"/><ellipse cx="466" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#ff8a7a;animation-delay:1.33s"><rect x="521" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="524" cy="25" rx="6" ry="9" fill="#ff8a7a"/><ellipse cx="522" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#e5483c;animation-delay:1.70s"><rect x="577" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="580" cy="25" rx="6" ry="9" fill="#e5483c"/><ellipse cx="578" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <svg class="lights" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L 20 12 Q 43.33333333333333 30 66.66666666666666 12 Q 90 30 113.33333333333333 12 Q 136.66666666666666 30 160 12 Q 183.33333333333331 30 206.66666666666666 12 Q 229.99999999999997 30 253.33333333333331 12 Q 276.6666666666667 30 300 12 Q 323.3333333333333 30 346.66666666666663 12 Q 370 30 393.3333333333333 12 Q 416.6666666666667 30 440 12 Q 463.3333333333333 30 486.66666666666663 12 Q 509.99999999999994 30 533.3333333333333 12 Q 556.6666666666666 30 580 12 L 600 12" stroke="#24312d" stroke-width="2" fill="none"/><g class="bulb" style="--c:#e5483c;animation-delay:0.00s"><rect x="17" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="20" cy="25" rx="6" ry="9" fill="#e5483c"/><ellipse cx="18" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#f2c94c;animation-delay:0.37s"><rect x="63.66666666666666" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="66.66666666666666" cy="25" rx="6" ry="9" fill="#f2c94c"/><ellipse cx="64.66666666666666" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#7cb342;animation-delay:0.74s"><rect x="110.33333333333333" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="113.33333333333333" cy="25" rx="6" ry="9" fill="#7cb342"/><ellipse cx="111.33333333333333" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#5fd1bb;animation-delay:1.11s"><rect x="157" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="160" cy="25" rx="6" ry="9" fill="#5fd1bb"/><ellipse cx="158" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#ff8a7a;animation-delay:1.48s"><rect x="203.66666666666666" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="206.66666666666666" cy="25" rx="6" ry="9" fill="#ff8a7a"/><ellipse cx="204.66666666666666" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#e5483c;animation-delay:1.85s"><rect x="250.33333333333331" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="253.33333333333331" cy="25" rx="6" ry="9" fill="#e5483c"/><ellipse cx="251.33333333333331" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#f2c94c;animation-delay:0.22s"><rect x="297" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="300" cy="25" rx="6" ry="9" fill="#f2c94c"/><ellipse cx="298" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#7cb342;animation-delay:0.59s"><rect x="343.66666666666663" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="346.66666666666663" cy="25" rx="6" ry="9" fill="#7cb342"/><ellipse cx="344.66666666666663" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#5fd1bb;animation-delay:0.96s"><rect x="390.3333333333333" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="393.3333333333333" cy="25" rx="6" ry="9" fill="#5fd1bb"/><ellipse cx="391.3333333333333" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#ff8a7a;animation-delay:1.33s"><rect x="437" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="440" cy="25" rx="6" ry="9" fill="#ff8a7a"/><ellipse cx="438" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#e5483c;animation-delay:1.70s"><rect x="483.66666666666663" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="486.66666666666663" cy="25" rx="6" ry="9" fill="#e5483c"/><ellipse cx="484.66666666666663" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#f2c94c;animation-delay:0.07s"><rect x="530.3333333333333" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="533.3333333333333" cy="25" rx="6" ry="9" fill="#f2c94c"/><ellipse cx="531.3333333333333" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g><g class="bulb" style="--c:#7cb342;animation-delay:0.44s"><rect x="577" y="10" width="6" height="6" rx="1" fill="#24312d"/><ellipse cx="580" cy="25" rx="6" ry="9" fill="#7cb342"/><ellipse cx="578" cy="22" rx="1.6" ry="3" fill="#fff" opacity=".7"/></g></svg>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x7" id="o7">
+  <p class="opt-h"><b>7</b>Christmas sweater</p>
+  <p class="opt-d">A Fair Isle knit band in red, white and green trims the top and bottom of each box, like a holiday jumper.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <div class="knit" aria-hidden="true"></div><div class="knit bottom" aria-hidden="true"></div>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <div class="knit" aria-hidden="true"></div><div class="knit bottom" aria-hidden="true"></div>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x8" id="o8">
+  <p class="opt-h"><b>8</b>First snow</p>
+  <p class="opt-d">Fresh snow settled on the top edge of each box, icicles hanging down, and light snow falling behind the copy. Frosty blue-white card.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <svg class="snowcap" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C20 6 50 4 80 12 C110 2 150 0 190 10 C220 2 260 2 290 12 C330 0 370 2 400 12 C430 2 470 4 500 10 C530 2 570 4 600 18 L600 26 C592 26 590 38 584 38 C578 38 578 28 568 28 L480 28 C474 28 474 36 468 36 C462 36 462 28 452 28 L330 28 C324 28 322 40 316 40 C310 40 310 28 300 28 L190 28 C184 28 184 35 178 35 C172 35 172 28 162 28 L60 28 C54 28 52 36 46 36 C40 36 40 28 30 28 L0 28Z" fill="#fff"/></svg><i class="snow"></i>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <svg class="snowcap" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C20 6 50 4 80 12 C110 2 150 0 190 10 C220 2 260 2 290 12 C330 0 370 2 400 12 C430 2 470 4 500 10 C530 2 570 4 600 18 L600 26 C592 26 590 38 584 38 C578 38 578 28 568 28 L480 28 C474 28 474 36 468 36 C462 36 462 28 452 28 L330 28 C324 28 322 40 316 40 C310 40 310 28 300 28 L190 28 C184 28 184 35 178 35 C172 35 172 28 162 28 L60 28 C54 28 52 36 46 36 C40 36 40 28 30 28 L0 28Z" fill="#fff"/></svg><i class="snow"></i>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x9" id="o9">
+  <p class="opt-h"><b>9</b>Kraft paper and wax seal</p>
+  <p class="opt-d">Brown kraft wrapping paper, red-and-white baker's twine and a red wax seal stamped with a star. Handmade and warm.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <i class="tw-v"></i><div class="seal" aria-hidden="true"><svg><use href="#star"/></svg></div>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <i class="tw-v"></i><div class="seal" aria-hidden="true"><svg><use href="#star"/></svg></div>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+
+<section class="opt x10" id="o10">
+  <p class="opt-h"><b>10</b>Evergreen and gold</p>
+  <p class="opt-d">Velvet evergreen with a gold foil frame and gold baubles hanging from the top edge. The most premium of the ten, and the gold keeps it clearly commercial.</p>
+  <div class="art"><p>We did the checking so you can skip the detective work. Every brand below meets three tests: air-chilled processing, birds raised on pasture or genuinely free-range, and an open company.</p></div>
+
+  <div class="promo has-ad">
+    <div class="baubles" aria-hidden="true">
+  <span style="--h:34px"><svg style="color:#b3261e"><use href="#bauble"/></svg></span>
+  <span style="--h:58px"><svg style="color:#c9a227"><use href="#bauble"/></svg></span>
+  <span style="--h:22px"><svg style="color:#1f6b3a"><use href="#bauble"/></svg></span>
+</div>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-promo-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <div class="mark"><img src="../site/assets/notoxchef-logo.png" alt="NOTOXCHEF" width="748" height="189"><small>Official partner of Lifeuntox</small></div>
+    <p>Christmas dinner starts days early, with a frozen roast and a fridge that is already full.</p>
+    <p>A microwave defrost turns the edges rubbery while the middle stays ice, on the one meal everyone remembers.</p>
+    <p>Thaw Max is a slab of plain aluminum, no coating, no cord, that pulls the cold out in the fridge far faster than any plate.</p>
+    <p>$79 today, $211 when the sale ends. 60 days to send it back if it does not earn its place.</p>
+    <a class="btn btn-solid" href="#">Claim the sale price</a>
+  </div>
+
+  <div class="art"><h2>How to check any brand yourself</h2><p>That is the list. Pick the brand your store carries, and buy it on your next shop this week.</p></div>
+
+  <div class="cta has-ad">
+    <div class="baubles" aria-hidden="true">
+  <span style="--h:34px"><svg style="color:#b3261e"><use href="#bauble"/></svg></span>
+  <span style="--h:58px"><svg style="color:#c9a227"><use href="#bauble"/></svg></span>
+  <span style="--h:22px"><svg style="color:#1f6b3a"><use href="#bauble"/></svg></span>
+</div>
+    <a class="ad" href="#"><img src="../site/assets/banners/thaw-max-cta-1.jpg" alt="NOTOXCHEF Thaw Max Defrosting Tray" width="1200" height="1200"></a>
+    
+    <h3>You chose the clean meat. Give it a clean thaw this Christmas.</h3>
+    <p>Here is the quiet truth. The Christmas roast is the meat you most want to get right, and the thaw is where it goes wrong.</p>
+    <p>The microwave cooks the edges before the middle lets go. The counter leaves it for hours at the temperature bacteria wait for.</p>
+    <p>Thaw Max is the third way: a slim slab of plain aluminum, no coating, no cord, nothing that can leach into your food.</p>
+    <p>That is why it passes the Lifeuntox Standard. In the fridge, the metal pulls the cold out far faster than a plate.</p>
+    <p>Right now it is $79 instead of $211. The risk sits with NOTOXCHEF: 60 days to return it, and a lifetime warranty after that.</p>
+    <p>Order it today, and this year's Christmas dinner gets the thaw it deserves.</p>
+    <a class="btn" href="#">Get the Thaw Max for $79</a>
+    <small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>
+  </div>
+</section>
+<script>
+  var m = location.search.match(/[?&]o=(\d+)/);
+  if (m) { document.body.classList.add('solo'); document.querySelectorAll('.opt').forEach(function (s) { if (s.id !== 'o' + m[1]) s.remove(); }); }
+</script>
+</body>
+</html>
