@@ -1,0 +1,25 @@
+{
+  "style": "Bright, natural-light editorial wellness photograph for a calm, warm self-care guide, cream (#faf8f3) and soft wood tones, soft window light, realistic, magazine style, gentle shadows, no clutter. Hands and skin look natural and anatomically correct, with five fingers per hand. Every jar, bottle and box is plain and unprinted: no brand names, no logos, no labels with words. No text anywhere in the image.",
+  "images": [
+    {
+      "name": "hero",
+      "aspect": "3:2",
+      "prompt": "One single continuous photograph. A woman in her forties in a cozy cream knit sweater stands at a wooden kitchen counter in December, eyes closed, calmly pressing two fingertips into the hollows at the base of her skull on both sides of her neck, relieving tension. On the counter in front of her: a cooling rack of gingerbread cookies, a floured rolling pin and star cookie cutters. A softly glowing Christmas tree and fairy lights out of focus behind. Warm golden light, peaceful mood. No text, no logos."
+    },
+    {
+      "name": "neck",
+      "aspect": "3:2",
+      "prompt": "A woman in a cream sweater seen from behind, sitting on a sofa, one hand resting on top of the opposite shoulder, gently massaging the shoulder muscle near her neck. Cozy living room, soft winter daylight, a pine garland in the background. No text, no logos."
+    },
+    {
+      "name": "foot",
+      "aspect": "3:2",
+      "prompt": "Close-up of a bare right foot resting on a cream towel on a wooden floor, an adult thumb pressing into the top of the foot in the groove between the big toe bone and the second toe bone, about two finger widths above the web of the toes. Warm soft light, calm, clean. Correct anatomy, five toes. No text, no logos, no nail polish."
+    },
+    {
+      "name": "maphand",
+      "aspect": "1:1",
+      "prompt": "Clean minimal line illustration: the back of a relaxed left hand, fingers together, thumb slightly apart, seen from above, simple smooth outline drawn in a single dark forest green line (#1a4a1a) with very soft pale sage fill, on a plain flat cream background (#faf8f3). Centered, with margin around it. No dots, no markings, no text, no labels."
+    }
+  ]
+}

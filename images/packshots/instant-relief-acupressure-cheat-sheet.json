@@ -1,0 +1,14 @@
+{
+  "slug": "instant-relief-acupressure-cheat-sheet",
+  "pairs": [
+    { "name": "rub", "title": "Neck and shoulder rub",
+      "usual": [["tiger-balm-neck-shoulder-rub", "Tiger Balm Neck & Shoulder Rub"]],
+      "swap": [["badger-sore-muscle-rub", "Badger Sore Muscle Rub"]] },
+    { "name": "rollon", "title": "Cooling roll-on",
+      "usual": [["biofreeze-roll-on", "Biofreeze Roll-On, classic green"]],
+      "swap": [["badger-headache-soother", "Badger Headache Soother"]] },
+    { "name": "mat", "title": "Acupressure mat",
+      "usual": [["prosourcefit-acupressure-mat", "ProsourceFit Acupressure Mat"]],
+      "swap": [["spoonk-organic-hemp-mat", "Spoonk Organic Hemp Mat"]] }
+  ]
+}
