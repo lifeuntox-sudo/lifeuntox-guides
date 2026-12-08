@@ -1,0 +1,21 @@
+{
+  "slug": "7-day-clove-protocol",
+  "pairs": [
+    { "name": "cloves", "title": "Whole cloves",
+      "usual": [["mccormick-whole-cloves", "McCormick Whole Cloves"]],
+      "swap": [["simply-organic-whole-cloves", "Simply Organic Whole Cloves"]] },
+    { "name": "clove-tea", "title": "Clove tea",
+      "usual": [["celestial-bengal-spice", "Celestial Seasonings Bengal Spice"]],
+      "swap": [["numi-rooibos-chai", "Numi Organic Rooibos Chai"]] },
+    { "name": "honey", "title": "Honey for your tea",
+      "usual": [["great-value-honey-bear", "Great Value Honey, plastic bear"]],
+      "swap": [["really-raw-honey", "Really Raw Honey, 1 lb glass jar"]] }
+  ],
+  "crop": {
+    "simply-organic-whole-cloves": [0.26, 0, 0.74, 1],
+    "celestial-bengal-spice": [0.05, 0.11, 0.95, 0.68],
+    "numi-rooibos-chai": [0.1, 0.02, 0.9, 0.98],
+    "great-value-honey-bear": [0.26, 0.03, 0.74, 0.97],
+    "really-raw-honey": [0.2, 0.01, 0.8, 0.98]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "style": "Bright, natural-light editorial food photograph for a calm, warm wellness guide, cream (#faf8f3) and soft wood tones, soft window light, realistic, magazine style, gentle shadows, no clutter. Every jar, bottle, mug, tea box and bag is plain and unprinted: no brand names, no logos, no labels with words. No text anywhere in the image.",
+  "images": [
+    {
+      "name": "methods",
+      "aspect": "3:2",
+      "prompt": "Three ways to use cloves, side by side on a light wooden table in morning light: on the left a small wooden dish holding a pinch of whole dried cloves, in the middle a clear drinking glass of water with about six whole cloves soaking in it, the water a pale amber, on the right a white ceramic mug of hot clove tea, steam rising, with a few cloves beside it. Calm, simple, fresh. No text, no logos."
+    },
+    {
+      "name": "chewing",
+      "aspect": "3:2",
+      "prompt": "Close-up of an adult's open palm holding two whole dried cloves, above a small wooden bowl full of whole cloves on a light wooden kitchen counter. Soft daylight, warm brown tones, shallow depth of field. Face not shown. No text, no logos."
+    },
+    {
+      "name": "water",
+      "aspect": "3:2",
+      "prompt": "A clear glass mason-style jar of water with whole cloves soaking in it, the water turned a light golden amber, a lid set beside it and a small glass cup half poured, on a kitchen counter by a window in early morning light. Fresh, clean and simple. The jar is plain with no label. No text, no logos."
+    },
+    {
+      "name": "tea",
+      "aspect": "3:2",
+      "prompt": "A white mug of hot clove tea on a wooden table, steam rising, a small saucepan with whole cloves and a cinnamon stick simmering in water just behind it, a slice of fresh orange and a small clear glass jug of golden honey with a silver lever top beside the mug. Warm, cozy winter afternoon light. Plain, unbranded items. No text, no logos."
+    },
+    {
+      "name": "christmas",
+      "aspect": "3:2",
+      "prompt": "One single continuous photograph, not a collage or split image. A cozy Christmas table: oranges studded with whole cloves in neat patterns (pomanders) in a bowl, two red mugs of hot spiced clove tea, a small clear glass jug of golden honey with a silver lever top, cinnamon sticks tied with red-and-white baker's twine, fresh pine sprigs and red berries, a softly glowing Christmas tree out of focus behind. Warm golden light, festive and family-like. No text, no logos, no brand names."
+    }
+  ]
+}
