@@ -14,6 +14,8 @@
 //   :::table ... :::             wraps a Markdown table
 //   :::protocol ... :::          numbered action steps (no wrapper element)
 //   :::cta Title ... :::         NOTOXCHEF placement 2 (last line "[label](url)" = button)
+//                                with frontmatter `sponsor: Brand` both placements advertise that brand
+//                                (Christmas boxes, `sponsor_palette`), whatever PARTNER_PLACEMENTS says
 //   :::gate Title                marker: everything after it sits behind the email gate
 //   ![alt](assets/banners/x.jpg) a line holding only an image. Inside :::promo or
 //                                :::cta it is the banner ad, linked to the button URL.
@@ -22,9 +24,15 @@ const { PARTNER_PLACEMENTS, PARTNER_THEME, UNTOX_PLACEMENTS, UNTOX } = require('
 
 // Seasonal dressing for the NOTOXCHEF boxes (PARTNER_THEME in config.js).
 const BAUBLE = c => `<svg viewBox="0 0 40 60" width="30" height="45"><rect x="15" y="10" width="10" height="7" rx="1.5" fill="#c9a227"/><circle cx="20" cy="36" r="17" fill="${c}"/><path d="M5 36 Q20 28 35 36" stroke="#fff" stroke-width="1.5" fill="none" opacity=".45"/><ellipse cx="13" cy="29" rx="4" ry="6" fill="#fff" opacity=".35" transform="rotate(30 13 29)"/></svg>`;
-const THEME = PARTNER_THEME === 'christmas'
-  ? { cls: ' xmas', decor: '<div class="baubles" aria-hidden="true">' + [['#b3261e', 34], ['#c9a227', 58], ['#1f6b3a', 22]].map(([c, h]) => `<span style="--h:${h}px">${BAUBLE(c)}</span>`).join('') + '</div>\n' }
-  : { cls: '', decor: '' };
+const BAUBLES = cs => '<div class="baubles" aria-hidden="true">' + cs.map(([c, h]) => `<span style="--h:${h}px">${BAUBLE(c)}</span>`).join('') + '</div>\n';
+const XMAS = { cls: ' xmas', decor: BAUBLES([['#b3261e', 34], ['#c9a227', 58], ['#1f6b3a', 22]]) };
+const THEME = PARTNER_THEME === 'christmas' ? XMAS : { cls: '', decor: '' };
+// Per-guide palettes for the Christmas boxes (`sponsor_palette` in a guide's frontmatter), picked
+// so the card complements that guide's own ad images. '' / evergreen = the option 10 default.
+const SPONSOR_THEMES = {
+  evergreen: XMAS,
+  crimson: { cls: ' xmas crimson', decor: BAUBLES([['#1f6b3a', 34], ['#c9a227', 58], ['#f4e6cf', 22]]) }
+};
 const { imageSize } = require('./images');
 const LOGO = imageSize('assets/notoxchef-logo.png') || { width: 512, height: 512 };   // the NOTOXCHEF logo shown in the promo mark
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -196,6 +204,25 @@ function untoxCta(n, c, ctx) {
     `<small>${esc(UNTOX.note)}</small>\n</div>\n</div>`;
 }
 
+// ---------- Named sponsor placements (`sponsor: Brand` in frontmatter) ----------
+// A lead magnet whose boxes promote a product the user named for that guide. Always the
+// Christmas boxes (option 10 layout, recoloured per guide with `sponsor_palette`), shown
+// whatever PARTNER_PLACEMENTS says, because the user asked for this product on this guide.
+function sponsorBox(kind, n, c, ctx) {
+  const { rest: afterButton, label, url } = splitButton(c);
+  const href = url || (kind === 'promo' ? ctx.partner1 : ctx.partner2) || ctx.partner1;
+  const { rest, ad } = splitBanner(afterButton, href);
+  const t = SPONSOR_THEMES[ctx.sponsorPalette] || XMAS;
+  const mark = `<div class="mark sponsor-mark">${esc(ctx.sponsor)}<small>${esc(ctx.sponsorNote || 'Exclusive offer for Lifeuntox readers')}</small></div>`;
+  if (kind === 'promo') {
+    return `<div class="promo${ad ? ' has-ad sponsor' : ''}${t.cls}">\n${ad ? ad + '\n' : ''}${t.decor}${mark}\n${renderNodes(rest, ctx)}\n` +
+      `<a class="btn btn-solid" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop ' + ctx.sponsor)}</a>\n</div>`;
+  }
+  return `<div class="cta${ad ? ' has-ad' : ''}${t.cls}">\n${t.decor}${ad ? ad + '\n' : ''}${n.arg ? `<h3>${inline(n.arg)}</h3>\n` : ''}${renderNodes(rest, ctx)}\n` +
+    `<a class="btn" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop ' + ctx.sponsor)}</a>\n` +
+    `<small>Lifeuntox earns a commission on partner sales. It never changes what we recommend.</small>\n</div>`;
+}
+
 function renderBlock(n, ctx) {
   const c = n.children || [];
   switch (n.name) {
@@ -206,6 +233,7 @@ function renderBlock(n, ctx) {
     case 'buy': return `<div class="buy"><b>Where to buy:</b> ${body(c, ctx)}</div>`;
     case 'promo': {
       if (ctx.app) return UNTOX_PLACEMENTS ? untoxPromo(c, ctx) : '';
+      if (ctx.sponsor) return sponsorBox('promo', n, c, ctx);
       if (ctx.partner === false) return '';
       const { rest: afterButton, label, url } = splitButton(c);
       const href = url || ctx.partner1 || 'https://notoxchef.com';
@@ -218,6 +246,7 @@ function renderBlock(n, ctx) {
     }
     case 'cta': {
       if (ctx.app) return UNTOX_PLACEMENTS ? untoxCta(n, c, ctx) : '';
+      if (ctx.sponsor) return sponsorBox('cta', n, c, ctx);
       if (ctx.partner === false) return '';
       const { rest: afterButton, label, url } = splitButton(c);
       const href = url || ctx.partner2 || 'https://notoxchef.com';
@@ -244,12 +273,14 @@ function renderArticle(md, fm = {}) {
   const gi = nodes.findIndex(n => n.type === 'gate');
   // placements: untox → both blocks advertise our own Untox app (always shown; the sponsor switch does not apply).
   const app = String(fm.placements || '').toLowerCase() === 'untox';
-  const ctx = { lastH2: null, partner: PARTNER_PLACEMENTS, app, partner1: fm.partner_product_1, partner2: fm.partner_product_2 };
+  // sponsor: Brand → both blocks advertise the product the user named for this guide, in the Christmas boxes.
+  const sponsor = !app && fm.sponsor ? String(fm.sponsor) : '';
+  const ctx = { lastH2: null, partner: PARTNER_PLACEMENTS, app, sponsor, sponsorNote: fm.sponsor_note, sponsorPalette: String(fm.sponsor_palette || '').toLowerCase(), partner1: fm.partner_product_1, partner2: fm.partner_product_2 };
   const pre = renderNodes(gi < 0 ? nodes : nodes.slice(0, gi), ctx);
   const post = gi < 0 ? '' : renderNodes(nodes.slice(gi + 1), ctx);
   const text = textOf(pre + ' ' + post);
   return {
-    pre, post, nodes, app,
+    pre, post, nodes, app, sponsor,
     hasGate: gi >= 0,
     gateTitle: gi >= 0 ? nodes[gi].title : '',
     text,

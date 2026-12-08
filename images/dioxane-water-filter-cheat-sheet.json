@@ -1,0 +1,15 @@
+{
+  "style": "Bright, natural-light editorial photograph for a clean-water guide, on a warm cream (#faf8f3) stone or light wood surface with soft window light. Realistic, calm, magazine style, soft shadows, no clutter. Every bottle, box and appliance is plain and unprinted: no brand names, no logos, no words on any product. The only text allowed is the labels described in the prompt, in a clean geometric sans-serif typeface.",
+  "images": [
+    {
+      "name": "sources",
+      "aspect": "3:2",
+      "prompt": "Eye-level view of a bathroom and laundry counter. On the left, a row of plain unprinted plastic bottles: a shampoo bottle, a body wash bottle, a dish soap bottle and a large laundry detergent jug, with a little white foam on the counter. On the right, a tall clear glass of tap water. A thin, faint line of soapy water runs from the bottles down a small white sink drain between them, suggesting that what goes down the drain ends up back in the water. No text anywhere in the image."
+    },
+    {
+      "name": "tiers",
+      "aspect": "3:2",
+      "prompt": "Front-on view at counter height. Three plain white unbranded water filters stand in a row on a light stone kitchen counter, each with a clear glass of water in front of it: on the left a simple water pitcher with a filter cartridge visible inside, in the middle a compact countertop reverse osmosis unit with a clear water tank, on the right a set of slim white under-sink filter canisters with a small chrome faucet. Above each filter, a small rounded label in deep forest green (#1a4a1a) with white text: the left one reads exactly \"Pitcher\", the middle one reads exactly \"Countertop RO\", the right one reads exactly \"Under-sink RO\". Those three labels are the only text in the image."
+    }
+  ]
+}

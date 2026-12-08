@@ -124,6 +124,16 @@
   .xmas .baubles span::before{content:"";width:1.5px;height:var(--h);background:#c9a227;}
   .xmas .baubles svg{display:block;width:30px;height:45px;margin-top:-10px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));}
   @media (max-width:600px){.xmas .baubles{right:12px;gap:6px;}.xmas .baubles svg{width:24px;height:36px;}}
+  /* Named sponsors (sponsor: Brand): the brand's name as the mark, in foil gold. */
+  .promo.xmas .sponsor-mark{color:#f3dc8a;font-size:18px;font-weight:700;letter-spacing:.01em;flex-wrap:wrap;row-gap:2px;}
+  .promo.xmas .sponsor-mark small{font-weight:400;font-size:13px;flex-basis:100%;}
+  /* The promo ad carries its own headline in the top corners, so its baubles hang from the ad's bottom edge instead
+     (the markup puts them after the ad; top:auto keeps them at that spot). */
+  .xmas.sponsor .baubles{top:auto;margin-top:-18px;}
+  .xmas.sponsor .baubles span::before{height:calc(var(--h) * .35);}
+  .promo.xmas.sponsor .mark{margin-bottom:24px;padding-right:120px;}
+  /* sponsor_palette: crimson, for ads in red, cream and gold: deep cranberry velvet, same gold foil. */
+  .promo.xmas.crimson,.cta.xmas.crimson{background:radial-gradient(120% 80% at 20% 0,#8e1d1d,#5e0f12 50%,#330709) padding-box,var(--foil) border-box;}
   /* Untox app placements (placements: untox). House style for every Untox CTA, chosen 2026-11-20:
      white card in a teal-to-lime gradient frame, pill flag on the top edge, launch-date tile in the first box. */
   .promo.untox,.cta.untox{--ux:#147967;--ux-ink:#0b2b25;--lime:#d1ef84;--lime-2:#e6f7b9;position:relative;border:3px solid transparent;border-left:3px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--ux),var(--lime)) border-box;color:#27312e;margin:46px 0 36px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
