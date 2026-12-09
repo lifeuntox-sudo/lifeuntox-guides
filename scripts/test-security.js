@@ -206,6 +206,10 @@ async function main() {
       ok(by['/forbidden'] && by['/forbidden'].ok === true && by['/forbidden'].unverified === true && by['/limited'].ok === true && by['/limited'].unverified === true, '403 and 429 come back ok but unverified', JSON.stringify(bc.body.results));
       ok(by['/gone'] && by['/gone'].ok === false && by['/gone'].status === 404, 'a 404 still fails the check');
       ok(by['/fine'] && by['/fine'].ok === true && !by['/fine'].unverified, 'a 200 is ok and verified');
+      // fda.gov answers 404 to servers for live pages: unverified, while a 404 elsewhere still fails.
+      const fc = await call(links, 'studio-links', { action: 'check', urls: ['https://www.fda.gov/gone', 'https://fda.gov.evil.example/gone'] });
+      const [fda, fake] = fc.body.results || [];
+      ok(fda && fda.ok === true && fda.unverified === true && fake && fake.ok === false, 'a 404 from fda.gov is unverified; a look-alike host still fails', JSON.stringify(fc.body.results));
     } finally { globalThis.fetch = realFetch; }
 
     // ---------- 6. uploads ----------

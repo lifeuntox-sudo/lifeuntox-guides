@@ -54,6 +54,10 @@ async function fetchChecked(url, method) {
   return { status: 'redirects' };
 }
 const UNVERIFIABLE = [401, 403, 429];
+// Sites that answer 404 (not 403) to data-centre servers for pages that load fine in a browser.
+// fda.gov does this for every page, the recalls index included. A 404 from them is unverified, not dead.
+const FALSE_404_HOSTS = ['fda.gov'];
+const false404 = url => { try { const h = new URL(url).hostname; return FALSE_404_HOSTS.some(d => h === d || h.endsWith('.' + d)); } catch (e) { return false; } };
 async function linkOk(url) {
   try {
     let r = await fetchChecked(url, 'HEAD');
@@ -62,6 +66,7 @@ async function linkOk(url) {
     // servers. The page itself is fine in a browser, so these do not block publish: they come back as
     // ok but unverified, and the publish log lists them for a person to click.
     if (UNVERIFIABLE.includes(r.status)) return { ok: true, unverified: true, status: r.status };
+    if (r.status === 404 && false404(url)) return { ok: true, unverified: true, status: r.status };
     return { ok: !!r.ok, status: typeof r.status === 'number' ? r.status : r.status === 'blocked' ? 'not a public https address' : 'too many redirects' };
   } catch (e) { return { ok: false, status: e && e.name === 'TimeoutError' ? 'timeout' : 'error' }; }
 }
