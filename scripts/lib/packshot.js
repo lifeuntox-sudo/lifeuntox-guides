@@ -5,6 +5,7 @@
 // Used by the Guide Studio (netlify/functions/studio-image.mjs), where Python is not available.
 //
 //   compose({ usual: { img, name }, swap: { img, name }, caption? }) → image { width, height, channels: 3, data }
+//   single({ img, name, caption? })                                  → the same, one product on its own
 //   img: a decoded image from ./png.js (any size; near-white margins are trimmed, as in the Python script).
 const path = require('path');
 const { ROOT } = require('./config');
@@ -84,4 +85,17 @@ function compose({ usual, swap, caption }) {
   return im;
 }
 
-module.exports = { compose, trimWhite, thumbnail };
+// One product, the same look: a white rounded card on paper with the front-of-pack photo and its name,
+// an optional caption under it. 1200×800 (plus the caption), so it sits in the article like a 3:2 photo.
+function single({ img, name, caption }) {
+  const capSize = 26, capLines = caption ? wrap(font(500), capSize, caption, 1200 - 72).slice(0, 2) : [];
+  const W = 1200, M = 36, capH = capLines.length ? capLines.length * (capSize + 8) + 22 : 0, H = 800 + capH;
+  const im = R.canvas(W, H, PAPER);
+  const cw = 680, ch = 800 - 2 * M;
+  card(im, Math.round((W - cw) / 2), M, cw, ch, img, name, 32);
+  let ty = 800 - 8;
+  for (const ln of capLines) { R.drawText(im, font(500), capSize, W / 2, ty, ln, INK_SOFT, 'mt'); ty += capSize + 8; }
+  return im;
+}
+
+module.exports = { compose, single, trimWhite, thumbnail };

@@ -126,7 +126,7 @@ export default async (req) => {
     if (b.action === 'prepare') {
       // In-article photos and cards whose line was deleted from the guide are not published.
       const dropped = [];
-      for (const p of Object.keys(d.images)) if (['photo', 'card'].includes(d.images[p].kind) && !d.md.includes(`](${p})`)) { dropped.push(d.images[p].key); delete d.images[p]; }
+      for (const p of Object.keys(d.images)) if (['photo', 'card', 'product'].includes(d.images[p].kind) && !d.md.includes(`](${p})`)) { dropped.push(d.images[p].key); delete d.images[p]; }
       await studio.updateDraft(d.id, cur => {
         cur.images = cur.images || {};
         for (const p of Object.keys(cur.images)) if (!(p in d.images) && dropped.includes(cur.images[p].key)) delete cur.images[p];
