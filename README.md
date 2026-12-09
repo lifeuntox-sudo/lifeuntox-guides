@@ -29,6 +29,12 @@ The design system every guide follows, plus the Markdown block syntax, lives in 
 
 `new-guide` fills the frontmatter, scaffolds every canonical block with `<!-- TODO -->` notes, and reuses the guides.json entry if the slug already has a placeholder card (its read count and excerpt are kept). `check` prints FAIL lines (blocking: exit code 1) and WARN lines (judgement calls) with line numbers; it also HEAD-requests every link and validates the built HTML with the W3C validator. Use `--no-net` offline and `--all` for every guide.
 
+## Guide Studio (/studio)
+
+The team web app at **guides.lifeuntox.com/studio** does the same loop in a browser, for anyone on the team: sign in with the shared password, fill in the new-guide form (title, comment word, category, tags, who the CTA boxes advertise, notes, an optional PDF), and the AI writes the guide in the design system with web research. Then edit with a live preview and the check results, ask the AI to revise or fix the FAIL lines, research the best product for each recommendation and save affiliate links to the library, generate or upload the cover and box ads, and press Publish. Publish is refused while any check fails or any link is dead; otherwise it commits the guide to GitHub and Netlify puts it live in 2 to 4 minutes. "Edit a live guide" opens a published guide the same way.
+
+Locally: add `STUDIO_PASSWORD` (and `ANTHROPIC_API_KEY` for the AI) to `.env`, run `npm run dev`, open http://localhost:8888/studio/. Without `GITHUB_TOKEN`, Publish writes the guide into the working copy instead of committing.
+
 ## Layout
 
 | Path | What it is |
@@ -51,6 +57,10 @@ The design system every guide follows, plus the Markdown block syntax, lives in 
 | `netlify/functions/phone-save.mjs` | Saves an opted-in phone number to Beehiiv custom fields (`phone`, `sms_consent`) with a server-side E.164 check. One number per subscriber: a number already held by another email is refused. Rate limited: 5 requests per minute per IP. |
 | `netlify/functions/lib/phones.js` | The phone → email index in Netlify Blobs (store `phones`) that answers "who holds this number?", which the Beehiiv API cannot. Derived from Beehiiv; rebuild with `npm run phone-index`. Falls back to a local JSON file under `.netlify/` in `npm run dev`. |
 | `netlify/functions/lib/beehiiv.js` | Shared helper: API call, JSON responses, same-origin check. Not a function itself. |
+| `site/studio/` | The Guide Studio UI (`index.html`, `studio.js`, `studio.css`). `assets.json` is written by the build (gitignored). |
+| `netlify/functions/studio-*.mjs`, `lib/studio.js`, `lib/studio-render.js` | Guide Studio: sign-in, drafts, preview + checks, images (Kie.ai and uploads), link library and link checks, publish (GitHub commit). Drafts live in Netlify Blobs store `studio` (`.studio-data/` locally). |
+| `netlify/edge-functions/studio-ai.js`, `lib/design-system.js` | The studio's AI (draft, revise, product research) on the Claude API. The prompt file is generated from CLAUDE.md by the build. |
+| `affiliates.json` | The affiliate link library. Links listed here render `rel="sponsored"` with a disclosure line; check-guide fails unlisted affiliate links. |
 | `mockup/` | The original hand-built mockup, kept for reference. Safe to delete once the built pages are approved. |
 | `PROMPT.md` | The original brief and setup steps this repo was built from. |
 | `DECISIONS.md` | Every call made without asking during the build, per stage. |
@@ -65,8 +75,11 @@ The design system every guide follows, plus the Markdown block syntax, lives in 
 | `BEEHIIV_PHONE_FIELD`, `BEEHIIV_SMS_CONSENT_FIELD` (optional) | Custom field names phone-save writes to. Defaults `phone`, `sms_consent`. |
 | `KIE_API_KEY` | `scripts/make-cover.js`, `scripts/make-banner.js` |
 | `SITE_URL` (optional) | Canonical / Open Graph / JSON-LD URLs. Netlify's own `URL` is used when unset. |
+| `STUDIO_PASSWORD`, `STUDIO_SECRET` (optional) | Guide Studio sign-in (one shared team password; the secret signs the cookie, derived from the password when unset). |
+| `ANTHROPIC_API_KEY` | Guide Studio AI (`netlify/edge-functions/studio-ai.js`). |
+| `GITHUB_TOKEN`, `GITHUB_REPO`, `STUDIO_BRANCH` (optional) | Guide Studio publish: fine-grained token with Contents read/write on this repo; repo defaults to `lifeuntox-sudo/lifeuntox-guides`, branch to `main`. |
 
-Set the same variables in Netlify → Site configuration → Environment variables. On Netlify only `BEEHIIV_API_KEY`, `BEEHIIV_PUB_ID`, `BEEHIIV_AUTOMATION_IDS` and `SITE_URL` are needed: covers are generated on your machine, so `KIE_API_KEY` stays local.
+Set the same variables in Netlify → Site configuration → Environment variables. On Netlify the site needs `BEEHIIV_API_KEY`, `BEEHIIV_PUB_ID`, `BEEHIIV_AUTOMATION_IDS` and `SITE_URL`; the Guide Studio adds `STUDIO_PASSWORD`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` and `KIE_API_KEY` (it generates covers on the server).
 
 ## Hosting and DNS
 

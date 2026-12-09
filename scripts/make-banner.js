@@ -25,14 +25,11 @@ const path = require('path');
 const { ROOT, SITE_DIR, loadEnv } = require('./lib/config');
 const png = require('./lib/png');
 const jpeg = require('./lib/jpeg');
+const kie = require('./lib/kie');
 
-const API = 'https://api.kie.ai/api/v1';
-const MODEL = 'nano-banana-pro';
 const OUT_DIR = path.join(SITE_DIR, 'assets', 'banners');
 const SPEC_DIR = path.join(ROOT, 'banners');
 const QUALITY = 86;
-const POLL_MS = 5000;
-const TIMEOUT_MS = 8 * 60 * 1000;
 
 // Output sizes. Squares show at 200px (promo) and 260px (CTA) beside the copy, full width on phones.
 const SQUARE = 'The product photograph fills the top 52% of the image, edge to edge. The bottom 48% is a flat deep forest green (#1a4a1a) panel that holds all of the text, left-aligned, with generous margins.';
@@ -76,49 +73,10 @@ function buildPrompt(spec, format, f) {
   return lines.filter(Boolean).join('\n');
 }
 
-async function api(pathname, init = {}) {
-  const r = await fetch(`${API}${pathname}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${process.env.KIE_API_KEY}`, 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers || {}) },
-    signal: AbortSignal.timeout(60000)
-  });
-  const body = await r.json().catch(() => null);
-  if (!r.ok || !body || body.code !== 200) throw new Error(`Kie.ai ${pathname} → HTTP ${r.status}: ${body ? (body.msg || JSON.stringify(body)) : 'no body'}`);
-  return body.data;
-}
-
-async function createTask(prompt, spec, f, resolution) {
+function bannerInput(prompt, spec, f, resolution) {
   const input = { prompt, aspect_ratio: f.aspect, resolution, output_format: 'png' };
   if (spec.refs && spec.refs.length) input.image_input = spec.refs;
-  const data = await api('/jobs/createTask', { method: 'POST', body: JSON.stringify({ model: MODEL, input }) });
-  if (!data || !data.taskId) throw new Error('createTask returned no taskId');
-  return data.taskId;
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function waitForTask(taskId, label) {
-  const start = Date.now(); let last = '';
-  while (Date.now() - start < TIMEOUT_MS) {
-    const d = await api(`/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`);
-    const state = d.state || '';
-    if (state !== last) { process.stdout.write(`  ${label}: ${state}\n`); last = state; }
-    if (state === 'success') {
-      let urls = [];
-      try { urls = JSON.parse(d.resultJson || '{}').resultUrls || []; } catch (e) { /* fallthrough */ }
-      if (!urls.length) throw new Error(`${label}: success but no resultUrls`);
-      return { url: urls[0], credits: d.creditsConsumed };
-    }
-    if (state === 'fail') throw new Error(`${label}: generation failed ${d.failCode || ''} ${d.failMsg || ''}`.trim());
-    await sleep(POLL_MS);
-  }
-  throw new Error(`${label}: timed out (taskId ${taskId})`);
-}
-
-async function download(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(120000) });
-  if (!r.ok) throw new Error(`download failed HTTP ${r.status}`);
-  return Buffer.from(await r.arrayBuffer());
+  return input;
 }
 
 // Decode the PNG, resize to the exact format size, encode as JPEG.
@@ -146,16 +104,16 @@ async function main() {
     const prompt = buildPrompt(spec, format, f);
     console.log(`\n${format} (${f.aspect} → ${f.width}×${f.height}, ${o.count} option${o.count === 1 ? '' : 's'}):\n${'-'.repeat(60)}\n${prompt}\n${'-'.repeat(60)}`);
     if (o.dryRun) continue;
-    for (let n = 1; n <= o.count; n++) jobs.push({ format, f, n, taskId: await createTask(prompt, spec, f, o.resolution) });
+    for (let n = 1; n <= o.count; n++) jobs.push({ format, f, n, taskId: await kie.createTask(bannerInput(prompt, spec, f, o.resolution)) });
   }
   if (o.dryRun) return;
   jobs.forEach(j => console.log(`  ${j.format}-${j.n}: task ${j.taskId}`));
 
-  const results = await Promise.all(jobs.map(j => waitForTask(j.taskId, `${j.format}-${j.n}`).then(r => ({ ...j, ...r }))));
+  const results = await Promise.all(jobs.map(j => kie.waitForTask(j.taskId, `${j.format}-${j.n}`, st => console.log(`  ${j.format}-${j.n}: ${st}`)).then(r => ({ ...j, ...r }))));
   fs.mkdirSync(OUT_DIR, { recursive: true });
   console.log('');
   for (const r of results) {
-    const raw = await download(r.url);
+    const raw = await kie.download(r.url);
     const { jpg, from } = toJpeg(raw, r.f);
     const name = `${o.campaign}-${r.format}-${r.n}.jpg`;
     fs.writeFileSync(path.join(OUT_DIR, name), jpg);
@@ -164,4 +122,6 @@ async function main() {
   console.log(`\nUse an ad in a guide with a line holding only:  ![alt text](assets/banners/${o.campaign}-promo-1.jpg)`);
 }
 
-main().catch(e => { console.error('make-banner failed:', e.message); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error('make-banner failed:', e.message); process.exit(1); });
+
+module.exports = { buildPrompt, bannerInput, toJpeg, FORMATS, SPEC_DIR };

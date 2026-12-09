@@ -2,7 +2,8 @@
 'use strict';
 // Local preview: builds, serves /site, rebuilds when content, templates or
 // guides.json change, and runs netlify/functions/*.js at /.netlify/functions/<name>
-// so the phone opt-in can be tested end to end without the Netlify CLI.
+// so the phone opt-in can be tested end to end without the Netlify CLI. The Guide Studio's
+// edge function (netlify/edge-functions/studio-ai.js) runs at /studio/api/ai, its UI at /studio/.
 //
 //   npm run dev            → http://localhost:8888
 //   PORT=3000 npm run dev
@@ -54,6 +55,29 @@ async function runFunction(name, req, res, url) {
   }
 }
 
+// Edge functions: default export (Request) => Response, with Netlify.env as on Netlify.
+// The response body is streamed through (the studio AI sends progress lines while it works).
+globalThis.Netlify = globalThis.Netlify || { env: { get: k => process.env[k] } };
+async function runEdge(file, req, res, url) {
+  const chunks = []; for await (const chunk of req) chunks.push(chunk);
+  try {
+    const mod = await import(pathToFileURL(path.join(ROOT, 'netlify', 'edge-functions', file)).href + '?t=' + Date.now());
+    const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
+    const request = new Request(url.href, { method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
+    const out = await mod.default(request, {});
+    res.writeHead(out.status, Object.fromEntries(out.headers));
+    if (!out.body) return res.end();
+    const reader = out.body.getReader();
+    res.on('close', () => reader.cancel().catch(() => {}));
+    for (;;) { const { done, value } = await reader.read(); if (done) break; res.write(Buffer.from(value)); }
+    res.end();
+  } catch (e) {
+    console.error(`edge function ${file} threw:`, e);
+    if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: e.message }));
+  }
+}
+
 function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -69,6 +93,8 @@ rebuild();
 http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   if (url.pathname.startsWith('/.netlify/functions/')) return runFunction(url.pathname.split('/').pop().replace(/[^\w-]/g, ''), req, res, url);
+  if (url.pathname === '/studio/api/ai') return runEdge('studio-ai.js', req, res, url);
+  if (url.pathname === '/studio') { res.writeHead(301, { location: '/studio/' }); return res.end(); }
   serveStatic(req, res, url);
 }).listen(PORT, () => console.log(`\nLifeuntox guides → http://localhost:${PORT}\n(serving site/, functions at /.netlify/functions/*, rebuilding on change)\n`));
 

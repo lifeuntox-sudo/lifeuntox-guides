@@ -27,3 +27,9 @@
   Cache-Control: no-store
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+
+# Guide Studio (team only): never indexed, never cached
+/studio/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer

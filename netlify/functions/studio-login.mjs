@@ -1,0 +1,24 @@
+// Guide Studio sign-in. One shared team password (env STUDIO_PASSWORD).
+//   GET    → { ok, signedIn }            is this browser signed in?
+//   POST   { password } → sets the cookie   (10 tries per 10 minutes per IP)
+//   DELETE → signs out
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const studio = require('./lib/studio.js');
+const { rateLimit } = require('./lib/ratelimit.js');
+const { allowedOrigin } = require('./lib/beehiiv.js');
+
+export const config = { path: '/.netlify/functions/studio-login' };
+
+export default async (req) => {
+  if (req.method === 'GET') return studio.json(200, { ok: true, signedIn: studio.guard(req) === null, configured: !!process.env.STUDIO_PASSWORD });
+  if (req.headers.get('x-studio') !== '1' || !allowedOrigin({ headers: req.headers })) return studio.json(403, { ok: false, error: 'csrf' });
+  if (req.method === 'DELETE') return studio.json(200, { ok: true }, { 'set-cookie': studio.logoutCookie(req) });
+  if (req.method !== 'POST') return studio.json(405, { ok: false, error: 'method' });
+  if (!process.env.STUDIO_PASSWORD) return studio.json(503, { ok: false, error: 'STUDIO_PASSWORD is not set on the server' });
+  const limited = await rateLimit(req, 'studio-login', 10, 600);
+  if (limited) return limited;
+  const body = await studio.readBody(req, 10000);
+  if (!body || !studio.passwordMatches(body.password)) return studio.json(401, { ok: false, error: 'wrong_password' });
+  return studio.json(200, { ok: true }, { 'set-cookie': studio.loginCookie(req) });
+};

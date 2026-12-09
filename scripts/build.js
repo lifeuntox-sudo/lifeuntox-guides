@@ -20,11 +20,14 @@ const guidesDb = require('./lib/guides');
 const { buildIndex } = require('./build-index');
 const { deriveCover } = require('./lib/images');
 const navLib = require('./lib/nav');
+const { buildStudio } = require('./lib/studio-build');
 
 const SYNC_FIELDS = ['code', 'title', 'sub', 'cat', 'added', 'badge', 'color', 'cover', 'keywords', 'tags', 'desc'];
 const LIGHT = ['#7cb342', '#c9a227', '#d9a441']; // placeholder colours that need dark text
 const WORDS_PER_MINUTE = 220;
 const DEFAULT_GATE_TITLE = 'Get the rest of this guide, free';
+// Shown under the meta line on any guide with a link from the affiliate library (affiliates.json).
+const AFFILIATE_NOTE = 'This guide contains affiliate links. Lifeuntox earns a small commission at no cost to you. It never changes what we recommend.';
 const DEFAULT_DISCLOSURE = 'This guide is for education only and is not medical advice. Some links are affiliate links; they never change what we recommend.';
 
 function fill(tpl, vars) {
@@ -106,8 +109,10 @@ function syncGuides(docs, guides) {
   }
 }
 
-function renderGuide(d, guides, pages, tpl, SITE_URL, chrome) {
-  const g = guides.find(x => x.slug === d.slug);
+// Renders one guide page to an HTML string (no files written). d = { slug, fm, body }.
+// The studio preview uses this with a guide that is not in guides.json yet.
+function renderGuidePage(d, guides, pages, tpl, SITE_URL, chrome) {
+  const g = guides.find(x => x.slug === d.slug) || { slug: d.slug, ...d.fm };
   const fm = d.fm;
   const art = renderArticle(d.body, fm);
   const readMin = Math.max(1, Math.round(art.words / WORDS_PER_MINUTE));
@@ -154,6 +159,7 @@ function renderGuide(d, guides, pages, tpl, SITE_URL, chrome) {
     CAT: esc(fm.cat),
     UPDATED: fmtDate(updated),
     READ_MIN: String(readMin),
+    AFFILIATE_NOTE: art.affiliateLinks ? `\n      <p class="aff-note">${esc(AFFILIATE_NOTE)}</p>` : '',
     COVER: coverHTML(g),
     ARTICLE_PRE: art.pre,
     GATE_TITLE: esc(art.gateTitle || DEFAULT_GATE_TITLE),
@@ -168,8 +174,19 @@ function renderGuide(d, guides, pages, tpl, SITE_URL, chrome) {
     SHARE_EMAIL: escAttr(`mailto:?subject=${encodeURIComponent(fm.title + ' · Lifeuntox')}&body=${encodeURIComponent(pageUrl)}`),
     SHARE_FB: escAttr(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`)
   });
-  fs.writeFileSync(path.join(SITE_DIR, `guide-${d.slug}.html`), html);
-  return { slug: d.slug, words: art.words, readMin };
+  return { html, slug: d.slug, words: art.words, readMin };
+}
+
+function renderGuide(d, guides, pages, tpl, SITE_URL, chrome) {
+  const r = renderGuidePage(d, guides, pages, tpl, SITE_URL, chrome);
+  fs.writeFileSync(path.join(SITE_DIR, `guide-${d.slug}.html`), r.html);
+  return { slug: r.slug, words: r.words, readMin: r.readMin };
+}
+
+// Header + footer from nav.json, shared by every page.
+function loadChrome(SITE_URL) {
+  const nav = navLib.loadNav();
+  return { HEADER: navLib.renderHeader(nav, SITE_URL), FOOTER: navLib.renderFooter(nav, SITE_URL), NAV_CSS: navLib.loadCss() };
 }
 
 // site/_redirects from templates/_redirects plus one permanent redirect per
@@ -204,8 +221,7 @@ function build() {
   const tplGuide = fs.readFileSync(path.join(TEMPLATES_DIR, 'guide.html'), 'utf8');
   const tplIndex = fs.readFileSync(path.join(TEMPLATES_DIR, 'index.html'), 'utf8');
   // Header and footer come from nav.json (copied from the live Beehiiv site).
-  const nav = navLib.loadNav();
-  const chrome = { HEADER: navLib.renderHeader(nav, SITE_URL), FOOTER: navLib.renderFooter(nav, SITE_URL), NAV_CSS: navLib.loadCss() };
+  const chrome = loadChrome(SITE_URL);
   const docs = loadDocs();
   syncGuides(docs, guides);
   const pages = new Set(docs.map(d => d.slug));
@@ -236,6 +252,8 @@ function build() {
   writeHeaders();
 
   writeRedirects(built.map(b => b.slug));
+  const studio = buildStudio();
+  if (studio.promptChanged) console.log('  studio: design-system prompt regenerated from CLAUDE.md');
   for (const b of built) console.log(`  guide-${b.slug}.html  (${b.words} words, ${b.readMin} min)`);
   console.log(`built ${built.length} guide page${built.length === 1 ? '' : 's'} + index.html + guides.json (${guides.length} guides listed, ${indexed} indexed) → site/  [${SITE_URL}]`);
   return { built, guides };
@@ -245,4 +263,4 @@ if (require.main === module) {
   try { build(); } catch (e) { console.error('build failed:', e.message); process.exit(1); }
 }
 
-module.exports = { build, fill, fmtDate, coverHTML, moreGuides, loadDocs };
+module.exports = { build, fill, fmtDate, coverHTML, moreGuides, loadDocs, renderGuidePage, loadChrome, DEFAULT_DISCLOSURE };
