@@ -21,14 +21,14 @@
 //   POST { action: 'choose', id, cid, alt?, line?, reviewed? }  → { draft }
 //        cover: sets the cover; promo/cta: inserts the ad line; photo/card: a 1200 px JPEG at
 //        assets/guides/<slug>-<name>-<n>.jpg, its image line placed after the slot's "after" text or the
-//        editor's cursor line. AI photos need reviewed: true (no logos or text checked by a person), cards
-//        too (both photos are the front of the right product); cards add the packaging disclosure.
+//        editor's cursor line. cards need reviewed: true
+//        (a person checked both photos are the front of the right product) and add the packaging disclosure.
+//        Logos and brand names are allowed in AI photos (the user's direction, 2026-12-09).
 //   POST { action: 'discard', id, cid }                         → { draft }
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const studio = require('./lib/studio.js');
 const { req: repoRequire, parseFrontmatter, fileExists, build } = require('./lib/studio-render.js');
 const kie = repoRequire('scripts/lib/kie.js');
@@ -46,7 +46,6 @@ const MAX_UPLOAD = 4 * 1024 * 1024;   // decoded PNG bytes; the request body is 
 const MAX_SIDE = 4096;                // refuse larger PNGs before decoding them (a tiny file can claim a huge canvas)
 const PACK_NOTE = "Product photos are each brand's own packaging, shown for comparison; the brands do not endorse this guide.";
 const candKey = (id, cid) => `img/${id}/cand-${cid}`;
-const pickKey = (id, p) => `img/${id}/pick-${crypto.createHash('sha1').update(p).digest('hex').slice(0, 16)}`;
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const isPng = b => !!b && b.length > 8 && Buffer.from(b.subarray(0, 8)).equals(PNG_SIG);
 const sizeOk = b => { try { const { width, height } = png.dimensions(b); return width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE; } catch (e) { return false; } };
@@ -123,7 +122,12 @@ export default async (req) => {
   let fm;
   try { fm = parseFrontmatter(d.md).data; } catch (e) { return studio.json(400, { ok: false, error: 'The draft frontmatter does not parse. Fix it in the editor first.' }); }
   const slug = fm.slug;
-  const save = async () => studio.json(200, { ok: true, draft: await studio.saveDraft(d) });
+  // Writes go through studio.updateDraft: slow work first, then one small change to the fresh draft.
+  const commit = async fn => {
+    const draft = await studio.updateDraft(d.id, cur => { cur.candidates = cur.candidates || []; cur.images = cur.images || {}; return fn(cur); });
+    return draft ? studio.json(200, { ok: true, draft }) : studio.json(404, { ok: false, error: 'not_found' });
+  };
+  const fmOf = md => { try { return parseFrontmatter(md).data; } catch (e) { throw studio.safeError('The draft frontmatter does not parse. Fix it in the editor first.'); } };
 
   try {
     if (b.action === 'cover' || b.action === 'banner') {
@@ -145,11 +149,12 @@ export default async (req) => {
         const f = banner.FORMATS[kind];
         input = banner.bannerInput(banner.buildPrompt(spec, kind, f), spec, f, '2K');
       }
+      const added = [];
       for (let i = 0; i < count; i++) {
         const taskId = await kie.createTask(input);
-        d.candidates.push({ cid: studio.newId(), kind, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
+        added.push({ cid: studio.newId(), kind, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
       }
-      return save();
+      return commit(cur => { cur.candidates.push(...added); });
     }
 
     if (b.action === 'upload') {
@@ -159,13 +164,12 @@ export default async (req) => {
       const cid = studio.newId(), mime = 'image/png';
       await studio.store.setBin(candKey(d.id, cid), buf);
       const extra = kind === 'photo' ? { alt: photos.cleanAlt(b.alt), name: photos.nameWord(b.name || b.alt) } : {};
-      d.candidates.push({ cid, kind, source: 'upload', state: 'ready', key: candKey(d.id, cid), mime, created: new Date().toISOString(), ...extra });
-      return save();
+      const cand = { cid, kind, source: 'upload', state: 'ready', key: candKey(d.id, cid), mime, created: new Date().toISOString(), ...extra };
+      return commit(cur => { cur.candidates.push(cand); });
     }
 
     if (b.action === 'plan') {
-      d.photoPlan = cleanPlan(b.plan, d.photoPlan);
-      return save();
+      return commit(cur => { cur.photoPlan = cleanPlan(b.plan, cur.photoPlan); });
     }
 
     if (b.action === 'photo') {
@@ -175,11 +179,12 @@ export default async (req) => {
       if (!slot.prompt.trim()) return studio.json(400, { ok: false, error: 'Describe the photo first (the subject prompt).' });
       const count = Math.max(1, Math.min(3, Number(b.count) || 2));
       const input = photos.photoInput(photos.photoPrompt(d.photoPlan.style, slot.prompt), slot.aspect);
+      const added = [];
       for (let i = 0; i < count; i++) {
         const taskId = await kie.createTask(input);
-        d.candidates.push({ cid: studio.newId(), kind: 'photo', sid: slot.sid, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
+        added.push({ cid: studio.newId(), kind: 'photo', sid: slot.sid, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
       }
-      return save();
+      return commit(cur => { cur.candidates.push(...added); });
     }
 
     if (b.action === 'card') {
@@ -196,31 +201,32 @@ export default async (req) => {
       const cid = studio.newId();
       await studio.store.setBin(candKey(d.id, cid), out);
       const alt = photos.cleanAlt(b.alt) || `${sides.usual.name} next to ${sides.swap.name}`;
-      d.candidates.push({ cid, kind: 'card', source: 'card', state: 'ready', key: candKey(d.id, cid), mime: 'image/png', created: new Date().toISOString(),
-        alt, name: photos.nameWord(b.name || sides.swap.name), usual: sides.usual.name, swap: sides.swap.name, caption });
-      return save();
+      const cand = { cid, kind: 'card', source: 'card', state: 'ready', key: candKey(d.id, cid), mime: 'image/png', created: new Date().toISOString(),
+        alt, name: photos.nameWord(b.name || sides.swap.name), usual: sides.usual.name, swap: sides.swap.name, caption };
+      return commit(cur => { cur.candidates.push(cand); });
     }
 
     const c = d.candidates.find(x => x.cid === b.cid);
     if (!c) return studio.json(404, { ok: false, error: 'no such candidate' });
+    const candOf = cur => cur.candidates.find(x => x.cid === c.cid);
 
     if (b.action === 'poll') {
-      if (c.state !== 'pending') return save();
+      if (c.state !== 'pending') return studio.json(200, { ok: true, draft: d });
       const t = await kie.getTask(c.taskId);
-      if (t.state === 'fail') { c.state = 'fail'; c.error = 'The image service could not make this one. Try again.'; }
+      let patch;
+      if (t.state === 'fail') patch = { state: 'fail', error: 'The image service could not make this one. Try again.' };
       else if (t.state === 'success') {
         const buf = await kie.download(t.url);
-        if (!isPng(buf) || (c.kind === 'photo' && !sizeOk(buf))) { c.state = 'fail'; c.error = 'The image service sent a file that is not a PNG.'; return save(); }
-        await studio.store.setBin(candKey(d.id, c.cid), buf);
-        Object.assign(c, { state: 'ready', key: candKey(d.id, c.cid), mime: 'image/png' });
-      } else c.progress = t.progress;
-      return save();
+        if (!isPng(buf) || (c.kind === 'photo' && !sizeOk(buf))) patch = { state: 'fail', error: 'The image service sent a file that is not a PNG.' };
+        else { await studio.store.setBin(candKey(d.id, c.cid), buf); patch = { state: 'ready', key: candKey(d.id, c.cid), mime: 'image/png' }; }
+      } else patch = { progress: t.progress };
+      return commit(cur => { const x = candOf(cur); if (!x || x.state !== 'pending') return false; Object.assign(x, patch); });
     }
 
     if (b.action === 'discard') {
+      const res = await commit(cur => { cur.candidates = cur.candidates.filter(x => x.cid !== c.cid); });
       if (c.key) await studio.store.del(c.key);
-      d.candidates = d.candidates.filter(x => x !== c);
-      return save();
+      return res;
     }
 
     if (b.action === 'choose') {
@@ -228,57 +234,72 @@ export default async (req) => {
       if (!slug) return studio.json(400, { ok: false, error: 'the draft has no slug' });
       let buf = await studio.store.getBin(c.key);
       if (!buf) return studio.json(404, { ok: false, error: 'image gone' });
-      let sitePath, mime;
+      // 1. Re-encode (pixels only) and store under a fresh key. 2. Change the draft atomically.
+      // 3. Delete the files the change replaced (or this one, if the change failed).
+      let mime, change;
       if (c.kind === 'photo' || c.kind === 'card') {
-        const slot = c.sid ? ((d.photoPlan && d.photoPlan.slots) || []).find(s => s.sid === c.sid) : null;
-        const alt = photos.cleanAlt(b.alt || (slot && slot.alt) || c.alt);
+        const slot0 = c.sid ? ((d.photoPlan && d.photoPlan.slots) || []).find(s => s.sid === c.sid) : null;
+        const alt = photos.cleanAlt(b.alt || (slot0 && slot0.alt) || c.alt);
         if (!alt) return studio.json(400, { ok: false, error: 'Write the alt text first: what the photo shows, in a few plain words.' });
-        if (c.source === 'kie' && b.reviewed !== true) return studio.json(400, { ok: false, error: 'Check the photo for logos, brand names, text and trademarks pressed into the food, then tick the box. Generate again if you see any.' });
         if (c.kind === 'card' && b.reviewed !== true) return studio.json(400, { ok: false, error: 'Check that both photos show the front of the right product, then tick the box.' });
-        buf = photos.toArticleJpeg(decodeSafe(buf));
-        mime = 'image/jpeg';
-        const name = slot ? slot.name : photos.nameWord(c.name || c.kind);
-        sitePath = slot && slot.path && d.images[slot.path] ? slot.path : nextPath(d, n => `assets/guides/${slug}-${name}-${n}.jpg`);
-        const line = `![${alt}](${sitePath})`;
-        const where = Number.isInteger(b.line) ? { line: b.line } : slot && slot.after ? { after: slot.after } : {};
-        let md = photos.replaceImageLine(d.md, sitePath, line);
-        if (md == null) { try { md = photos.placeImageLine(d.md, line, where); } catch (e) { throw studio.safeError(e.message); } }
-        if (c.kind === 'card' && !/packaging/i.test(String(fm.disclosure || ''))) {
-          md = setFrontmatterField(md, 'disclosure', `${String(fm.disclosure || build.DEFAULT_DISCLOSURE).trim()} ${PACK_NOTE}`);
-        }
-        d.md = md;
-        if (slot) slot.path = sitePath;
-        const key = pickKey(d.id, sitePath);
-        await studio.store.setBin(key, buf);
-        d.images[sitePath] = { key, mime, kind: c.kind, reviewed: b.reviewed === true || c.source === 'upload' };
-        for (const x of d.candidates) if (x.chosenAs === sitePath) delete x.chosenAs;
-        c.chosenAs = sitePath;
-        return save();
-      }
-      if (c.kind === 'cover') {
+        buf = photos.toArticleJpeg(decodeSafe(buf)); mime = 'image/jpeg';
+        change = (cur, key, old) => {
+          const cfm = fmOf(cur.md), cslug = cfm.slug;
+          if (cslug !== slug) throw studio.safeError('The slug changed while the photo was being placed. Try again.');
+          const slot = c.sid ? ((cur.photoPlan && cur.photoPlan.slots) || []).find(s => s.sid === c.sid) : null;
+          const name = slot ? slot.name : photos.nameWord(c.name || c.kind);
+          const reuse = slot && slot.path && cur.images[slot.path];
+          const sitePath = reuse ? slot.path : nextPath(cur, n => `assets/guides/${slug}-${name}-${n}.jpg`);
+          if (reuse) old.push(cur.images[sitePath].key);
+          const line = `![${photos.cleanAlt(b.alt || (slot && slot.alt) || c.alt)}](${sitePath})`;
+          const where = Number.isInteger(b.line) ? { line: b.line } : slot && slot.after ? { after: slot.after } : {};
+          let md = photos.replaceImageLine(cur.md, sitePath, line);
+          if (md == null) { try { md = photos.placeImageLine(cur.md, line, where); } catch (e) { throw studio.safeError(e.message); } }
+          if (c.kind === 'card' && !/packaging/i.test(String(cfm.disclosure || ''))) {
+            md = setFrontmatterField(md, 'disclosure', `${String(cfm.disclosure || build.DEFAULT_DISCLOSURE).trim()} ${PACK_NOTE}`);
+          }
+          cur.md = md;
+          if (slot) slot.path = sitePath;
+          cur.images[sitePath] = { key, mime, kind: c.kind, reviewed: c.kind !== 'card' || b.reviewed === true };
+          for (const x of cur.candidates) if (x.chosenAs === sitePath) delete x.chosenAs;
+          const me = candOf(cur); if (me) me.chosenAs = sitePath;
+        };
+      } else if (c.kind === 'cover') {
         // Covers are 1200×1600 PNGs; the build derives the JPEGs.
         if (!isPng(buf)) return studio.json(400, { ok: false, error: 'Covers must be PNG (generate one, or upload a PNG)' });
         // Always decode and re-encode: only pixels reach the site, never extra chunks from the source file.
         { let img = png.decode(buf); if (img.width !== cover.TARGET.width || img.height !== cover.TARGET.height) img = png.resize(img, cover.TARGET.width, cover.TARGET.height); buf = png.encode(img); } mime = 'image/png';
-        for (const p of Object.keys(d.images)) if (d.images[p].kind === 'cover') { await studio.store.del(d.images[p].key); delete d.images[p]; }
-        sitePath = nextPath(d, n => `assets/covers/${slug}-${n}.png`);
-        d.md = setFrontmatterField(d.md, 'cover', sitePath);
+        change = (cur, key, old) => {
+          for (const p of Object.keys(cur.images)) if (cur.images[p].kind === 'cover') { old.push(cur.images[p].key); delete cur.images[p]; }
+          const sitePath = nextPath(cur, n => `assets/covers/${slug}-${n}.png`);
+          cur.md = setFrontmatterField(cur.md, 'cover', sitePath);
+          cur.images[sitePath] = { key, mime, kind: c.kind };
+          for (const x of cur.candidates) if (x.kind === c.kind) delete x.chosenAs;
+          const me = candOf(cur); if (me) me.chosenAs = sitePath;
+        };
       } else {
         // Ads are square 1200×1200 JPEGs, always re-encoded from the PNG candidate.
         if (!isPng(buf)) return studio.json(400, { ok: false, error: 'Ads must be PNG. Upload the image again.' });
         buf = banner.toJpeg(buf, banner.FORMATS[c.kind]).jpg;
         mime = 'image/jpeg';
-        for (const p of Object.keys(d.images)) if (d.images[p].kind === c.kind) { await studio.store.del(d.images[p].key); delete d.images[p]; }
-        sitePath = nextPath(d, n => `assets/banners/${slug}-${c.kind}-${n}.jpg`);
-        const alt = String(b.alt || (fm.sponsor ? `${fm.sponsor} offer for Lifeuntox readers` : 'Offer for Lifeuntox readers')).replace(/[\[\]()]/g, '').slice(0, 140);
-        d.md = insertAd(d.md, c.kind, sitePath, alt);
+        change = (cur, key, old) => {
+          for (const p of Object.keys(cur.images)) if (cur.images[p].kind === c.kind) { old.push(cur.images[p].key); delete cur.images[p]; }
+          const sitePath = nextPath(cur, n => `assets/banners/${slug}-${c.kind}-${n}.jpg`);
+          const cfm = fmOf(cur.md);
+          const alt = String(b.alt || (cfm.sponsor ? `${cfm.sponsor} offer for Lifeuntox readers` : 'Offer for Lifeuntox readers')).replace(/[\[\]()]/g, '').slice(0, 140);
+          cur.md = insertAd(cur.md, c.kind, sitePath, alt);
+          cur.images[sitePath] = { key, mime, kind: c.kind };
+          for (const x of cur.candidates) if (x.kind === c.kind) delete x.chosenAs;
+          const me = candOf(cur); if (me) me.chosenAs = sitePath;
+        };
       }
-      const key = pickKey(d.id, sitePath);
+      const key = `img/${d.id}/pick-${studio.newId()}`;
       await studio.store.setBin(key, buf);
-      d.images[sitePath] = { key, mime, kind: c.kind };
-      for (const x of d.candidates) if (x.kind === c.kind) delete x.chosenAs;
-      c.chosenAs = sitePath;
-      return save();
+      let old = [], res;
+      try { res = await commit(cur => { old = []; change(cur, key, old); }); }
+      catch (e) { await studio.store.del(key); throw e; }
+      for (const k of old) if (k && k !== key) await studio.store.del(k);
+      return res;
     }
     return studio.json(400, { ok: false, error: 'action' });
   } catch (e) {

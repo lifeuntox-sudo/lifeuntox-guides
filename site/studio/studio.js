@@ -396,9 +396,9 @@
   const slotsOf = () => ((state.draft && state.draft.photoPlan && state.draft.photoPlan.slots) || []);
   function candHtml(d, c) {
     const chosen = c.chosenAs && (d.images || {})[c.chosenAs];
-    const needsReview = (c.kind === 'photo' && c.source === 'kie') || c.kind === 'card';
+    const needsReview = c.kind === 'card';
     const review = !needsReview || c.state !== 'ready' ? '' : `<label class="inline review"><input type="checkbox" data-review="${esc(c.cid)}"${chosen ? ' checked' : ''}>
-      ${c.kind === 'card' ? 'Both photos show the front of the right product (I checked)' : 'No logos, brand names, text or trademarks in the food (I checked)'}</label>`;
+      Both photos show the front of the right product (I checked)</label>`;
     return `<div class="cand${chosen ? ' chosen' : ''}">
       ${c.state === 'ready' ? `<img src="${FN}studio-image?id=${esc(d.id)}&cid=${esc(c.cid)}" alt="">` : `<div class="wait">${c.state === 'fail' ? esc(c.error || 'Failed') : 'Generating…'}</div>`}
       ${c.alt && c.kind !== 'photo' ? `<div class="where">${esc(c.alt)}</div>` : ''}${review}

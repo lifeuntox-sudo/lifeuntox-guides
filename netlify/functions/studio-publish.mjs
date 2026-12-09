@@ -103,17 +103,16 @@ export default async (req) => {
       if (!allowedImage(p, slug, otherSlugs())) return studio.json(400, { ok: false, error: 'image path not allowed' });
       const buf = await studio.store.getBin(img.key);
       if (!buf) return studio.json(404, { ok: false, error: 'image gone' });
-      d.publish = d.publish || { blobs: {} };
+      let sha;
       if (studio.hasGitHub()) {
-        const blob = await studio.gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: buf.toString('base64'), encoding: 'base64' }) });
-        d.publish.blobs[p] = blob.sha;
+        sha = (await studio.gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: buf.toString('base64'), encoding: 'base64' }) })).sha;
       } else {
         fs.mkdirSync(path.dirname(path.join(studio.ROOT, 'site', p)), { recursive: true });
         fs.writeFileSync(path.join(studio.ROOT, 'site', p), buf);
-        d.publish.blobs[p] = 'local';
+        sha = 'local';
       }
-      await studio.saveDraft(d);
-      return studio.json(200, { ok: true, sha: d.publish.blobs[p] });
+      await studio.updateDraft(d.id, cur => { cur.publish = cur.publish || {}; cur.publish.blobs = cur.publish.blobs || {}; cur.publish.blobs[p] = sha; });
+      return studio.json(200, { ok: true, sha });
     }
 
     const r = await renderDraft(d, { forPreview: false });
@@ -126,11 +125,14 @@ export default async (req) => {
 
     if (b.action === 'prepare') {
       // In-article photos and cards whose line was deleted from the guide are not published.
-      for (const p of Object.keys(d.images)) {
-        if (['photo', 'card'].includes(d.images[p].kind) && !d.md.includes(`](${p})`)) { await studio.store.del(d.images[p].key); delete d.images[p]; }
-      }
-      d.publish = { blobs: {}, started: new Date().toISOString() };
-      await studio.saveDraft(d);
+      const dropped = [];
+      for (const p of Object.keys(d.images)) if (['photo', 'card'].includes(d.images[p].kind) && !d.md.includes(`](${p})`)) { dropped.push(d.images[p].key); delete d.images[p]; }
+      await studio.updateDraft(d.id, cur => {
+        cur.images = cur.images || {};
+        for (const p of Object.keys(cur.images)) if (!(p in d.images) && dropped.includes(cur.images[p].key)) delete cur.images[p];
+        cur.publish = { blobs: {}, started: new Date().toISOString() };
+      });
+      for (const k of dropped) await studio.store.del(k);
       return studio.json(200, { ok: true, slug, links: linksOf(d.md, fm), images: Object.keys(d.images), github: studio.hasGitHub(), branch: studio.BRANCH() });
     }
 
@@ -164,10 +166,7 @@ export default async (req) => {
         for (const f of files) fs.writeFileSync(path.join(studio.ROOT, f.path), f.text);
         sha = 'local';
       }
-      d.published = { at: new Date().toISOString(), commit: sha, slug };
-      d.source = 'live';
-      d.publish = null;
-      await studio.saveDraft(d);
+      await studio.updateDraft(d.id, cur => { cur.published = { at: new Date().toISOString(), commit: sha, slug }; cur.source = 'live'; cur.publish = null; });
       return studio.json(200, { ok: true, commit: sha, url: `/guide-${slug}`, branch: studio.BRANCH(), github: studio.hasGitHub() });
     }
     return studio.json(400, { ok: false, error: 'action' });

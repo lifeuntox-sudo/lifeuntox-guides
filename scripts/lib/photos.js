@@ -15,8 +15,8 @@ const QUALITY = 84;
 const MAX_HEIGHT = 1800;   // tall uploads are cropped to 2:3 at most, so one photo never fills a phone screen twice
 const RATIOS = { '3:2': [3, 2], '4:3': [4, 3], '16:9': [16, 9], '1:1': [1, 1], '2:3': [2, 3], '4:5': [4, 5] };
 // The house look, from the hand-made guides' specs (images/*.json); a plan may override it.
-const STYLE = 'Bright, natural-light editorial home photograph for a calm, warm non-toxic living guide: cream (#faf8f3) and soft wood tones with touches of forest green, soft window light, realistic, magazine style, gentle shadows, no clutter. People, if any, look natural, relaxed and anatomically correct, with five fingers per hand. Every product, jar, box, bottle and bag is plain and unbranded: no brand names, no logos, no labels with words, no display screens with text. No text anywhere in the image.';
-const GUARD = 'One single continuous photograph, not a collage. No logos, no brand names, no readable packaging text, no watermarks, no trademarks pressed into the food.';
+const STYLE = "Bright, natural-light editorial home photograph for a calm, warm non-toxic living guide: cream (#faf8f3) and soft wood tones with touches of forest green, soft window light, realistic, magazine style, gentle shadows, no clutter. People, if any, look natural, relaxed and anatomically correct, with five fingers per hand. Products may show their real brand names, logos and packaging when the guide names them (allowed since 2026-12-09 at the user's request).";
+const GUARD = 'One single continuous photograph, not a collage. No watermarks.';
 
 const aspectOf = a => (RATIOS[a] ? a : '3:2');
 const photoPrompt = (style, prompt) => [style || STYLE, prompt, GUARD].filter(Boolean).join('\n');

@@ -110,15 +110,17 @@ export default async (req) => {
   const d = await studio.getDraft(b.id);
   if (!d) return studio.json(404, { ok: false, error: 'not_found' });
 
+  // Atomic changes (studio.updateDraft): an autosave never overwrites an image picked at the same moment.
+  const done = draft => (draft ? studio.json(200, { ok: true, draft }) : studio.json(404, { ok: false, error: 'not_found' }));
   if (b.action === 'save') {
-    if (typeof b.md === 'string') d.md = b.md.slice(0, 400000);
-    if (Array.isArray(b.products)) d.products = b.products.slice(0, 60);
-    if (b.brief && typeof b.brief === 'object') d.brief = b.brief;
-    return studio.json(200, { ok: true, draft: await studio.saveDraft(d) });
+    return done(await studio.updateDraft(d.id, cur => {
+      if (typeof b.md === 'string') cur.md = b.md.slice(0, 400000);
+      if (Array.isArray(b.products)) cur.products = b.products.slice(0, 60);
+      if (b.brief && typeof b.brief === 'object') cur.brief = b.brief;
+    }));
   }
   if (b.action === 'advertiser') {
-    d.md = applyAdvertiser(d.md, b.advertiser);
-    return studio.json(200, { ok: true, draft: await studio.saveDraft(d) });
+    return done(await studio.updateDraft(d.id, cur => { cur.md = applyAdvertiser(cur.md, b.advertiser); }));
   }
   if (b.action === 'delete') {
     for (const k of await studio.store.list(`img/${d.id}/`)) await studio.store.del(k);

@@ -314,7 +314,7 @@ async function main() {
       ok(at2 > 1 && lines2[at2 - 1] === '' && lines2[at2 - 2].trim() === ':::' && lines2[at2 + 1] === '', 'the line goes after the end of the block the cursor was in (the :::warn closer), on its own line', lines2.slice(at2 - 2, at2 + 2).join(' / '));
     }
 
-    // An AI photo must be reviewed by a person (no logos or text) before it goes in.
+    // An AI photo goes in at its slot's place (brand names and logos are allowed, so there is no review tick).
     let pl = await call(image, 'studio-image', { action: 'plan', id: d.id, plan: { style: 'x', images: [{ name: '../Hero Shot', aspect: '7:1', after: d.md.split('\n').find(l => /^## /.test(l)).replace(/^##\s+/, ''), alt: 'A hero photo', prompt: 'an unbranded kettle' }, { name: 'hero-shot', prompt: 'y' }] } });
     const slots = pl.body.draft.photoPlan.slots;
     ok(pl.status === 200 && slots[0].name === 'hero-shot' && slots[0].aspect === '3:2' && slots[1].name === 'hero-shot-2', 'the photo plan is cleaned: file-name words, unique names, known aspects', JSON.stringify(slots.map(x => [x.name, x.aspect])));
@@ -323,9 +323,7 @@ async function main() {
       dd.candidates.push({ cid, kind: 'photo', sid: slots[0].sid, source: 'kie', state: 'ready', key: `img/${d.id}/cand-${cid}`, mime: 'image/png' });
       await studio.saveDraft(dd);
       cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid });
-      ok(cu.status === 400 && /logos/.test(cu.body.error || ''), 'an AI photo cannot be used until a person ticks the logo and text check', cu.status);
-      cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid, reviewed: true });
-      ok(cu.status === 200 && cu.body.draft.md.includes(`![A hero photo](assets/guides/${slug}-hero-shot-1.jpg)`), 'after the tick it goes in after the slot\'s heading, with the slot\'s alt text', `${cu.status} ${cu.body.error || ''}`); }
+      ok(cu.status === 200 && cu.body.draft.md.includes(`![A hero photo](assets/guides/${slug}-hero-shot-1.jpg)`), 'an AI photo goes in after the slot\'s heading, with the slot\'s alt text', `${cu.status} ${cu.body.error || ''}`); }
 
     // Comparison cards: composed on the server from two PNGs, reviewed, and they add the packaging disclosure.
     let cd = await call(image, 'studio-image', { action: 'card', id: d.id, usual: { data: jpeg, name: 'A' }, swap: { data: photoPng(100, 100, 50), name: 'B' } });
@@ -348,6 +346,15 @@ async function main() {
         ok(pv.status === 200 && !pv.body.checks.some(c => c.level === 'FAIL' && /assets\/guides/.test(c.m)), 'the preview finds the picked photos (no missing-file FAIL)', JSON.stringify((pv.body.checks || []).filter(c => c.level === 'FAIL').map(c => c.m)));
       }
     }
+
+    // Two requests at once never overwrite each other's change (a Kie poll used to wipe a card composed meanwhile).
+    { const before = (await studio.getDraft(d.id)).candidates.length;
+      const [a, b2] = await Promise.all([
+        call(image, 'studio-image', { action: 'upload', id: d.id, kind: 'photo', alt: 'Parallel one', data: photoPng(120, 80, 10) }),
+        call(image, 'studio-image', { action: 'card', id: d.id, usual: { data: photoPng(100, 100, 70), name: 'One' }, swap: { data: photoPng(100, 100, 20), name: 'Two' } })]);
+      const after = (await studio.getDraft(d.id)).candidates;
+      ok(a.status === 200 && b2.status === 200 && after.length === before + 2 && after.some(x => x.alt === 'Parallel one') && after.some(x => x.kind === 'card' && x.usual === 'One'),
+        'an upload and a card at the same moment both land in the draft (atomic updates)', `${before} → ${after.length}`); }
 
     // Placement rules, directly.
     const photos = require('./lib/photos');

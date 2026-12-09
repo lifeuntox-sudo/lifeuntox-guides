@@ -103,7 +103,7 @@ Images: a line holding only ![alt](assets/...) is a picked photo, ad or comparis
 Voice and readability: follow section 6 exactly. Grade 5 to 7, short sentences, no em dashes, no exclamation marks, no hedging, no first person singular, define every technical term in the same sentence, one idea per paragraph, four sentences at most. Body copy 1,200 to 2,500 words.`;
 
 const PHOTO_RULES = `Photo plan. Our recent guides carry 4 to 9 in-article photos. Plan them as JSON inside <photos></photos>, in this shape:
-{"style": "one paragraph of shared direction for every photo in this guide (light, palette, mood, setting), in the Lifeuntox house look: bright natural light, cream and soft wood tones with touches of forest green, realistic, magazine style, no clutter; end it with: every product is plain and unbranded, no logos, no text anywhere",
+{"style": "one paragraph of shared direction for every photo in this guide (light, palette, mood, setting), in the Lifeuntox house look: bright natural light, cream and soft wood tones with touches of forest green, realistic, magazine style, no clutter",
  "images": [{"name": "one or two lowercase words joined by a hyphen, unique in the plan (hero, airfryer, cookies)",
    "aspect": "3:2, 4:3, 16:9, 1:1 or 4:5 (3:2 unless the subject needs another)",
    "after": "the exact text of the heading the photo goes under (without the #), or the first six or more words of the paragraph it follows",
@@ -111,8 +111,8 @@ const PHOTO_RULES = `Photo plan. Our recent guides carry 4 to 9 in-article photo
    "prompt": "the one photographic subject and scene: concrete objects, materials, setting and light"}]}
 Rules for the plan:
 - A hero photo after the intro paragraphs (before the warning box), then one photo for each main item or section where a picture helps the reader recognise the thing or the better choice. Never inside :::promo or :::cta, never under ## Sources.
-- Describe every product as unbranded and generic. Never name a brand or a store in a prompt, never ask for labels, packaging text, logos, screens with text, or trademarks pressed into food. No close-up faces.
-- When the guide compares real named products, plan a photo of the generic better choice in use; the team adds real front-of-pack photos and comparison cards by hand.
+- Brand names, logos and real packaging are allowed: when the guide names a product, the prompt may name it and describe its packaging. No close-up faces.
+- The team can also add real front-of-pack photos and comparison cards by hand; plan AI photos for the scenes those do not cover.
 - The plan is data for the studio: plain JSON, no comments, no HTML.`;
 
 function system() {
