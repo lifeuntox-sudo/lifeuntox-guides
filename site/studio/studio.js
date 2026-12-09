@@ -370,11 +370,29 @@
     } catch (err) { toast('AI: ' + err.message, true); }
     finally { busy(false); }
   });
-  // Swaps the product's page link in the guide for the affiliate link.
+  // Swaps the guide's link to the product for the affiliate link (site/studio/linkmatch.js).
+  // The same product page is swapped at once; another page on the brand's site, or a link
+  // that names the brand, is swapped after the user confirms which link it is.
   async function useInGuide(p, url) {
     const md = $('#md').value;
-    if (p.productUrl && md.includes(`](${p.productUrl})`)) { await setMd(md.split(`](${p.productUrl})`).join(`](${url})`)); toast('Link replaced in the guide.'); }
-    else { await navigator.clipboard.writeText(url).catch(() => {}); toast('The guide does not link this product page yet. The affiliate link is on your clipboard: paste it where the product is named.'); }
+    const r = StudioLinks.matchProductLink(md, p, url);
+    if (r.how === 'already') { toast('The guide already uses this affiliate link.'); return; }
+    if (r.how === 'page') {
+      await setMd(StudioLinks.applyLinks(md, r.matches, url));
+      toast(r.matches.length > 1 ? `${r.matches.length} links replaced in the guide.` : 'Link replaced in the guide.');
+      return;
+    }
+    if (r.how) {
+      const l = r.matches[0];
+      if (confirm(`Replace the guide's link on “${l.text}”\n${l.url}\nwith the affiliate link?`)) {
+        await setMd(StudioLinks.applyLinks(md, r.matches, url)); toast('Link replaced in the guide.');
+        return;
+      }
+    }
+    await navigator.clipboard.writeText(url).catch(() => {});
+    if (r.tied.length > 1) toast(`The guide links ${r.tied.length} places that could be this product (${r.tied.map(l => `“${l.text}”`).join(', ')}). The affiliate link is on your clipboard: paste it over the right one.`);
+    else if (r.how) toast('Left the guide as it was. The affiliate link is on your clipboard.');
+    else toast('The guide does not link this product yet. The affiliate link is on your clipboard: paste it where the product is named.');
   }
   $('#productList').addEventListener('click', async e => {
     const add = e.target.closest('[data-addlib]'), use = e.target.closest('[data-use]');
