@@ -47,6 +47,7 @@
   function busy(on, label) {
     state.busy = on;
     $$('#viewEditor button, #newForm button').forEach(b => { b.disabled = on; });
+    if (!on) publishInfo();   // Publish stays disabled while any check FAILs
     $('#aiState').textContent = label || '';
   }
   const fileToBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]+,/, '')); r.onerror = rej; r.readAsDataURL(f); });
@@ -88,6 +89,20 @@
         } catch (e) { pendingCache.set(u, ''); }
       }
       html = html.split(u).join(pendingCache.get(u) || '#');
+    }
+    // On localhost (npm run dev) Chrome's Private Network Access rule stops the opaque-origin frame from
+    // loading anything from localhost, so the site's own images are inlined too. On Netlify they load
+    // normally through <base href="/">.
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+      const RX = /(["'\s(,])(assets\/[\w./-]+\.(?:png|jpe?g|gif|webp|svg))(?=["'\s),])/g;
+      const paths = [...new Set([...html.matchAll(RX)].map(m => m[2]))];
+      await Promise.all(paths.filter(p => !pendingCache.has(p)).map(async p => {
+        try {
+          const r = await fetch('/' + p);
+          pendingCache.set(p, r.ok && /^image\//.test(r.headers.get('content-type') || '') ? await blobToDataUrl(await r.blob()) : '');
+        } catch (e) { pendingCache.set(p, ''); }
+      }));
+      html = html.replace(RX, (m, pre, p) => pre + (pendingCache.get(p) || p));
     }
     return html;
   }
@@ -221,6 +236,7 @@
       $('#checkCount').textContent = p.fails ? `(${p.fails} FAIL)` : p.warns ? `(${p.warns} WARN)` : '✓';
       $('#checkCount').className = p.fails ? 'bad' : '';
       $('#checkList').innerHTML = p.checks.map(c => `<li class="${esc(c.level)}"><b>${esc(c.level)}</b>${esc(c.m)}${c.l ? ` <button type="button" class="btn ghost small" data-line="${c.l}">line ${c.l}</button>` : ''}</li>`).join('') || '<li class="ok">All checks pass.</li>';
+      publishInfo();
     } catch (err) { toast('Preview failed: ' + err.message, true); }
   }
   $('#checkList').addEventListener('click', e => {

@@ -17,9 +17,13 @@ const BASE = 'http://localhost:8888';
 const FORGED = 'https://evil.example';
 const PASSWORD = 'test-only-' + require('crypto').randomBytes(8).toString('hex');
 
+const realProcessEnv = { ...process.env };
 // A clean environment: a test password, no real keys, nothing that can reach GitHub.
 for (const k of ['GITHUB_TOKEN', 'ANTHROPIC_API_KEY', 'KIE_API_KEY', 'STUDIO_SECRET', 'AWS_LAMBDA_FUNCTION_NAME', 'LAMBDA_TASK_ROOT']) delete process.env[k];
 process.env.STUDIO_PASSWORD = PASSWORD;
+// The renderer calls loadEnv(), which never overrides a variable that is already set: a test secret here
+// keeps the real .env STUDIO_SECRET from changing the cookie key halfway through the run.
+process.env.STUDIO_SECRET = 'test-only-' + require('crypto').randomBytes(16).toString('hex');
 globalThis.Netlify = { env: { get: k => process.env[k] } };
 
 let passed = 0, failed = 0;
@@ -42,12 +46,9 @@ async function main() {
   // ---------- 1. leak scan ----------
   console.log('Secret leak scan');
   const { leakScan } = require('./lib/studio-build');
-  const { loadEnv } = require('./lib/config');
-  const realEnv = { ...process.env };
-  loadEnv();                                    // the real .env values, for the scan only
-  const scanEnv = { ...process.env };
-  for (const k of Object.keys(process.env)) if (!(k in realEnv)) delete process.env[k];
-  Object.assign(process.env, realEnv);
+  // The real secret values: the process environment plus .env, read directly (never into process.env).
+  const envFile = path.join(ROOT, '.env');
+  const scanEnv = { ...realProcessEnv, ...(require('fs').existsSync(envFile) ? require('util').parseEnv(require('fs').readFileSync(envFile, 'utf8')) : {}) };
   ok(leakScan(undefined, scanEnv).length === 0, 'built site/ and edge-function lib hold no secret values or key patterns');
   const fs = require('fs'), os = require('os');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'leak-'));
@@ -142,8 +143,8 @@ async function main() {
     for (const [attack, expect] of attacks) {
       const md = [...lines.slice(0, at), attack, '', ...lines.slice(at)].join('\n');
       const p = await call(preview, 'studio-preview', { id: d.id, md });
-      ok(p.status === 200 && p.body.checks.some(c => c.level === 'FAIL' && expect.test(c.m)), `lint FAILs: ${attack.slice(0, 50)}`);
-      if (/^</.test(attack)) ok(!p.body.html.includes(attack), `renderer shows it as text, never HTML: ${attack.slice(0, 40)}`);
+      ok(p.status === 200 && p.body.checks.some(c => c.level === 'FAIL' && expect.test(c.m)), `lint FAILs: ${attack.slice(0, 50)}`, `${p.status} ${p.body.error || ''}`);
+      if (/^</.test(attack)) ok(!String(p.body.html).includes(attack), `renderer shows it as text, never HTML: ${attack.slice(0, 40)}`);
       if (/^Read \[this\]\((javascript|data):/.test(attack)) ok(!/href="(javascript|data):/i.test(p.body.html) && p.body.html.includes('href="#"'), `renderer neutralises the ${attack.match(/\((\w+):/)[1]}: link`);
     }
     // frontmatter values that reach attributes on the directory page
