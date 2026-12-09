@@ -771,6 +771,43 @@ async function main() {
       'the draft prompt carries the categories and tags in use, cleaned (no injected names)', (draftText.match(/Existing[^\n]*/g) || []).join(' / '));
     ok(!/^Category:|^Tags:/m.test(draftText), 'the draft prompt no longer passes a category or tags from the form');
     ok(/Create a new category only when/.test(sys) && !/Keep the frontmatter fields slug, code, cat,/.test(sys) && !/\{\{CATEGORY_RULES\}\}/.test(sys), 'the system rules tell the AI to pick the category (and create one only when none fits)');
+    // The quota check: one more try after a hiccup, then fail closed with the reason (never upstream text).
+    let quotaCalls = 0, quotaFails = 1;
+    claudeCalls = 0;
+    globalThis.fetch = async (url, init) => {
+      const u = String(url);
+      if (u.includes('/studio-quota')) {
+        quotaCalls++;
+        if (quotaFails-- > 0) return new Response(JSON.stringify({ ok: false, error: 'the usage counters could not be saved (BlobsInternalError)' }), { status: 502 });
+        return quotaFn(new Request(u, { method: 'POST', headers: init.headers, body: init.body }));
+      }
+      if (u.startsWith('https://api.anthropic.com/')) { claudeCalls++; return new Response(JSON.stringify({ content: [{ type: 'text', text: '<guide>---\nslug: t\n---\nBody</guide>' }], stop_reason: 'end_turn', usage: {} }), { status: 200 }); }
+      return failing(url, init);
+    };
+    r = await ai(aiReq({ cookie })); await r.text();
+    ok(r.status === 200 && quotaCalls === 2 && claudeCalls === 1, 'a quota check that fails once is tried again, and the AI task goes ahead', `${r.status} quota=${quotaCalls} claude=${claudeCalls}`);
+    quotaCalls = 0; quotaFails = 2; claudeCalls = 0;
+    r = await ai(aiReq({ cookie }));
+    const qBody = await r.json();
+    ok(r.status === 503 && quotaCalls === 2 && claudeCalls === 0 && qBody.error === 'The AI quota check failed twice (status 502: the usage counters could not be saved (BlobsInternalError)). Try again in a minute.',
+      'a quota check that fails twice blocks the AI task (no Claude call) and names the status and reason', `${r.status} ${quotaCalls} ${claudeCalls} ${qBody.error}`);
+    globalThis.fetch = async (url, init) => { if (String(url).includes('/studio-quota')) { quotaCalls++; return new Response('<html>LEAKY-UPSTREAM</html>', { status: 504 }); } return failing(url, init); };
+    quotaCalls = 0; r = await ai(aiReq({ cookie }));
+    const qBody2 = await r.json();
+    ok(r.status === 503 && quotaCalls === 2 && /failed twice \(status 504\)/.test(qBody2.error) && !/LEAKY/.test(qBody2.error), 'a non-JSON quota failure gives only its status, never the body', qBody2.error);
+    globalThis.fetch = async (url, init) => { if (String(url).includes('/studio-quota')) throw new TypeError('fetch failed'); return failing(url, init); };
+    r = await ai(aiReq({ cookie }));
+    ok(r.status === 503 && /failed twice \(no answer\)/.test((await r.json()).error), 'a quota check that cannot be reached says "no answer"');
+    // studio-quota itself: a storage error is named by its status or class only, never its message.
+    { const realUpdate = studio.store.update;
+      studio.store.update = async () => { throw Object.assign(new Error('Netlify Blobs internal error: secret-path /x?token=abc'), { name: 'BlobsInternalError' }); };
+      const qr = await quotaFn(request('/.netlify/functions/studio-quota', { body: {}, cookie }));
+      const qj = await qr.json();
+      studio.store.update = async () => { throw new Error('upstream said 503 Service Unavailable token=abc'); };
+      const qj2 = await (await quotaFn(request('/.netlify/functions/studio-quota', { body: {}, cookie }))).json();
+      studio.store.update = realUpdate;
+      ok(qr.status === 502 && qj.error === 'the usage counters could not be saved (BlobsInternalError)' && qj2.error === 'the usage counters could not be saved (status 503)' && !/token|secret/.test(qj.error + qj2.error),
+        'studio-quota names a storage failure by its class or status only', `${qj.error} | ${qj2.error}`); }
     globalThis.fetch = failing;
     const qd = await studio.store.getJSON(`quota/${session}.json`);
     await studio.store.setJSON(`quota/${session}.json`, { ...qd, h: 30 });
