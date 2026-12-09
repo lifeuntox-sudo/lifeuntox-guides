@@ -25,7 +25,7 @@ export const config = {
 
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { ok: false, error: 'method' });
-  if (!allowedOrigin({ headers: req.headers })) return json(403, { ok: false, error: 'origin' });
+  if (!allowedOrigin(req)) return json(403, { ok: false, error: 'origin' });
   const limited = await rateLimit(req, 'subscribe', 10, 60);
   if (limited) return limited;
   const body = await readJson(req);

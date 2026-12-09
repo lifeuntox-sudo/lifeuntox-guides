@@ -21,16 +21,11 @@ const { CONTENT_DIR, COVERS_DIR, SITE_DIR, TEMPLATES_DIR, loadEnv } = require('.
 const { parseFrontmatter, setFrontmatterField } = require('./lib/frontmatter');
 const guidesDb = require('./lib/guides');
 const png = require('./lib/png');
+const kie = require('./lib/kie');
 
-const API = 'https://api.kie.ai/api/v1';
-// Documented host first; the older host is kept as a fallback because the docs list both.
-const UPLOAD_APIS = ['https://api.kie.ai/api/file-base64-upload', 'https://kieai.redpandaai.co/api/file-base64-upload'];
-const MODEL = 'nano-banana-pro';
 // The approved cover (chicken guide, option 2) that every new cover must match in style.
 const STYLE_REFERENCE = path.join(TEMPLATES_DIR, 'cover-reference.png');
 const TARGET = { width: 1200, height: 1600 };
-const POLL_MS = 5000;
-const TIMEOUT_MS = 8 * 60 * 1000;
 
 const GENERIC_SUBJECT = {
   'Water': 'a clear glass of water on a light stone counter',
@@ -82,71 +77,14 @@ function buildPrompt(fm, opts) {
   return lines.filter(Boolean).join('\n');
 }
 
-async function api(pathname, init = {}) {
-  const r = await fetch(`${API}${pathname}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${process.env.KIE_API_KEY}`, 'Content-Type': 'application/json', Accept: 'application/json', ...(init.headers || {}) },
-    signal: AbortSignal.timeout(60000)
-  });
-  const body = await r.json().catch(() => null);
-  if (!r.ok || !body || body.code !== 200) throw new Error(`Kie.ai ${pathname} → HTTP ${r.status}: ${body ? (body.msg || JSON.stringify(body)) : 'no body'}`);
-  return body.data;
-}
+async function uploadImage(file, fileName) { return kie.uploadImage(fs.readFileSync(file), fileName); }
 
-async function uploadImage(file, fileName) {
-  const b64 = fs.readFileSync(file).toString('base64');
-  let lastErr = '';
-  for (const endpoint of UPLOAD_APIS) {
-    try {
-      const r = await fetch(endpoint, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${process.env.KIE_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ base64Data: `data:image/png;base64,${b64}`, uploadPath: 'lifeuntox', fileName }),
-        signal: AbortSignal.timeout(60000)
-      });
-      const body = await r.json().catch(() => null);
-      const url = body && body.data && (body.data.downloadUrl || body.data.fileUrl);
-      if (r.ok && url) return url;
-      lastErr = `HTTP ${r.status} ${body ? JSON.stringify(body).slice(0, 200) : ''} at ${endpoint}`;
-    } catch (e) { lastErr = `${e.message} at ${endpoint}`; }
-  }
-  throw new Error(`upload of ${fileName} failed: ${lastErr}`);
-}
-
-async function createTask(prompt, opts) {
+// Reference images in the order the prompt numbers them.
+function coverInput(prompt, opts) {
   const input = { prompt, aspect_ratio: '3:4', resolution: opts.resolution, output_format: 'png' };
-  const images = [opts.logoUrl, opts.styleUrl].filter(Boolean);   // order matches the prompt's reference numbering
+  const images = [opts.logoUrl, opts.styleUrl].filter(Boolean);
   if (images.length) input.image_input = images;
-  const data = await api('/jobs/createTask', { method: 'POST', body: JSON.stringify({ model: MODEL, input }) });
-  if (!data || !data.taskId) throw new Error('createTask returned no taskId');
-  return data.taskId;
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function waitForTask(taskId, label) {
-  const start = Date.now();
-  let last = '';
-  while (Date.now() - start < TIMEOUT_MS) {
-    const d = await api(`/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`);
-    const state = d.state || '';
-    if (state !== last) { process.stdout.write(`  ${label}: ${state}${d.progress ? ' ' + d.progress + '%' : ''}\n`); last = state; }
-    if (state === 'success') {
-      let urls = [];
-      try { urls = JSON.parse(d.resultJson || '{}').resultUrls || []; } catch (e) { /* fallthrough */ }
-      if (!urls.length) throw new Error(`${label}: success but no resultUrls (${d.resultJson})`);
-      return { url: urls[0], credits: d.creditsConsumed, ms: d.costTime };
-    }
-    if (state === 'fail') throw new Error(`${label}: generation failed ${d.failCode || ''} ${d.failMsg || ''}`.trim());
-    await sleep(POLL_MS);
-  }
-  throw new Error(`${label}: timed out after ${TIMEOUT_MS / 60000} minutes (taskId ${taskId})`);
-}
-
-async function download(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(120000) });
-  if (!r.ok) throw new Error(`download failed HTTP ${r.status} for ${url}`);
-  return Buffer.from(await r.arrayBuffer());
+  return input;
 }
 
 function toTargetSize(buf) {
@@ -191,15 +129,15 @@ async function main() {
 
   console.log(`creating ${opts.count} task${opts.count === 1 ? '' : 's'}…`);
   const tasks = [];
-  for (let i = 1; i <= opts.count; i++) tasks.push({ n: i, taskId: await createTask(prompt, opts) });
+  for (let i = 1; i <= opts.count; i++) tasks.push({ n: i, taskId: await kie.createTask(coverInput(prompt, opts)) });
   tasks.forEach(t => console.log(`  option ${t.n}: task ${t.taskId}`));
 
-  const results = await Promise.all(tasks.map(t => waitForTask(t.taskId, `option ${t.n}`).then(r => ({ ...t, ...r }))));
+  const results = await Promise.all(tasks.map(t => kie.waitForTask(t.taskId, `option ${t.n}`, st => console.log(`  option ${t.n}: ${st}`)).then(r => ({ ...t, ...r }))));
 
   fs.mkdirSync(COVERS_DIR, { recursive: true });
   const written = [];
   for (const r of results) {
-    const raw = await download(r.url);
+    const raw = await kie.download(r.url);
     const { buf, from, resized } = toTargetSize(raw);
     const out = path.join(COVERS_DIR, `${opts.slug}-${r.n}.png`);
     fs.writeFileSync(out, buf);
@@ -220,4 +158,6 @@ async function main() {
   console.log(`To use another option: change "cover" to -2 or -3, then npm run build.`);
 }
 
-main().catch(e => { console.error('make-cover failed:', e.message); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error('make-cover failed:', e.message); process.exit(1); });
+
+module.exports = { buildPrompt, coverInput, toTargetSize, GENERIC_SUBJECT, STYLE_REFERENCE, TARGET };

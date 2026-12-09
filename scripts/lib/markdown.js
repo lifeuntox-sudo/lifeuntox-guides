@@ -36,15 +36,25 @@ const SPONSOR_THEMES = {
   ice: { cls: ' xmas ice', decor: BAUBLES([['#c8d3dc', 34], ['#8fbcd6', 58], ['#e9f2f8', 22]]) }
 };
 const { imageSize } = require('./images');
+const affiliates = require('./affiliates');
+// Affiliate links seen in the article being rendered (reset by renderArticle).
+let affSet = null, affCount = 0;
 const LOGO = imageSize('assets/notoxchef-logo.png') || { width: 512, height: 512 };   // the NOTOXCHEF logo shown in the promo mark
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = s => esc(s).replace(/"/g, '&quot;');
 
 const INLINE = /\\([\\*_\[\]`#])|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*([^*\s](?:[^*]*?[^*\s])?)\*/g;
 
+// Executable or local URL schemes never reach the page (check-guide also FAILs them).
+const UNSAFE_SCHEME = /^\s*(javascript|vbscript|data|file|blob):/i;
+const safeUrl = url => (UNSAFE_SCHEME.test(String(url)) ? '#' : url);
+
 function link(text, url) {
+  url = safeUrl(url);
   const external = /^https?:\/\//i.test(url);
-  return `<a href="${escAttr(url)}"${external ? ' rel="noopener"' : ''}>${inline(text)}</a>`;
+  const aff = external && affSet && affSet.has(affiliates.norm(url));
+  if (aff) affCount++;
+  return `<a href="${escAttr(url)}"${aff ? ' rel="sponsored nofollow noopener"' : external ? ' rel="noopener"' : ''}>${inline(text)}</a>`;
 }
 
 function inline(src) {
@@ -66,6 +76,7 @@ const isHeading = l => /^#{1,6}\s/.test(l);
 const isListItem = l => /^\s*(?:[-*+]|\d+[.)])\s+/.test(l);
 const isTableRow = l => /^\s*\|/.test(l);
 const isRawHtml = l => /^<[a-zA-Z!\/]/.test(l);
+const SAFE_COMMENT = /^<!--[^<>]*-->\s*$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
 
 function parseBlocks(lines) {
@@ -107,7 +118,7 @@ function parseBlocks(lines) {
       nodes.push({ type: 'table', head: cells(rows[0]), rows: body, line: i + 1 }); continue;
     }
     if ((m = line.match(IMAGE_LINE))) { nodes.push({ type: 'image', alt: m[1], src: m[2], line: i + 1 }); i++; continue; }
-    if (/^<!--.*-->\s*$/.test(line)) {   // one-line HTML comment (scaffold notes): never swallows the next line
+    if (SAFE_COMMENT.test(line)) {   // one-line HTML comment (scaffold notes): never swallows the next line
       nodes.push({ type: 'html', raw: line, line: i + 1 }); i++; continue;
     }
     if (isRawHtml(line)) {
@@ -138,7 +149,10 @@ function renderNode(n, ctx) {
     case 'table':
       return `<table>\n<thead><tr>${n.head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead>\n<tbody>\n` +
         n.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('\n') + `\n</tbody>\n</table>`;
-    case 'html': return n.raw;
+    // Raw HTML never reaches the page: guide Markdown can come from AI output, PDFs or pasted text.
+    // Only a one-line comment with no tags inside passes through; anything else shows as plain text
+    // (and check-guide FAILs it).
+    case 'html': return SAFE_COMMENT.test(n.raw) ? n.raw : `<p>${esc(n.raw)}</p>`;
     case 'image': return `<figure class="fig">${imageTag(n)}</figure>`;   // in-article photo (banners inside promo/cta are handled by splitBanner)
     case 'gate': return '';
     case 'block': return renderBlock(n, ctx);
@@ -151,7 +165,7 @@ function renderNode(n, ctx) {
 function imageTag(n, extra = '') {
   const d = imageSize(n.src);
   const size = d ? ` width="${d.width}" height="${d.height}"` : '';
-  return `<img src="${escAttr(n.src)}" alt="${escAttr(n.alt)}"${size} loading="lazy" decoding="async"${extra}>`;
+  return `<img src="${escAttr(safeUrl(n.src))}" alt="${escAttr(n.alt)}"${size} loading="lazy" decoding="async"${extra}>`;
 }
 
 // The banner ad of a promo/cta block: its image nodes, linked to the button URL.
@@ -235,6 +249,7 @@ function renderBlock(n, ctx) {
     case 'checks': return `<div class="checks">${n.items.map(i => `<span>${inline(i)}</span>`).join('')}</div>`;
     case 'buy': return `<div class="buy"><b>Where to buy:</b> ${body(c, ctx)}</div>`;
     case 'promo': {
+      if (ctx.noAds) return '';
       if (ctx.app) return UNTOX_PLACEMENTS ? untoxPromo(c, ctx) : '';
       if (ctx.sponsor) return sponsorBox('promo', n, c, ctx);
       if (ctx.partner === false) return '';
@@ -248,6 +263,7 @@ function renderBlock(n, ctx) {
         `<a class="btn btn-solid" href="${escAttr(href)}" rel="noopener">${inline(label || 'Shop NOTOXCHEF')}</a>\n</div>`;
     }
     case 'cta': {
+      if (ctx.noAds) return '';
       if (ctx.app) return UNTOX_PLACEMENTS ? untoxCta(n, c, ctx) : '';
       if (ctx.sponsor) return sponsorBox('cta', n, c, ctx);
       if (ctx.partner === false) return '';
@@ -272,18 +288,22 @@ const textOf = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').repl
 const fillTokens = md => md.replace(/\{\{UNTOX_SPOTS\}\}/g, UNTOX.spotsLeft);
 
 function renderArticle(md, fm = {}) {
+  affSet = affiliates.urlSet(); affCount = 0;
   const nodes = parseBlocks(fillTokens(md).split(/\r?\n/));
   const gi = nodes.findIndex(n => n.type === 'gate');
   // placements: untox → both blocks advertise our own Untox app (always shown; the sponsor switch does not apply).
   const app = String(fm.placements || '').toLowerCase() === 'untox';
   // sponsor: Brand → both blocks advertise the product the user named for this guide, in the Christmas boxes.
   const sponsor = !app && fm.sponsor ? String(fm.sponsor) : '';
-  const ctx = { lastH2: null, partner: PARTNER_PLACEMENTS, app, sponsor, sponsorNote: fm.sponsor_note, sponsorPalette: String(fm.sponsor_palette || '').toLowerCase(), partner1: fm.partner_product_1, partner2: fm.partner_product_2 };
+  // placements: none → no advertiser on this guide: both blocks stay in the Markdown (check-guide needs them) but never render.
+  const noAds = String(fm.placements || '').toLowerCase() === 'none';
+  const ctx = { lastH2: null, partner: PARTNER_PLACEMENTS, app, sponsor, noAds, sponsorNote: fm.sponsor_note, sponsorPalette: String(fm.sponsor_palette || '').toLowerCase(), partner1: fm.partner_product_1, partner2: fm.partner_product_2 };
   const pre = renderNodes(gi < 0 ? nodes : nodes.slice(0, gi), ctx);
   const post = gi < 0 ? '' : renderNodes(nodes.slice(gi + 1), ctx);
   const text = textOf(pre + ' ' + post);
   return {
     pre, post, nodes, app, sponsor,
+    affiliateLinks: affCount,
     hasGate: gi >= 0,
     gateTitle: gi >= 0 ? nodes[gi].title : '',
     text,

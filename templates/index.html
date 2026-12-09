@@ -314,7 +314,7 @@ function snippet(g,term){
 function coverHTML(g){
   if(g.cover) return `<div class="book has-cover"><img src="${esc(g.cover)}"${g.coverSmall?` srcset="${esc(g.coverSmall)} 600w, ${esc(g.cover)} 1200w" sizes="(max-width:700px) 45vw, 25vw" width="1200" height="1600"`:''} alt="" loading="lazy" decoding="async"></div>`;
   const light=LIGHT.includes(g.color);
-  return `<div class="book${light?' light':''}"><div class="face" style="--c:${g.color}">
+  return `<div class="book${light?' light':''}"><div class="face" style="--c:${esc(g.color)}">
     <div class="brand">Lifeuntox</div>
     ${g.badge?`<div class="badge">${esc(g.badge)}</div>`:''}
     <div class="kicker">Free guide</div>
@@ -328,7 +328,7 @@ function cardHTML(g,term){
     ${coverHTML(g)}
     <h2>${highlight(g.title,term)}</h2>
     <p>${highlight(g.desc,term)}</p>
-    <time datetime="${g.added}">${fmtDate(g.added)}</time>
+    <time datetime="${esc(g.added)}">${esc(fmtDate(g.added))}</time>
     ${snippet(g,term)}
   </a></li>`;
 }

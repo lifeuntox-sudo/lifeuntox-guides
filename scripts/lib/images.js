@@ -14,6 +14,11 @@ const SMALL_WIDTH = 600;
 const QUALITY_FULL = 84;
 const QUALITY_SMALL = 82;
 
+// Read-only mode (studio functions run on a read-only filesystem): never write the JPEGs;
+// use them if the build already made them, otherwise fall back to the PNG.
+let readOnly = false;
+function setReadOnly(v) { readOnly = !!v; }
+
 function fresh(out, src) {
   return fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs;
 }
@@ -28,7 +33,8 @@ function deriveCover(cover) {
   const full = base + '.jpg', small = base + '-' + SMALL_WIDTH + '.jpg';
   const fullPath = path.join(SITE_DIR, full), smallPath = path.join(SITE_DIR, small);
   let dim = png.dimensions(fs.readFileSync(src));
-  if (!fresh(fullPath, src) || !fresh(smallPath, src)) {
+  if (readOnly && !(fs.existsSync(fullPath) && fs.existsSync(smallPath))) return null;
+  if (!readOnly && (!fresh(fullPath, src) || !fresh(smallPath, src))) {
     const img = png.decode(fs.readFileSync(src));
     fs.writeFileSync(fullPath, jpeg.encode(img, QUALITY_FULL));
     const sh = Math.round(img.height * SMALL_WIDTH / img.width);
@@ -70,4 +76,4 @@ function imageSize(sitePath) {
   return null;
 }
 
-module.exports = { deriveCover, imageSize, jpegDimensions, SMALL_WIDTH };
+module.exports = { deriveCover, setReadOnly, imageSize, jpegDimensions, SMALL_WIDTH };

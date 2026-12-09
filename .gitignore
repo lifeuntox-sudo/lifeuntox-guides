@@ -20,3 +20,8 @@ mockup/lifeuntox-guides-site.zip
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Guide Studio local storage (drafts, images) when running npm run dev
+.studio-data/
+# Guide Studio: the asset list the build writes for the studio functions
+site/studio/assets.json

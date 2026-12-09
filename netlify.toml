@@ -1,7 +1,28 @@
 [build]
   publish = "site"
   functions = "netlify/functions"
+  edge_functions = "netlify/edge-functions"
   command = "npm run build"
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Guide Studio functions (netlify/functions/studio-*.mjs) render and check guides with the
+# build's own code. site/assets is too big to bundle (179 MB): the functions check asset
+# paths against site/studio/assets.json, written by the build.
+[functions]
+  included_files = [
+    "scripts/lib/**",
+    "scripts/build.js",
+    "scripts/build-index.js",
+    "scripts/make-cover.js",
+    "scripts/make-banner.js",
+    "templates/**",
+    "nav.json",
+    "guides.json",
+    "affiliates.json",
+    "banners/*.json",
+    "content/**",
+    "site/studio/assets.json",
+    "site/assets/lifeuntox-logo.png"
+  ]

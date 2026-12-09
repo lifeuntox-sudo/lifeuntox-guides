@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Guide Studio · Lifeuntox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;800&display=swap">
+<link rel="stylesheet" href="/studio/studio.css">
+<script src="/studio/studio.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/studio/">Lifeuntox <span>Guide Studio</span></a>
+  <nav id="barNav" hidden>
+    <a href="/studio/" id="navHome">Drafts</a>
+    <button type="button" class="link" id="signOut">Sign out</button>
+  </nav>
+</header>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Sign in -->
+<main id="viewLogin" class="narrow" hidden>
+  <h1>Sign in</h1>
+  <p class="muted">The Guide Studio is for the Lifeuntox team. Use the team password.</p>
+  <form id="loginForm">
+    <label>Team password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</main>
+
+<!-- Drafts -->
+<main id="viewHome" hidden>
+  <section class="cols">
+    <div>
+      <h1>Drafts</h1>
+      <ul id="draftList" class="list"></ul>
+      <h2>Edit a live guide</h2>
+      <form id="liveForm" class="row">
+        <select name="slug" id="liveSelect" aria-label="Live guide"></select>
+        <button class="btn ghost" type="submit">Open</button>
+      </form>
+      <h2>Link library</h2>
+      <p class="muted">Affiliate links the team has added. The AI still proposes the best product on merit, whether or not it is here.</p>
+      <ul id="libList" class="list small"></ul>
+    </div>
+    <div>
+      <h1>New guide</h1>
+      <form id="newForm" class="stack">
+        <label>Title <input name="title" required maxlength="140" placeholder="The Clean Meat Directory"></label>
+        <div class="row">
+          <label>Comment word <input name="code" required maxlength="24" placeholder="CHICKEN"></label>
+          <label>Category
+            <select name="cat" required>
+              <option>Food</option><option>Water</option><option>Kitchen</option><option>Home</option><option>Personal care</option><option>Family</option>
+            </select>
+          </label>
+        </div>
+        <label>Tags <input name="tags" placeholder="sleep, gut health, kids (3 or more topics beyond the category)"></label>
+        <fieldset>
+          <legend>Who do the CTA boxes advertise?</legend>
+          <select name="advType" id="advType">
+            <option value="none">No advertiser</option>
+            <option value="sponsor">A named product (sponsor)</option>
+            <option value="untox">Our Untox app</option>
+            <option value="notoxchef">NOTOXCHEF (only when the team named it for this guide)</option>
+          </select>
+          <div id="advMore" class="stack" hidden>
+            <label data-adv="sponsor">Brand name <input name="sponsor" maxlength="80" placeholder="Glassmark Goods"></label>
+            <label data-adv="sponsor">Box colours
+              <select name="palette">
+                <option value="evergreen">Evergreen and gold</option><option value="crimson">Crimson (red, cream, gold ads)</option>
+                <option value="frost">Frost (snowy blue and white ads)</option><option value="ice">Ice (pale icy blue ads)</option>
+              </select>
+            </label>
+            <label>Product link for the first box <input name="url1" type="url" placeholder="https://"></label>
+            <label>Product link for the closing box <input name="url2" type="url" placeholder="https://"></label>
+            <label>Offer details (real prices, codes, guarantee) <textarea name="offer" rows="2" placeholder="$79, compare-at $211, code UNTOX20 for 20% off, 60-day guarantee"></textarea></label>
+          </div>
+        </fieldset>
+        <label>Notes for the AI <textarea name="notes" rows="5" placeholder="Angle, audience, the list to cover, brands to check, anything the guide must say."></textarea></label>
+        <label>Source PDF (optional, up to 10 MB) <input name="pdf" type="file" accept="application/pdf"></label>
+        <label>Or paste source text <textarea name="text" rows="3"></textarea></label>
+        <div class="row">
+          <button class="btn" type="submit" name="mode" value="ai">Create and write with AI</button>
+          <button class="btn ghost" type="submit" name="mode" value="blank">Create from the blank template</button>
+        </div>
+        <p class="err" id="newErr"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- Editor -->
+<main id="viewEditor" class="editor" hidden>
+  <div class="ed-top">
+    <h1 id="edTitle">Draft</h1>
+    <span id="saveState" class="muted"></span>
+    <label class="inline">Advertiser
+      <select id="edAdv">
+        <option value="none">None</option><option value="sponsor">Sponsor</option><option value="untox">Untox app</option><option value="notoxchef">NOTOXCHEF</option>
+      </select>
+    </label>
+    <button class="btn ghost danger" id="delDraft" type="button">Delete draft</button>
+  </div>
+  <form id="aiForm" class="ai">
+    <input name="instruction" placeholder="Ask AI to revise: “make the intro shorter”, “add a section on glass jars”…" aria-label="Revision for the AI">
+    <button class="btn" type="submit">Revise</button>
+    <button class="btn ghost" type="button" id="fixFails">Fix FAIL lines with AI</button>
+    <span id="aiState" class="muted" aria-live="polite"></span>
+  </form>
+  <div class="panes">
+    <section class="pane-src">
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Insert block">
+        <button type="button" data-ins="h2">H2</button><button type="button" data-ins="h3">H3</button>
+        <button type="button" data-ins="insight">Insight</button><button type="button" data-ins="warn">Warn</button>
+        <button type="button" data-ins="checks">Checks</button><button type="button" data-ins="buy">Buy</button>
+        <button type="button" data-ins="table">Table</button><button type="button" data-ins="protocol">Protocol</button>
+        <button type="button" data-ins="gate">Gate</button><button type="button" data-ins="link">Link</button>
+      </div>
+      <textarea id="md" spellcheck="true" aria-label="Guide Markdown"></textarea>
+    </section>
+    <section class="pane-out">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="preview" aria-selected="true">Preview</button>
+        <button role="tab" data-tab="checks">Checks <span id="checkCount"></span></button>
+        <button role="tab" data-tab="products">Products</button>
+        <button role="tab" data-tab="images">Images</button>
+        <button role="tab" data-tab="publish">Publish</button>
+      </div>
+      <div class="tab" id="tab-preview">
+        <div class="row small"><label class="inline"><input type="checkbox" id="phoneView"> Phone width (375 px)</label><span id="readTime" class="muted"></span></div>
+        <iframe id="preview" title="Guide preview" sandbox=""></iframe>
+      </div>
+      <div class="tab" id="tab-checks" hidden><ul id="checkList" class="checks"></ul></div>
+      <div class="tab" id="tab-products" hidden>
+        <p class="muted">The AI researches the best product for every recommendation, on merit. Add an affiliate link for any pick that is not in the library yet; it is saved to the library and can replace the product link in the guide.</p>
+        <button class="btn" type="button" id="runProducts">Research products</button>
+        <div id="productList"></div>
+      </div>
+      <div class="tab" id="tab-images" hidden>
+        <h2>Cover</h2>
+        <div class="row">
+          <input id="coverNote" placeholder="Direction (optional): warmer light, less shadow…">
+          <button class="btn" type="button" id="genCover">Generate 3 covers</button>
+          <label class="btn ghost file">Upload PNG <input type="file" accept="image/png" id="upCover" hidden></label>
+        </div>
+        <div class="cands" id="cand-cover"></div>
+        <h2>First box ad (square)</h2>
+        <div class="row">
+          <label class="btn ghost file">Upload image <input type="file" accept="image/*" id="upPromo" hidden></label>
+          <input id="campPromo" placeholder="or campaign spec (banners/…json), e.g. thaw-max">
+          <button class="btn ghost" type="button" id="genPromo">Generate</button>
+        </div>
+        <div class="cands" id="cand-promo"></div>
+        <h2>Closing box ad (square)</h2>
+        <div class="row">
+          <label class="btn ghost file">Upload image <input type="file" accept="image/*" id="upCta" hidden></label>
+          <input id="campCta" placeholder="or campaign spec, e.g. thaw-max">
+          <button class="btn ghost" type="button" id="genCta">Generate</button>
+        </div>
+        <div class="cands" id="cand-cta"></div>
+      </div>
+      <div class="tab" id="tab-publish" hidden>
+        <p id="pubInfo" class="muted"></p>
+        <button class="btn gold" type="button" id="publish">Publish</button>
+        <ol id="pubLog" class="log"></ol>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
