@@ -13,7 +13,7 @@ export const config = { path: '/.netlify/functions/studio-login' };
 
 export default async (req) => {
   if (req.method === 'GET') return studio.json(200, { ok: true, signedIn: studio.guard(req) === null, configured: !!process.env.STUDIO_PASSWORD });
-  if (req.headers.get('x-studio') !== '1' || !allowedOrigin({ headers: req.headers })) return studio.json(403, { ok: false, error: 'csrf' });
+  if (req.headers.get('x-studio') !== '1' || !allowedOrigin(req)) return studio.json(403, { ok: false, error: 'csrf' });
   if (req.method === 'DELETE') return studio.json(200, { ok: true }, { 'set-cookie': studio.logoutCookie(req) });
   if (req.method !== 'POST') return studio.json(405, { ok: false, error: 'method' });
   if (!process.env.STUDIO_PASSWORD) return studio.json(503, { ok: false, error: 'STUDIO_PASSWORD is not set on the server' });

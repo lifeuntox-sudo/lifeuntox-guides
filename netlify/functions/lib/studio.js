@@ -93,7 +93,7 @@ function guard(req) {
   if (!validToken(cookieValue(req))) return json(401, { ok: false, error: 'signed_out' });
   if (!['GET', 'HEAD'].includes(req.method)) {
     if (req.headers.get('x-studio') !== '1') return json(403, { ok: false, error: 'csrf' });
-    if (!allowedOrigin({ headers: req.headers })) return json(403, { ok: false, error: 'origin' });
+    if (!allowedOrigin(req)) return json(403, { ok: false, error: 'origin' });
   }
   return null;
 }

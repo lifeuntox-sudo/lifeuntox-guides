@@ -71,6 +71,15 @@ async function main() {
   ok(r.status === 403, 'sign-in without x-studio → 403');
   r = await login(request('/.netlify/functions/studio-login', { body: { password: PASSWORD }, origin: FORGED }));
   ok(r.status === 403, 'sign-in from a forged Origin → 403');
+  // A deploy preview: Netlify gives functions no DEPLOY_PRIME_URL at runtime, so the page's own host must pass.
+  const PREVIEW = 'https://deploy-preview-1--example.netlify.app';
+  const previewReq = (origin) => new Request(PREVIEW + '/.netlify/functions/studio-login', { method: 'POST', headers: { 'x-studio': '1', origin, 'content-type': 'application/json' }, body: JSON.stringify({ password: 'wrong' }) });
+  r = await login(previewReq(PREVIEW));
+  ok(r.status === 401, 'sign-in from the deploy preview\'s own Origin → reaches the password check (401)', r.status);
+  r = await login(previewReq('https://deploy-preview-2--example.netlify.app'));
+  ok(r.status === 403, 'sign-in from another preview\'s Origin → 403', r.status);
+  r = await login(previewReq('https://deploy-preview-1--example.netlify.app.evil.example'));
+  ok(r.status === 403, 'sign-in from a look-alike Origin → 403', r.status);
   r = await login(request('/.netlify/functions/studio-login', { body: { password: PASSWORD } }));
   const setCookie = r.headers.get('set-cookie') || '';
   ok(r.status === 200 && /HttpOnly/.test(setCookie) && /SameSite=Strict/.test(setCookie) && /Max-Age=604800/.test(setCookie), 'right password → HttpOnly SameSite=Strict 7-day cookie');

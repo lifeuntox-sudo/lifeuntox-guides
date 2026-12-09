@@ -39,6 +39,9 @@ function parseBody(event) {
 
 // Browser requests must come from this site (or a local preview). Requests
 // without an Origin header (curl, server to server) are allowed through.
+// Pass the Request itself: a page on the same host as the function is always
+// allowed. Netlify does not give functions URL / DEPLOY_PRIME_URL at runtime, so
+// without the same-host rule a deploy preview rejected its own pages.
 function allowedOrigin(event) {
   const h = event.headers || {};
   const origin = typeof h.get === 'function' ? h.get('origin') : (h.origin || h.Origin);
@@ -46,7 +49,14 @@ function allowedOrigin(event) {
   const allowed = [process.env.URL, process.env.DEPLOY_PRIME_URL, process.env.DEPLOY_URL, process.env.SITE_URL]
     .filter(Boolean).map(u => u.replace(/\/+$/, ''));
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
-  return allowed.includes(origin.replace(/\/+$/, ''));
+  if (allowed.includes(origin.replace(/\/+$/, ''))) return true;
+  try {
+    const host = new URL(origin).host;
+    const hostHeader = typeof h.get === 'function' ? h.get('host') : (h.host || h.Host);
+    if (event.url && host === new URL(event.url).host) return true;
+    if (hostHeader && host === hostHeader) return true;
+  } catch (e) { return false; }
+  return false;
 }
 
 // POST /publications/{id}<path>. Returns { ok, status, data }.
