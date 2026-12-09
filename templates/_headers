@@ -28,8 +28,11 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
 
-# Guide Studio (team only): never indexed, never cached
+# Guide Studio (team only): never indexed, never cached. Its own stricter CSP (no inline script at all,
+# no script hashes); browsers enforce both this and the site-wide policy. The preview iframe is srcdoc
+# with an empty sandbox, so the guide HTML it shows can never run script or reach the studio's cookie.
 /studio/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
   Referrer-Policy: no-referrer

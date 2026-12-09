@@ -2,7 +2,10 @@
 //   GET                                   → { library }
 //   POST { action: 'add', entry: { brand, product, url, program?, productUrl? } } → { library }
 //   POST { action: 'remove', url }        → { library }
-//   POST { action: 'check', urls: [≤5] }  → { results: [{ url, ok, status }] }   (HEAD, then GET, as check-guide does)
+//   POST { action: 'check', id?, urls: [≤5] } → { results: [{ url, ok, status }] }   (HEAD, then GET, as check-guide does)
+//        https only; hosts that resolve to private, loopback or link-local addresses are refused, and every
+//        redirect hop is checked again, so the check cannot be used to probe the server's network. With an
+//        id, the results are saved on the draft and publish verifies them (it never trusts the browser).
 //
 // The library starts empty. A link added here renders rel="sponsored nofollow noopener" in the
 // preview at once, and is committed to affiliates.json on the next publish.
@@ -10,12 +13,53 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const studio = require('./lib/studio.js');
 const { req: repoRequire } = require('./lib/studio-render.js');
-const { headOk } = repoRequire('scripts/lib/check.js');
+const dns = require('node:dns').promises;
+const net = require('node:net');
 const affiliates = repoRequire('scripts/lib/affiliates.js');
 
 export const config = { path: '/.netlify/functions/studio-links' };
 
 const HTTPS = /^https:\/\/[^\s"'<>]+$/;
+// ---------- safe link check ----------
+function privateAddress(ip) {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number);
+    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19));
+  }
+  const v = ip.toLowerCase();
+  if (v.startsWith('::ffff:')) return privateAddress(v.slice(7));
+  return v === '::' || v === '::1' || /^f[cd]/.test(v) || /^fe[89ab]/.test(v) || v.startsWith('ff');
+}
+async function publicHttps(url) {
+  let u;
+  try { u = new URL(url); } catch (e) { return false; }
+  if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) return false;
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  if (/^(localhost|.*\.local|.*\.internal)$/i.test(host)) return false;
+  try {
+    const addrs = net.isIP(host) ? [{ address: host }] : await dns.lookup(host, { all: true, verbatim: true });
+    return addrs.length > 0 && !addrs.some(a => privateAddress(a.address));
+  } catch (e) { return false; }
+}
+const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36', accept: 'text/html,*/*' };
+async function fetchChecked(url, method) {
+  for (let hop = 0; hop < 6; hop++) {
+    if (!(await publicHttps(url))) return { status: 'blocked' };
+    const r = await fetch(url, { method, redirect: 'manual', headers: UA, signal: AbortSignal.timeout(12000) });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { url = new URL(r.headers.get('location'), url).href; continue; }
+    return { status: r.status, ok: r.ok };
+  }
+  return { status: 'redirects' };
+}
+async function linkOk(url) {
+  try {
+    let r = await fetchChecked(url, 'HEAD');
+    if ([403, 404, 405].includes(r.status)) r = await fetchChecked(url, 'GET');
+    return { ok: !!r.ok, status: typeof r.status === 'number' ? r.status : r.status === 'blocked' ? 'not a public https address' : 'too many redirects' };
+  } catch (e) { return { ok: false, status: e && e.name === 'TimeoutError' ? 'timeout' : 'error' }; }
+}
+
 const clean = (v, n = 200) => String(v || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
 
 export default async (req) => {
@@ -42,8 +86,16 @@ export default async (req) => {
     return studio.json(200, { ok: true, library: lib });
   }
   if (b.action === 'check') {
-    const urls = (Array.isArray(b.urls) ? b.urls : []).filter(u => /^https?:\/\//.test(u)).slice(0, 5);
-    const results = await Promise.all(urls.map(async url => { const r = await headOk(url); return { url, ok: r.ok, status: r.status }; }));
+    const urls = (Array.isArray(b.urls) ? b.urls : []).map(u => String(u).slice(0, 2000)).slice(0, 5);
+    const results = await Promise.all(urls.map(async url => { const r = await linkOk(url); return { url, ok: r.ok, status: r.status }; }));
+    if (b.id && /^[a-f0-9]{16}$/.test(String(b.id))) {
+      await studio.store.update(`drafts/${b.id}.json`, d => {
+        if (!d || !d.publish) return undefined;
+        d.publish.links = d.publish.links || {};
+        for (const r of results) d.publish.links[r.url] = r.ok;
+        return d;
+      });
+    }
     return studio.json(200, { ok: true, results });
   }
   return studio.json(400, { ok: false, error: 'action' });

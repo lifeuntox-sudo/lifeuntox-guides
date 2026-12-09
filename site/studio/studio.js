@@ -50,20 +50,46 @@
     $('#aiState').textContent = label || '';
   }
   const fileToBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]+,/, '')); r.onerror = rej; r.readAsDataURL(f); });
-  // Resizes an image in the browser: ads to a 1200×1200 JPEG (centre crop), covers to a 1200×1600 PNG.
-  function resizeImage(file, w, h, type) {
+  // Resizes an image in the browser to a PNG (ads 1200×1200 centre crop, covers 1200×1600). Read through a
+  // data: URL (the studio CSP allows no blob: images); the server checks the PNG bytes and re-encodes it.
+  const MAX_UPLOAD = 4.3 * 1024 * 1024;   // Netlify caps a function request at 6 MB, base64 included
+  function resizeImage(file, w, h) {
     return new Promise((res, rej) => {
-      const img = new Image(); const url = URL.createObjectURL(file);
-      img.onload = () => {
-        const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
-        c.getContext('2d').drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h);
-        URL.revokeObjectURL(url);
-        res(c.toDataURL(type, 0.86).replace(/^data:[^,]+,/, ''));
+      const reader = new FileReader();
+      reader.onerror = () => rej(new Error('That file could not be read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
+          c.getContext('2d').drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h);
+          const b64 = c.toDataURL('image/png').replace(/^data:[^,]+,/, '');
+          if (b64.length * 0.75 > MAX_UPLOAD) return rej(new Error('That image is too detailed to upload as a PNG (over 4.3 MB at full size). Try a simpler or smaller image.'));
+          res(b64);
+        };
+        img.onerror = () => rej(new Error('That file is not an image the browser can read'));
+        img.src = String(reader.result);
       };
-      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That file is not an image the browser can read')); };
-      img.src = url;
+      reader.readAsDataURL(file);
     });
+  }
+  // The preview iframe is fully sandboxed (opaque origin), so it cannot send the studio cookie. Images that
+  // are not published yet are fetched here, with the cookie, and inlined as data: URLs before display.
+  const pendingCache = new Map();
+  const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
+  async function inlinePending(html) {
+    const urls = [...new Set(html.match(/\/\.netlify\/functions\/studio-image\?id=[a-f0-9]+&(?:amp;)?path=[^"'\s)<>]+/g) || [])];
+    for (const u of urls) {
+      if (!pendingCache.has(u)) {
+        try {
+          const r = await fetch(u.replace(/&amp;/g, '&'), { credentials: 'same-origin' });
+          const type = r.headers.get('content-type') || '';
+          pendingCache.set(u, r.ok && /^image\/(png|jpeg)$/.test(type) ? await blobToDataUrl(await r.blob()) : '');
+        } catch (e) { pendingCache.set(u, ''); }
+      }
+      html = html.split(u).join(pendingCache.get(u) || '#');
+    }
+    return html;
   }
   function frontmatter(md) {
     const m = String(md).match(/^﻿?---\r?\n([\s\S]*?)\r?\n---/); const o = {};
@@ -90,7 +116,7 @@
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault(); $('#loginErr').textContent = '';
     try { await api('studio-login', { password: e.target.password.value }); e.target.reset(); route(); }
-    catch (err) { $('#loginErr').textContent = err.message === 'wrong_password' ? 'That password is not right.' : err.message === 'rate_limited' ? 'Too many tries. Wait ten minutes.' : err.message; }
+    catch (err) { $('#loginErr').textContent = err.message === 'sign_in_failed' ? 'Sign-in failed. Check the password. After 5 tries, wait 15 minutes.' : err.message; }
   });
   $('#signOut').addEventListener('click', async () => { await api('studio-login', {}, 'DELETE').catch(() => {}); show('login'); });
   $('#navHome').addEventListener('click', e => { e.preventDefault(); go('/studio/'); });
@@ -190,7 +216,7 @@
     try {
       const p = await api('studio-preview', { id: state.draft.id, md: $('#md').value });
       state.preview = p;
-      $('#preview').srcdoc = p.html || '<p style="font-family:sans-serif;padding:20px">Nothing to preview yet: the frontmatter needs a slug.</p>';
+      $('#preview').srcdoc = (p.html && await inlinePending(p.html)) || '<p style="font-family:sans-serif;padding:20px">Nothing to preview yet: the frontmatter needs a slug.</p>';
       $('#readTime').textContent = p.words ? `${p.words} words · ${p.readMin} min read` : '';
       $('#checkCount').textContent = p.fails ? `(${p.fails} FAIL)` : p.warns ? `(${p.warns} WARN)` : '✓';
       $('#checkCount').className = p.fails ? 'bad' : '';
@@ -353,7 +379,7 @@
     $(id).addEventListener('change', async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       try {
-        const data = kind === 'cover' ? await resizeImage(f, 1200, 1600, 'image/png') : await resizeImage(f, 1200, 1200, 'image/jpeg');
+        const data = kind === 'cover' ? await resizeImage(f, 1200, 1600) : await resizeImage(f, 1200, 1200);
         await imageAction({ action: 'upload', kind, data }, 'Uploading…');
       } catch (err) { toast(err.message, true); }
     });
@@ -382,14 +408,14 @@
       log(`Checks pass. Checking ${prep.links.length} links…`);
       const bad = [];
       for (let i = 0; i < prep.links.length; i += 5) {
-        const { results } = await api('studio-links', { action: 'check', urls: prep.links.slice(i, i + 5) });
+        const { results } = await api('studio-links', { action: 'check', id: state.draft.id, urls: prep.links.slice(i, i + 5) });
         results.filter(r => !r.ok).forEach(r => bad.push(r));
       }
       if (bad.length) { bad.forEach(r => log(`Link does not resolve (${r.status}): ${r.url}`, 'bad')); throw new Error('Fix the dead links, then publish again.'); }
       log('Every link resolves.');
       for (const p of prep.images) { log(`Uploading ${p}…`); await api('studio-publish', { action: 'blob', id: state.draft.id, path: p }); }
       const before = await pageText('/guide-' + prep.slug);
-      const done = await api('studio-publish', { action: 'commit', id: state.draft.id, linksChecked: true });
+      const done = await api('studio-publish', { action: 'commit', id: state.draft.id });
       if (!done.github) { log(`Written to the working copy (no GITHUB_TOKEN): ${done.url}`, 'good'); return; }
       log(`Committed ${done.commit.slice(0, 7)} to ${done.branch}. Waiting for the site to rebuild…`);
       if (done.branch !== 'main') { log(`Published to the ${done.branch} branch; it goes live when that branch deploys.`, 'good'); return; }

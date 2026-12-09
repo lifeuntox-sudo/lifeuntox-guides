@@ -37,6 +37,18 @@ function upsertGuide(guidesText, slug, fm) {
   return guidesDb.stringify(guides) + '\n';
 }
 
+// Publishing may write only these repo paths. Anything else (a crafted draft, a path with ../) is refused.
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const IMAGE_PATH = /^assets\/(covers\/([a-z0-9]+(?:-[a-z0-9]+)*)-\d{1,3}\.png|banners\/([a-z0-9]+(?:-[a-z0-9]+)*)-(?:promo|cta)-\d{1,3}\.jpg)$/;
+function allowedImage(p, slug) {
+  const m = IMAGE_PATH.exec(p);
+  return !!m && (slug == null || (m[2] || m[3]) === slug);
+}
+function allowedRepoPath(p, slug) {
+  return p === `content/${slug}.md` || p === 'guides.json' || p === 'affiliates.json' ||
+    (p.startsWith('site/') && allowedImage(p.slice(5), slug));
+}
+
 const libraryText = lib => JSON.stringify(lib, null, 2) + '\n';
 
 async function commitToGitHub(files, message) {
@@ -73,6 +85,7 @@ export default async (req) => {
       const p = String(b.path || '');
       const img = d.images[p];
       if (!img) return studio.json(404, { ok: false, error: 'no such image' });
+      if (!allowedImage(p)) return studio.json(400, { ok: false, error: 'image path not allowed' });
       const buf = await studio.store.getBin(img.key);
       if (!buf) return studio.json(404, { ok: false, error: 'image gone' });
       d.publish = d.publish || { blobs: {} };
@@ -91,6 +104,9 @@ export default async (req) => {
     const r = await renderDraft(d, { forPreview: false });
     if (r.fails) return studio.json(422, { ok: false, error: `${r.fails} check${r.fails === 1 ? '' : 's'} failed. Fix every FAIL line first.`, checks: r.checks });
     const slug = r.slug, fm = r.fm;
+    if (!SLUG.test(String(slug || ''))) return studio.json(400, { ok: false, error: 'The slug must be lowercase words joined by hyphens.' });
+    const badImage = Object.keys(d.images).find(p => !allowedImage(p, slug));
+    if (badImage) return studio.json(400, { ok: false, error: `This image path is not allowed for /guide-${slug}: ${badImage.slice(0, 80)}. Choose the image again.` });
 
     if (b.action === 'prepare') {
       d.publish = { blobs: {}, started: new Date().toISOString() };
@@ -99,13 +115,16 @@ export default async (req) => {
     }
 
     if (b.action === 'commit') {
-      if (b.linksChecked !== true) return studio.json(400, { ok: false, error: 'check the links first' });
+      // The link results the server itself recorded (studio-links check with this draft's id), never the client's word.
+      const checked = (d.publish && d.publish.links) || {};
+      const unchecked = linksOf(d.md, fm).filter(u => checked[u] !== true);
+      if (unchecked.length) return studio.json(400, { ok: false, error: `Check the links first (${unchecked.length} not checked or not resolving).` });
       const blobs = (d.publish && d.publish.blobs) || {};
       const missing = Object.keys(d.images).filter(p => !blobs[p]);
       if (missing.length) return studio.json(409, { ok: false, error: `images not uploaded yet: ${missing.join(', ')}` });
 
       const guidesText = await studio.repoText('guides.json');
-      if (guidesText == null) throw new Error('guides.json not found in the repo');
+      if (guidesText == null) throw studio.safeError('guides.json was not found in the repo', 500);
       const lib = await studio.getLibrary();
       const libOld = await studio.repoText('affiliates.json');
       const files = [
@@ -116,9 +135,11 @@ export default async (req) => {
       const verb = d.source === 'live' ? 'Update' : 'Publish';
       const message = `${verb} ${fm.title} (${fm.code}) from the Guide Studio`;
 
+      const all = [...files, ...Object.keys(d.images).map(p => ({ path: `site/${p}`, sha: blobs[p] }))];
+      if (!all.every(f => allowedRepoPath(f.path, slug))) return studio.json(400, { ok: false, error: 'publish refused: a file path is outside the allowlist' });
       let sha;
       if (studio.hasGitHub()) {
-        sha = await commitToGitHub([...files, ...Object.keys(d.images).map(p => ({ path: `site/${p}`, sha: blobs[p] }))], message);
+        sha = await commitToGitHub(all, message);
       } else {
         for (const f of files) fs.writeFileSync(path.join(studio.ROOT, f.path), f.text);
         sha = 'local';
@@ -131,7 +152,6 @@ export default async (req) => {
     }
     return studio.json(400, { ok: false, error: 'action' });
   } catch (e) {
-    console.error('studio-publish', b.action, e);
-    return studio.json(502, { ok: false, error: e.message });
+    return studio.failResponse(e, 'Publishing (GitHub)');
   }
 };

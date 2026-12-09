@@ -96,7 +96,8 @@ http.createServer((req, res) => {
   if (url.pathname === '/studio/api/ai') return runEdge('studio-ai.js', req, res, url);
   if (url.pathname === '/studio') { res.writeHead(301, { location: '/studio/' }); return res.end(); }
   serveStatic(req, res, url);
-}).listen(PORT, () => console.log(`\nLifeuntox guides → http://localhost:${PORT}\n(serving site/, functions at /.netlify/functions/*, rebuilding on change)\n`));
+}).listen(PORT, '127.0.0.1', () =>   // this machine only: off Netlify there is no sign-in rate limit
+ console.log(`\nLifeuntox guides → http://localhost:${PORT}\n(serving site/, functions at /.netlify/functions/*, rebuilding on change)\n`));
 
 let timer;
 for (const dir of [CONTENT_DIR, TEMPLATES_DIR]) {

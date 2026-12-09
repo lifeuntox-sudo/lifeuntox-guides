@@ -35,6 +35,8 @@ The team web app at **guides.lifeuntox.com/studio** does the same loop in a brow
 
 Locally: add `STUDIO_PASSWORD` (and `ANTHROPIC_API_KEY` for the AI) to `.env`, run `npm run dev`, open http://localhost:8888/studio/. Without `GITHUB_TOKEN`, Publish writes the guide into the working copy instead of committing.
 
+**Security.** Keys never reach the browser: every API key is read only inside `netlify/functions/` and the edge function, errors from Kie.ai, GitHub or Claude are reported as "failed (status N)" without their body, and every build fails if a secret value or a key pattern appears under `site/` (`leakScan` in `scripts/lib/studio-build.js`). Every studio endpoint needs the signed cookie, plus `x-studio: 1` and a same-site Origin for changes; sign-in allows 5 tries per 15 minutes per IP. Guide Markdown from the AI, PDFs or pasted text cannot put script on the live site: the renderer shows raw HTML as plain text, check-guide FAILs it along with unsafe URLs and malformed frontmatter, and Publish re-runs the checks on the server and writes only the guide's own files. The AI has quotas (30 calls an hour per sign-in, 60 an hour for the team). To sign everyone out, change `STUDIO_SECRET`. Use a fine-grained GitHub token for this repo only, Contents read/write, with an expiry, and set a monthly spend limit on the Anthropic workspace and a cap on Kie.ai credits. Run `npm run build` then `npm run test:security` after any studio change; the full list of rules is in PROJECT_CONTEXT.md.
+
 ## Layout
 
 | Path | What it is |
@@ -51,14 +53,15 @@ Locally: add `STUDIO_PASSWORD` (and `ANTHROPIC_API_KEY` for the AI) to `.env`, r
 | `scripts/make-banner.js`, `banners/<campaign>.json` | Generates the partner banner ads (wide for the promo card, cta for the closing block, square for the newsletter) with Kie.ai from a campaign spec, at exact sizes, as JPEGs in `site/assets/banners/` (tracked). |
 | `scripts/lib/images.js`, `jpeg.js` | At build, derive a full-size JPEG (header, Open Graph) and a 600px JPEG (grid) from each cover PNG. Gitignored; rebuilt on Netlify. |
 | `nav.json` | Header and footer content, copied from the live Beehiiv site. Rendered into both pages at build by `scripts/lib/nav.js` with `templates/nav.css`. |
-| `scripts/check-guide.js` | Lint: readability grade, banned words, structure, links. |
+| `scripts/check-guide.js` | Lint: readability grade, banned words, structure, links, and unsafe HTML or URLs (script, iframe, event attributes, javascript:). |
+| `scripts/test-security.js` | `npm run test:security`: the Guide Studio security tests (leak scan, 401/403 on every endpoint, injection, publish allowlist, uploads, AI errors and quota). |
 | `scripts/dev.js` | Local static server with rebuild-on-change and `/.netlify/functions/*` routed to the function handlers. |
 | `netlify/functions/subscribe.mjs` | The email gate, the directory strip and the footer box post here. `{email, slug}` subscribes via Beehiiv API v2 (`utm_source=guides`, `utm_campaign=<slug>`); `{email, check:true}` answers whether the address is an active subscriber ("Already a subscriber?"). Rate limited: 10 requests per minute per IP. |
 | `netlify/functions/phone-save.mjs` | Saves an opted-in phone number to Beehiiv custom fields (`phone`, `sms_consent`) with a server-side E.164 check. One number per subscriber: a number already held by another email is refused. Rate limited: 5 requests per minute per IP. |
 | `netlify/functions/lib/phones.js` | The phone → email index in Netlify Blobs (store `phones`) that answers "who holds this number?", which the Beehiiv API cannot. Derived from Beehiiv; rebuild with `npm run phone-index`. Falls back to a local JSON file under `.netlify/` in `npm run dev`. |
 | `netlify/functions/lib/beehiiv.js` | Shared helper: API call, JSON responses, same-origin check. Not a function itself. |
 | `site/studio/` | The Guide Studio UI (`index.html`, `studio.js`, `studio.css`). `assets.json` is written by the build (gitignored). |
-| `netlify/functions/studio-*.mjs`, `lib/studio.js`, `lib/studio-render.js` | Guide Studio: sign-in, drafts, preview + checks, images (Kie.ai and uploads), link library and link checks, publish (GitHub commit). Drafts live in Netlify Blobs store `studio` (`.studio-data/` locally). |
+| `netlify/functions/studio-*.mjs`, `lib/studio.js`, `lib/studio-render.js` | Guide Studio: sign-in, drafts, preview + checks, images (Kie.ai and uploads), link library and link checks, publish (GitHub commit), `studio-quota` (AI calls per sign-in). Drafts live in Netlify Blobs store `studio` (`.studio-data/` locally). |
 | `netlify/edge-functions/studio-ai.js`, `lib/design-system.js` | The studio's AI (draft, revise, product research) on the Claude API. The prompt file is generated from CLAUDE.md by the build. |
 | `affiliates.json` | The affiliate link library. Links listed here render `rel="sponsored"` with a disclosure line; check-guide fails unlisted affiliate links. |
 | `mockup/` | The original hand-built mockup, kept for reference. Safe to delete once the built pages are approved. |

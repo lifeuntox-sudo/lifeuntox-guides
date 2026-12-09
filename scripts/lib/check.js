@@ -235,6 +235,32 @@ async function checkSource(src, opts = {}) {
     if (srcList && srcList.items.some(it => [...it.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].some(m => lib.has(affiliates.norm(m[1]))))) fail('an affiliate link is listed under Sources; sources are evidence, never affiliate links');
   }
 
+  // security: guide Markdown may come from AI output, PDFs or pasted text, and the renderer passes
+  // lines that start with a tag through as raw HTML. Nothing executable may reach the live page.
+  const DANGEROUS_TAG = /<\s*\/?\s*(script|iframe|object|embed|style|link|meta|form|base|svg|math|template|frame|frameset|applet|noscript)\b/i;
+  const EVENT_ATTR = /<[^>]*\son[a-z]+\s*=/i;
+  const BAD_SCHEME = /^\s*(javascript|vbscript|data|file|blob):/i;
+  const ATTR_URL = /\b(?:href|src|srcset|action|formaction|xlink:href)\s*=\s*["']?\s*(javascript|vbscript|data|file|blob):/i;
+  const okUrl = u => /^https:\/\//i.test(u) || /^mailto:/i.test(u) || /^(#|\/(?!\/)|assets\/)/.test(u) || !/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^\/\//.test(u);
+  src.split(/\r?\n/).forEach((l, i) => {
+    const at = i + 1;
+    // The renderer shows raw HTML as plain text, so it never belongs in a guide (one-line comments excepted).
+    if (/^\s*<[a-zA-Z!\/]/.test(l) && !/^<!--[^<>]*-->\s*$/.test(l) && !DANGEROUS_TAG.test(l)) fail(`raw HTML is not allowed in a guide (write Markdown): ${l.trim().slice(0, 80)}`, at);
+    if (DANGEROUS_TAG.test(l)) fail(`unsafe HTML tag in the guide (script, iframe, style, form and similar are never allowed): ${l.trim().slice(0, 80)}`, at);
+    if (EVENT_ATTR.test(l)) fail(`unsafe HTML event attribute (on…=) in the guide: ${l.trim().slice(0, 80)}`, at);
+    if (ATTR_URL.test(l)) fail(`unsafe URL scheme in an HTML attribute: ${l.trim().slice(0, 80)}`, at);
+    for (const m of l.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (BAD_SCHEME.test(m[1])) fail(`unsafe link or image URL: ${m[1].slice(0, 80)}`, at);
+      else if (!okUrl(m[1])) fail(`links must be https://, mailto: or site-relative: ${m[1].slice(0, 80)}`, at);
+    }
+  });
+  for (const k of ['partner_product_1', 'partner_product_2']) if (fm[k] && !/^https:\/\/[^\s"'<>]+$/i.test(fm[k])) fail(`frontmatter: ${k} must be an https:// URL`);
+  // Frontmatter values that reach HTML attributes on the directory and guide pages must have a strict shape.
+  if (fm.color != null && fm.color !== '' && !/^#[0-9a-fA-F]{3,8}$/.test(String(fm.color))) fail('frontmatter: color must be a hex colour like "#1a4a1a"');
+  for (const k of ['added', 'updated']) if (fm[k] != null && fm[k] !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(String(fm[k]))) fail(`frontmatter: ${k} must be a date like 2026-12-09`);
+  if (fm.cover && !/^assets\/covers\/[a-z0-9]+(?:-[a-z0-9]+)*\.(png|jpe?g)$/.test(String(fm.cover))) fail('frontmatter: cover must be a path like assets/covers/<slug>-1.png');
+  for (const k of Object.keys(fm)) if (['__proto__', 'constructor', 'prototype'].includes(k)) fail(`frontmatter: the key ${k} is not allowed`);
+
   // links + built page
   const links = [...new Set([...body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map(m => m[1]).concat([fm.partner_product_1, fm.partner_product_2].filter(u => /^https?:\/\//.test(u || ''))))];
   if (builtHtml == null) warn('page not built yet (npm run build) so HTML validation and OG checks were skipped');

@@ -45,7 +45,12 @@ const escAttr = s => esc(s).replace(/"/g, '&quot;');
 
 const INLINE = /\\([\\*_\[\]`#])|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*([^*\s](?:[^*]*?[^*\s])?)\*/g;
 
+// Executable or local URL schemes never reach the page (check-guide also FAILs them).
+const UNSAFE_SCHEME = /^\s*(javascript|vbscript|data|file|blob):/i;
+const safeUrl = url => (UNSAFE_SCHEME.test(String(url)) ? '#' : url);
+
 function link(text, url) {
+  url = safeUrl(url);
   const external = /^https?:\/\//i.test(url);
   const aff = external && affSet && affSet.has(affiliates.norm(url));
   if (aff) affCount++;
@@ -71,6 +76,7 @@ const isHeading = l => /^#{1,6}\s/.test(l);
 const isListItem = l => /^\s*(?:[-*+]|\d+[.)])\s+/.test(l);
 const isTableRow = l => /^\s*\|/.test(l);
 const isRawHtml = l => /^<[a-zA-Z!\/]/.test(l);
+const SAFE_COMMENT = /^<!--[^<>]*-->\s*$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
 
 function parseBlocks(lines) {
@@ -112,7 +118,7 @@ function parseBlocks(lines) {
       nodes.push({ type: 'table', head: cells(rows[0]), rows: body, line: i + 1 }); continue;
     }
     if ((m = line.match(IMAGE_LINE))) { nodes.push({ type: 'image', alt: m[1], src: m[2], line: i + 1 }); i++; continue; }
-    if (/^<!--.*-->\s*$/.test(line)) {   // one-line HTML comment (scaffold notes): never swallows the next line
+    if (SAFE_COMMENT.test(line)) {   // one-line HTML comment (scaffold notes): never swallows the next line
       nodes.push({ type: 'html', raw: line, line: i + 1 }); i++; continue;
     }
     if (isRawHtml(line)) {
@@ -143,7 +149,10 @@ function renderNode(n, ctx) {
     case 'table':
       return `<table>\n<thead><tr>${n.head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead>\n<tbody>\n` +
         n.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('\n') + `\n</tbody>\n</table>`;
-    case 'html': return n.raw;
+    // Raw HTML never reaches the page: guide Markdown can come from AI output, PDFs or pasted text.
+    // Only a one-line comment with no tags inside passes through; anything else shows as plain text
+    // (and check-guide FAILs it).
+    case 'html': return SAFE_COMMENT.test(n.raw) ? n.raw : `<p>${esc(n.raw)}</p>`;
     case 'image': return `<figure class="fig">${imageTag(n)}</figure>`;   // in-article photo (banners inside promo/cta are handled by splitBanner)
     case 'gate': return '';
     case 'block': return renderBlock(n, ctx);
@@ -156,7 +165,7 @@ function renderNode(n, ctx) {
 function imageTag(n, extra = '') {
   const d = imageSize(n.src);
   const size = d ? ` width="${d.width}" height="${d.height}"` : '';
-  return `<img src="${escAttr(n.src)}" alt="${escAttr(n.alt)}"${size} loading="lazy" decoding="async"${extra}>`;
+  return `<img src="${escAttr(safeUrl(n.src))}" alt="${escAttr(n.alt)}"${size} loading="lazy" decoding="async"${extra}>`;
 }
 
 // The banner ad of a promo/cta block: its image nodes, linked to the button URL.

@@ -39,6 +39,18 @@ async function readBody(req, max = 5 * 1024 * 1024) {
   try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; }
 }
 
+// ---------- errors ----------
+// Upstream services (Kie.ai, GitHub, Claude) can echo request details in their error bodies, so their
+// messages never reach the browser: the response names only the service and the HTTP status, and the
+// log holds only the status. Errors the studio raises on purpose are marked safe to show.
+const safeError = (msg, status = 400) => Object.assign(new Error(msg), { expose: true, status });
+function failResponse(e, what) {
+  const status = (e && !e.expose && e.status) || ((String(e && e.message).match(/HTTP (\d{3})/) || [])[1]) || '';
+  if (e && e.expose) return json(e.status || 400, { ok: false, error: e.message });
+  console.error(`${what} failed`, status ? `status ${status}` : (e && e.name) || 'error');
+  return json(502, { ok: false, error: `${what} failed${status ? ` (status ${status})` : ''}. Try again in a minute.` });
+}
+
 // ---------- sign-in ----------
 function secret() {
   if (process.env.STUDIO_SECRET) return process.env.STUDIO_SECRET;
@@ -104,6 +116,25 @@ const store = {
     if (ON_LAMBDA) return blobs().setJSON(key, value);
     fs.mkdirSync(LOCAL_DIR, { recursive: true });
     fs.writeFileSync(localFile(key), JSON.stringify(value));
+  },
+  // Atomic read-modify-write: fn(current or null) → next value, or undefined to leave it unchanged.
+  // On Netlify it uses ETag conditional writes and retries, so parallel requests cannot all read the
+  // same counter value. Returns the value written (or the current one when fn returned undefined).
+  async update(key, fn) {
+    if (!ON_LAMBDA) {
+      const next = fn(await this.getJSON(key));
+      if (next !== undefined) await this.setJSON(key, next);
+      return next === undefined ? this.getJSON(key) : next;
+    }
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const cur = await blobs().getWithMetadata(key, { type: 'json' });
+      const next = fn(cur ? cur.data : null);
+      if (next === undefined) return cur ? cur.data : null;
+      const res = await blobs().setJSON(key, next, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+      if (res && res.modified) return next;
+      await new Promise(r => setTimeout(r, 20 + Math.random() * 80));
+    }
+    throw safeError('The studio is busy. Try again in a moment.', 503);
   },
   async getBin(key) {
     if (ON_LAMBDA) { const ab = await blobs().get(key, { type: 'arrayBuffer' }); return ab ? Buffer.from(ab) : null; }
@@ -176,6 +207,6 @@ async function repoText(rel) {
 }
 
 module.exports = {
-  ON_LAMBDA, ROOT, REPO, BRANCH, json, readBody, guard, passwordMatches, loginCookie, logoutCookie,
+  ON_LAMBDA, ROOT, REPO, BRANCH, json, readBody, safeError, failResponse, cookieValue, guard, passwordMatches, loginCookie, logoutCookie,
   store, newId, getDraft, saveDraft, getLibrary, setLibrary, siteFileExists, hasGitHub, gh, repoText
 };

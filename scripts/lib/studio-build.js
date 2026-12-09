@@ -70,10 +70,46 @@ function writeDesignSystem() {
   return true;
 }
 
+// ---------- secret leak scan ----------
+// Everything under site/ is served to the public and netlify/edge-functions/lib/ ships with the edge
+// function, so neither may ever hold a secret. The build fails if a text file there contains the value
+// of a secret env var or anything shaped like an API key. Findings name the file and the kind of secret,
+// never the value.
+const SECRET_VARS = ['ANTHROPIC_API_KEY', 'KIE_API_KEY', 'GITHUB_TOKEN', 'BEEHIIV_API_KEY', 'STUDIO_PASSWORD', 'STUDIO_SECRET'];
+const KEY_PATTERNS = [
+  ['an Anthropic API key', /sk-ant-[A-Za-z0-9_-]{8,}/],
+  ['a GitHub token', /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/],
+  ['a Bearer token', /Bearer\s+[A-Za-z0-9._~+\/-]{20,}=*/],
+  ['an AWS access key', /\bAKIA[0-9A-Z]{16}\b/],
+  ['a private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/]
+];
+const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|mp4|webm|mp3|zip)$/i;
+const SCAN_DIRS = [SITE_DIR, path.join(ROOT, 'netlify', 'edge-functions', 'lib')];
+
+function leakScan(dirs = SCAN_DIRS, env = process.env) {
+  const values = SECRET_VARS.map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => v.length >= 8);
+  const found = [];
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const rel of listFiles(dir)) {
+      if (BINARY.test(rel)) continue;
+      const file = path.join(dir, rel);
+      let text;
+      try { text = fs.readFileSync(file, 'utf8'); } catch (e) { continue; }
+      const where = path.relative(ROOT, file).split(path.sep).join('/');
+      for (const [k, v] of values) if (text.includes(v)) found.push(`${where}: contains the value of ${k}`);
+      for (const [label, re] of KEY_PATTERNS) if (re.test(text)) found.push(`${where}: contains ${label}`);
+    }
+  }
+  return found;
+}
+
 function buildStudio() {
   const n = writeAssetList();
   const changed = writeDesignSystem();
+  const leaks = leakScan();
+  if (leaks.length) throw new Error('secret leak scan failed. Remove these before publishing:\n  ' + leaks.join('\n  '));
   return { assets: n, promptChanged: changed };
 }
 
-module.exports = { buildStudio, designSystemText, listFiles, PROMPT_FILE };
+module.exports = { buildStudio, designSystemText, listFiles, leakScan, SECRET_VARS, PROMPT_FILE };

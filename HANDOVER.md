@@ -1,32 +1,29 @@
 # Handover: Lifeuntox Guide Studio
 
-Rewritten 2026-12-09 from the working tree at the end of the second session. Read PROJECT_CONTEXT.md first, then PROGRESS.md (81%).
+Rewritten 2026-12-09 at the end of the third session (security hardening). Read PROJECT_CONTEXT.md first (its "Security" section holds the user's nine rules), then PROGRESS.md (82%, 14 items; not comparable with the earlier 81% of 13).
 
 ## State of the repo
-Branch `main`, last commit `bcc26d2`. All studio work is uncommitted in the working tree (the task: commit on a branch, PR, ask before pushing).
-
-Modified: `.gitignore`, `.env.example`, `README.md`, `netlify.toml`, `scripts/build.js`, `scripts/check-guide.js`, `scripts/dev.js`, `scripts/lib/images.js`, `scripts/lib/markdown.js` (CRLF; adds `placements: none`), `scripts/make-banner.js`, `scripts/make-cover.js`, `scripts/new-guide.js`, `templates/_headers`, `templates/guide.html`.
-New: `affiliates.json`, `scripts/lib/{affiliates,check,kie,scaffold,studio-build}.js`, `netlify/functions/lib/{studio,studio-render}.js`, `netlify/functions/studio-{login,drafts,preview,image,links,publish}.mjs`, `netlify/edge-functions/studio-ai.js`, `netlify/edge-functions/lib/design-system.js` (generated, committed), `site/studio/{index.html,studio.js,studio.css}`, `CLAUDE-studio-section.md` (proposed CLAUDE.md text), these three docs.
+- The shared checkout stays on `main` (last commit `bcc26d2`) with all studio work **uncommitted in the working tree**. Never switch branches, stash or reset it: other sessions use it.
+- The same work is committed on the local branch **`guide-studio`**, made without switching: copy `.git/index` to a temporary file, set `GIT_INDEX_FILE` to it, `git add` the studio files, `git write-tree`, `git commit-tree <tree> -p <parent>`, then `git branch -f guide-studio <sha>`. First commit `99d272b` (the studio), second commit on top of it (security). **Not pushed.** Ask the user before pushing or opening the PR.
+- New this session: `netlify/functions/studio-quota.mjs`, `scripts/test-security.js` (`npm run test:security`). Changed: `scripts/lib/check.js` (injection and frontmatter lint), `scripts/lib/markdown.js` (CRLF; raw HTML escaped, unsafe URLs → `#`), `scripts/lib/studio-build.js` (leak scan), `templates/_headers` (studio CSP), `templates/index.html` (two `esc()`), `scripts/dev.js` (127.0.0.1), every studio function, the edge function, `site/studio/` (sandbox, data-URL images, PNG uploads), docs.
 
 ## Verified this session
-- `npm run build` and `node scripts/check-guide.js --all --no-net`: every built page, `_redirects` and the check output identical to the baseline taken at the start; `_headers` differs only by the new `/studio/*` block.
-- Node harnesses over the real function modules (scripts in the session scratchpad, not in the repo): sign-in and CSRF, drafts, preview + checks, image upload/choose/serve, link library → `rel="sponsored"`, publish with a stubbed GitHub API, the AI edge function with a stubbed Claude API (see PROGRESS.md for each result).
-- `npm run dev` → `/studio/` shows the sign-in page with no console errors ("STUDIO_PASSWORD is not set" because .env has none).
+- `npm run test:security`: 90 passed, 0 failed (list in PROGRESS.md item 14). It leaves `.studio-data/` empty.
+- `npm run build` + `node scripts/check-guide.js --all --no-net`: every guide page, `_redirects` and the check output identical to the baseline; `index.html` differs only by the two escapes; `_headers` by the `/studio/*` block.
+- An independent security review (separate agent, read-only) found 7 issues; 6 fixed and tested, 1 documented (see PROGRESS.md item 14).
 
 ## Not verified, and why
-- Signed-in UI in the browser: `.env` has no `STUDIO_PASSWORD`; adding a test launch config was refused by the permission check.
-- Real Claude API call: no `ANTHROPIC_API_KEY` in `.env`.
-- Kie.ai cover generation from the studio: not run (spends credits); it reuses `scripts/lib/kie.js`, which the CLI uses.
-- Netlify: Blobs, the edge function's long-running stream (Netlify edge functions allow 50 ms CPU but long I/O waits; drafting makes non-streaming Claude calls of a few minutes), function bundle size with `included_files`, a real GitHub commit.
+- The signed-in studio in a real browser, including the fully sandboxed preview (`sandbox=""`, opaque origin) showing pending images as data URLs and published assets via `<base href="/">` under the studio CSP: `.env` has no `STUDIO_PASSWORD`, and adding a launch config was refused earlier. Check this first.
+- A real Claude call, a real Kie cover, Netlify Blobs (login limit, ETag quota updates), the edge function's long stream on Netlify, a real GitHub commit.
 
 ## Gotchas
-- CLAUDE.md edits are refused by the auto-mode permission check. The proposed section is in `CLAUDE-studio-section.md`; apply it (user approval), delete that file, rebuild.
-- `scripts/lib/markdown.js` and `templates/guide.html` are CRLF: use the Edit tool.
-- Node prints a MODULE_TYPELESS warning when dev.js imports the edge function (ESM in a CommonJS package). Harmless.
-- Publish keeps `draft.images` after a commit so the preview works until the deploy finishes; a later re-publish uploads them again (same blob).
-- The publish wait loop compares the page before and after; it gives up after 10 minutes with a note.
+- CLAUDE.md edits are refused by the permission check. Proposed text (now with a Security bullet) is in `CLAUDE-studio-section.md`, for the user to approve.
+- CRLF files: `scripts/lib/markdown.js`, `templates/guide.html`, and several studio files (`studio-links.mjs`, `studio-publish.mjs`, `site/studio/studio.js`, `lib/studio.js`). Use the Edit tool, or normalise line endings in a script. Python/JS string escaping in heredocs mangled `\b` and `\/` twice this session: prefer the Edit tool for regex-heavy edits.
+- `localhost:8888` now binds to 127.0.0.1 only.
+- Uploads are PNG only, 4.3 MB at full size (Netlify's 6 MB request limit, base64 included); the browser converts any image to PNG first.
+- The user should set a monthly spend limit on the Anthropic workspace, keep Kie.ai credits capped, and use a fine-grained GitHub token (this repo, Contents read/write, with an expiry).
 
 ## Next steps, in order
-1. User: approve the CLAUDE.md text (or apply it by hand), add `STUDIO_PASSWORD` and `ANTHROPIC_API_KEY` to `.env`.
-2. Drive the studio in the browser at http://localhost:8888/studio/: sign in, create a guide with AI, fix FAILs, research products, add a library link, upload/generate a cover and ads, publish locally (writes the working copy; then remove the test guide).
-3. Commit on branch `guide-studio` (made without switching the shared checkout), push after the user says yes, open a PR. Netlify deploy preview: set the env vars, set `STUDIO_BRANCH` to a throwaway branch, publish a test guide, confirm the commit, the build and directory search (code, tags/category, body words), then delete the test guide.
+1. User: approve `CLAUDE-studio-section.md`, add `STUDIO_PASSWORD` and `ANTHROPIC_API_KEY` to `.env`.
+2. Drive the studio in the browser at http://localhost:8888/studio/ (sign in, AI draft, preview with a pending image, fix FAILs, products, library link, images, local publish; then remove the test guide).
+3. Ask the user, then push `guide-studio` and open the PR. On the Netlify deploy preview: set the env vars and `STUDIO_BRANCH` to a throwaway branch, publish a test guide, check the commit, build, directory search (code, tags/category, body words), the login limit and the quota; delete the test guide.
