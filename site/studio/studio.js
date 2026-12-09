@@ -5,7 +5,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const FN = '/.netlify/functions/';
-  const state = { draft: null, preview: null, library: [], saveTimer: null, previewTimer: null, dirty: false, busy: false };
+  const state = { draft: null, preview: null, library: [], saveTimer: null, previewTimer: null, dirty: false, busy: false, slotMsg: {} };
 
   // ---------- helpers ----------
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,17 +74,20 @@
       reader.readAsDataURL(file);
     });
   }
-  // In-article photos and product shots: JPEG or PNG only (checked by their first bytes), drawn on white and
-  // scaled to fit maxW×maxH keeping the shape, then sent as a PNG under `limit` bytes (smaller if needed).
-  // The server checks the PNG again and re-encodes it, so only pixels reach the site.
-  async function sniffImage(file) {
-    const b = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  // In-article photos and product shots: JPEG or PNG only (checked by their first bytes; WebP and GIF too for
+  // photos the server fetched), drawn on white and scaled to fit maxW×maxH keeping the shape, then sent as a PNG
+  // under `limit` bytes (smaller if needed). The server checks the PNG again and re-encodes it, so only pixels
+  // reach the site. `file` is any Blob (a picked File, or the bytes the 'fetch' action returned).
+  async function sniffImage(file, fetched) {
+    const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
     const jpg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
     const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => b[i] === v);
-    if (!jpg && !png) throw new Error(`${file.name} is not a JPEG or PNG file`);
+    const ascii = (i, n) => String.fromCharCode(...b.slice(i, i + n));
+    const webp = ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP', gif = /^GIF8[79]a$/.test(ascii(0, 6));
+    if (!jpg && !png && !(fetched && (webp || gif))) throw new Error(`${file.name || 'The fetched image'} is not a JPEG or PNG file`);
   }
-  function fitImage(file, maxW, maxH, limit) {
-    return sniffImage(file).then(() => new Promise((res, rej) => {
+  function fitImage(file, maxW, maxH, limit, fetched) {
+    return sniffImage(file, fetched).then(() => new Promise((res, rej) => {
       const reader = new FileReader();
       reader.onerror = () => rej(new Error('That file could not be read'));
       reader.onload = () => {
@@ -231,7 +234,7 @@
   async function openEditor(id, opts = {}) {
     show('editor');
     const { draft } = await api('studio-drafts?id=' + encodeURIComponent(id));
-    state.draft = draft; state.dirty = false;
+    state.draft = draft; state.dirty = false; state.slotMsg = {};
     if (!state.library.length) state.library = (await api('studio-links')).library;
     $('#md').value = draft.md;
     setTitle(); syncAdvertiser();
@@ -414,9 +417,9 @@
   const slotsOf = () => ((state.draft && state.draft.photoPlan && state.draft.photoPlan.slots) || []);
   function candHtml(d, c) {
     const chosen = c.chosenAs && (d.images || {})[c.chosenAs];
-    const needsReview = c.kind === 'card';
+    const needsReview = c.kind === 'card' || c.kind === 'product';
     const review = !needsReview || c.state !== 'ready' ? '' : `<label class="inline review"><input type="checkbox" data-review="${esc(c.cid)}"${chosen ? ' checked' : ''}>
-      Both photos show the front of the right product (I checked)</label>`;
+      ${c.kind === 'card' ? 'Both photos show' : 'The photo shows'} the front of the right product (I checked)</label>`;
     return `<div class="cand${chosen ? ' chosen' : ''}">
       ${c.state === 'ready' ? `<img src="${FN}studio-image?id=${esc(d.id)}&cid=${esc(c.cid)}" alt="">` : `<div class="wait">${c.state === 'fail' ? esc(c.error || 'Failed') : 'Generating…'}</div>`}
       ${c.alt && c.kind !== 'photo' ? `<div class="where">${esc(c.alt)}</div>` : ''}${review}
@@ -427,38 +430,68 @@
   function renderCandidates() {
     const d = state.draft; if (!d) return;
     const all = d.candidates || [];
-    for (const kind of ['cover', 'promo', 'cta', 'card']) $('#cand-' + kind).innerHTML = all.filter(c => c.kind === kind).map(c => candHtml(d, c)).join('');
+    for (const kind of ['cover', 'promo', 'cta']) $('#cand-' + kind).innerHTML = all.filter(c => c.kind === kind).map(c => candHtml(d, c)).join('');
+    $('#cand-card').innerHTML = all.filter(c => (c.kind === 'card' || c.kind === 'product') && !c.sid).map(c => candHtml(d, c)).join('');
     $('#cand-photo').innerHTML = all.filter(c => c.kind === 'photo' && !c.sid).map(c => candHtml(d, c)).join('');
-    for (const sl of slotsOf()) { const box = $(`#slotc-${sl.sid}`); if (box) box.innerHTML = all.filter(c => c.sid === sl.sid).map(c => candHtml(d, c)).join(''); }
+    for (const sl of slotsOf()) {
+      const box = $(`#slotc-${sl.sid}`); if (!box) continue;
+      const mine = all.filter(c => c.sid === sl.sid);
+      box.innerHTML = mine.map(c => candHtml(d, c)).join('');
+      const btn = $(`[data-gen="${sl.sid}"]`);
+      if (btn) btn.textContent = genLabel(sl, mine.length > 0);
+      const msg = $(`#slotmsg-${sl.sid}`), m = state.slotMsg[sl.sid];
+      if (msg) { msg.textContent = m ? m.text : ''; msg.className = 'slotmsg small' + (m && m.bad ? ' bad' : ''); }
+    }
+  }
+  const genLabel = (sl, again) => (sl.kind === 'product' || sl.kind === 'card' ? (again ? 'Get again' : 'Get photos') : (again ? 'Generate again' : 'Generate photo'));
+  // A newer draft from the server replaces the one held here; an older one (a slow reply overtaken by a
+  // later one, as when Generate all runs several slots at once) is ignored.
+  function applyDraft(draft) {
+    if (state.draft && state.draft.updated && draft.updated && draft.updated < state.draft.updated) return false;
+    state.draft = draft; return true;
   }
   // The photo plan: one form per slot. Typing saves the plan (debounced) without redrawing the forms.
   const ASPECTS = ['3:2', '4:3', '16:9', '1:1', '4:5', '2:3'];
+  const KIND_LABEL = { photo: 'AI photo', product: 'Product photo', card: 'Comparison card' };
+  const itemFields = (key, it, legend) => `<fieldset><legend>${legend}</legend>
+      <input data-f="${key}.brand" value="${esc(it.brand)}" maxlength="80" placeholder="Brand" aria-label="${legend} brand">
+      <input data-f="${key}.name" value="${esc(it.name)}" maxlength="160" placeholder="Product name" aria-label="${legend} name">
+      <input data-f="${key}.page" value="${esc(it.page)}" maxlength="1000" placeholder="https:// product page" aria-label="${legend} product page">
+      <input data-f="${key}.image" value="${esc(it.image)}" maxlength="1000" placeholder="https:// image link (optional)" aria-label="${legend} image link"></fieldset>`;
   function renderSlots() {
     const plan = (state.draft && state.draft.photoPlan) || { style: '', slots: [] };
+    const none = { brand: '', name: '', page: '', image: '' };
     $('#photoStyle').value = plan.style || '';
-    $('#slots').innerHTML = plan.slots.map(sl => `<div class="slot" data-sid="${esc(sl.sid)}">
+    $('#slots').innerHTML = plan.slots.map(sl => { const k = sl.kind || 'photo'; return `<div class="slot" data-sid="${esc(sl.sid)}" data-kind="${k}">
       <div class="row">
+        <label>Kind <select data-f="kind">${Object.keys(KIND_LABEL).map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${KIND_LABEL[x]}</option>`).join('')}</select></label>
         <label>Name <input data-f="name" value="${esc(sl.name)}" maxlength="40"></label>
-        <label>Shape <select data-f="aspect">${ASPECTS.map(a => `<option${a === sl.aspect ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+        <label${k === 'photo' ? '' : ' hidden'}>Shape <select data-f="aspect">${ASPECTS.map(a => `<option${a === sl.aspect ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
         <label class="grow">Goes after (a heading, or the first words of a paragraph) <input data-f="after" value="${esc(sl.after)}" maxlength="200"></label>
       </div>
       <label>Alt text <input data-f="alt" value="${esc(sl.alt)}" maxlength="200"></label>
-      <label>Photo subject <textarea data-f="prompt" rows="2" maxlength="1500">${esc(sl.prompt)}</textarea></label>
-      <div class="row"><button type="button" class="btn small" data-gen="${esc(sl.sid)}">Generate 2 options</button>
+      <label${k === 'photo' ? '' : ' hidden'}>Photo subject <textarea data-f="prompt" rows="2" maxlength="1500">${esc(sl.prompt)}</textarea></label>
+      <div class="pair"${k === 'product' ? '' : ' hidden'}>${itemFields('product', sl.product || none, 'Product')}</div>
+      <div class="pair"${k === 'card' ? '' : ' hidden'}>${itemFields('usual', sl.usual || none, 'Usual pick')}${itemFields('swap', sl.swap || none, 'Cleaner swap')}</div>
+      <label${k === 'photo' ? ' hidden' : ''}>Caption (optional) <input data-f="caption" value="${esc(sl.caption || '')}" maxlength="120"></label>
+      <div class="row"><button type="button" class="btn small" data-gen="${esc(sl.sid)}">${genLabel(sl, (state.draft.candidates || []).some(c => c.sid === sl.sid))}</button>
         <button type="button" class="btn ghost small" data-rmslot="${esc(sl.sid)}">Remove from the plan</button>
         <span class="muted small">${sl.path && (state.draft.images || {})[sl.path] ? 'In the guide: ' + esc(sl.path) : ''}</span></div>
-      <div class="cands" id="slotc-${esc(sl.sid)}"></div></div>`).join('') || '<p class="muted small">No photos planned yet.</p>';
+      <div class="slotmsg small" id="slotmsg-${esc(sl.sid)}" role="status"></div>
+      <div class="cands${k === 'photo' ? '' : ' wide'}" id="slotc-${esc(sl.sid)}"></div></div>`; }).join('') || '<p class="muted small">No photos planned yet.</p>';
   }
   function planFromForm() {
     return { style: $('#photoStyle').value, images: $$('#slots .slot').map(el => {
-      const o = { sid: el.dataset.sid }; $$('[data-f]', el).forEach(i => { o[i.dataset.f] = i.value; }); return o;
+      const o = { sid: el.dataset.sid };
+      $$('[data-f]', el).forEach(i => { const [a, b] = i.dataset.f.split('.'); if (b) (o[a] = o[a] || {})[b] = i.value; else o[a] = i.value; });
+      return o;
     }) };
   }
   let planTimer;
   async function savePlan(plan, redraw) {
     clearTimeout(planTimer);
     const { draft } = await api('studio-image', { action: 'plan', id: state.draft.id, plan: plan || planFromForm() });
-    state.draft.photoPlan = draft.photoPlan;
+    if (!applyDraft(draft)) state.draft.photoPlan = draft.photoPlan;
     if (redraw) { renderSlots(); renderCandidates(); }
   }
   $('#tab-images').addEventListener('input', e => {
@@ -466,6 +499,7 @@
     clearTimeout(planTimer); planTimer = setTimeout(() => savePlan().catch(err => toast('Photo plan: ' + err.message, true)), 800);
   });
   $('#tab-images').addEventListener('change', e => {
+    if (e.target.closest('#slots [data-f="kind"]')) { savePlan(undefined, true).catch(err => toast('Photo plan: ' + err.message, true)); return; }
     const r = e.target.closest('[data-review]');
     if (r) { const btn = $(`[data-choose="${r.dataset.review}"]`); if (btn) btn.disabled = !r.checked; }
   });
@@ -474,9 +508,10 @@
     if (slotsOf().length && !confirm('Replace the current photo plan with a new one from the AI? Photos already in the guide stay.')) return;
     await save(); busy(true, 'Planning the photos…');
     try {
-      const out = await ai({ task: 'photos', md: $('#md').value }, s => { $('#aiState').textContent = `Planning the photos… ${fmt(s)}`; });
+      const products = ((state.draft && state.draft.products) || []).map(p => ({ brand: p.brand, name: p.name, productUrl: p.productUrl }));
+      const out = await ai({ task: 'photos', md: $('#md').value, products }, s => { $('#aiState').textContent = `Planning the photos… ${fmt(s)}`; });
       await savePlan(out.photos, true);
-      toast(`${out.photos.images.length} photos planned. Generate options for each.`);
+      toast(`${out.photos.images.length} images planned. Generate all, or one at a time.`);
     } catch (err) { toast('AI: ' + err.message, true); }
     finally { busy(false); }
   });
@@ -488,7 +523,7 @@
         await new Promise(r => setTimeout(r, 6000));
         for (const c of state.draft.candidates.filter(x => x.state === 'pending')) {
           const { draft } = await api('studio-image', { action: 'poll', id: state.draft.id, cid: c.cid });
-          state.draft.candidates = draft.candidates; renderCandidates();
+          applyDraft(draft); renderCandidates();
         }
       }
     } catch (err) { toast('Image: ' + err.message, true); }
@@ -499,7 +534,7 @@
     try {
       $('#aiState').textContent = label || '';
       const { draft } = await api('studio-image', { id: state.draft.id, ...body });
-      state.draft = draft;
+      if (!applyDraft(draft)) return;
       if (draft.md !== $('#md').value) { $('#md').value = draft.md; state.dirty = false; refreshPreview(); }
       renderCandidates(); pollCandidates();
     } catch (err) { toast('Image: ' + err.message, true); }
@@ -522,7 +557,7 @@
     if (ch) {
       const c = (state.draft.candidates || []).find(x => x.cid === ch.dataset.choose); if (!c) return;
       const body = { action: 'choose', cid: c.cid };
-      if (c.kind === 'photo' || c.kind === 'card') {
+      if (c.kind === 'photo' || c.kind === 'card' || c.kind === 'product') {
         const tick = $(`[data-review="${c.cid}"]`);
         body.reviewed = !!(tick && tick.checked);
         if (!c.sid) { if (!state.cursorLine) { toast('Put the cursor in the editor on the paragraph the image follows, then click Use this.', true); return; } body.line = state.cursorLine; }
@@ -533,8 +568,78 @@
       if ((state.draft.candidates || []).find(x => x.cid === c.cid && x.chosenAs)) toast('Image placed. It is published with the guide.');
     }
     if (di) imageAction({ action: 'discard', cid: di.dataset.discard });
-    if (gen) { await savePlan().catch(() => {}); imageAction({ action: 'photo', sid: gen.dataset.gen, count: 2 }, 'Starting the photos…'); }
+    if (gen) {
+      gen.disabled = true;
+      try { await save(); await savePlan(); await runSlot(slotsOf().find(x => x.sid === gen.dataset.gen)); pollCandidates(); }
+      catch (err) { toast('Image: ' + err.message, true); }
+      finally { gen.disabled = false; }
+    }
     if (rm) savePlan({ ...planFromForm(), images: planFromForm().images.filter(i => i.sid !== rm.dataset.rmslot) }, true).catch(err => toast(err.message, true));
+  });
+  // One slot's next option. AI photos: one Kie.ai task (polled by pollCandidates). Product photos and cards:
+  // the server finds and fetches each product's front-of-pack photo ('fetch'), this browser decodes it and makes a
+  // PNG (the server has no JPEG or WebP decoder), then the server composes the card ('product' or 'card', with the
+  // slot's sid so Use this puts it where the plan says). Product images still need the person's tick.
+  const itemName = it => { const b = (it.brand || '').trim(), n = (it.name || '').trim(); return !b ? n : n.toLowerCase().startsWith(b.toLowerCase()) ? n : `${b} ${n}`.trim(); };
+  const slotMsg = (sid, text, bad) => { if (text) state.slotMsg[sid] = { text, bad: !!bad }; else delete state.slotMsg[sid]; renderCandidates(); };
+  async function fetchProduct(it) {
+    const r = await api('studio-image', { action: 'fetch', id: state.draft.id, image: it.image || undefined, page: it.page || undefined, brand: it.brand, name: it.name });
+    const bin = atob(r.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return fitImage(new Blob([bytes], { type: r.mime }), 800, 800, 1.9 * 1024 * 1024, true);
+  }
+  let fetchQueue = Promise.resolve();
+  const oneAtATime = fn => { const p = fetchQueue.then(fn, fn); fetchQueue = p.catch(() => {}); return p; };
+  async function runSlot(sl) {
+    if (!sl) throw new Error('That slot is no longer in the plan.');
+    const sid = sl.sid, kind = sl.kind || 'photo';
+    if (kind === 'photo') {
+      if (!String(sl.prompt || '').trim()) { slotMsg(sid, 'Describe the photo first (the subject).', true); return false; }
+      const { draft } = await api('studio-image', { action: 'photo', id: state.draft.id, sid, count: 1 });
+      applyDraft(draft); slotMsg(sid, ''); return true;
+    }
+    const items = kind === 'card' ? [['usual', 'usual pick'], ['swap', 'cleaner swap']] : [['product', 'product']];
+    const missing = items.filter(([k]) => !itemName(sl[k] || {}) && !(sl[k] || {}).page && !(sl[k] || {}).image);
+    if (missing.length) { slotMsg(sid, `Name the ${missing.map(m => m[1]).join(' and the ')} first (brand and product, or its page).`, true); return false; }
+    slotMsg(sid, 'Finding the product photo' + (items.length > 1 ? 's…' : '…'));
+    // One product at a time across the whole page: Open Food Facts answers 503 to searches in parallel.
+    const got = await oneAtATime(async () => { const out = []; for (const [k] of items) out.push(await fetchProduct(sl[k]).then(value => ({ status: 'fulfilled', value }), reason => ({ status: 'rejected', reason }))); return out; });
+    const failed = got.map((g, i) => (g.status === 'rejected' ? `${items[i][1]}: ${g.reason.message}` : '')).filter(Boolean);
+    if (failed.length) { slotMsg(sid, failed.join(' '), true); return false; }
+    slotMsg(sid, 'Composing…');
+    const body = kind === 'card'
+      ? { action: 'card', sid, usual: { data: got[0].value, name: itemName(sl.usual) }, swap: { data: got[1].value, name: itemName(sl.swap) }, caption: sl.caption, alt: sl.alt, name: sl.name }
+      : { action: 'product', sid, data: got[0].value, name: itemName(sl.product), caption: sl.caption, alt: sl.alt };
+    const { draft } = await api('studio-image', { id: state.draft.id, ...body });
+    applyDraft(draft);
+    slotMsg(sid, `Check that ${kind === 'card' ? 'both photos show' : 'the photo shows'} the front of the right product, tick the box, then Use this.`);
+    return true;
+  }
+  // Generate all: every slot with no image in the guide and no option waiting or ready, three at a time.
+  $('#genAll').addEventListener('click', async () => {
+    const btn = $('#genAll'), info = $('#genAllState');
+    try { await save(); await savePlan(undefined, true); } catch (err) { toast('Photo plan: ' + err.message, true); return; }
+    const d = state.draft, cands = d.candidates || [];
+    const todo = slotsOf().filter(sl => !(sl.path && (d.images || {})[sl.path]) && !cands.some(c => c.sid === sl.sid && (c.state === 'pending' || c.state === 'ready')));
+    if (!todo.length) { toast('Every slot already has an image in the guide or an option to pick.'); return; }
+    btn.disabled = true;
+    let done = 0, made = 0;
+    const queue = todo.slice();
+    const worker = async () => {
+      for (let sl; (sl = queue.shift());) {
+        try { if (await runSlot(sl)) made++; }
+        catch (err) { slotMsg(sl.sid, err.message, true); }
+        info.textContent = `${++done} of ${todo.length} started…`;
+        pollCandidates();
+      }
+    };
+    info.textContent = `0 of ${todo.length} started…`;
+    try { await Promise.all([worker(), worker(), worker()]); }
+    finally {
+      btn.disabled = false; info.textContent = '';
+      renderCandidates(); pollCandidates();
+      toast(made === todo.length ? `${made} slot${made === 1 ? '' : 's'} started. AI photos take a minute or two.` : `${made} of ${todo.length} slots started. The others say why under the slot.`, made < todo.length);
+    }
   });
   $('#upPhoto').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;

@@ -11,6 +11,10 @@
 // the publish path allowlist (covers, ads, and in-article photos for the draft's own slug only), PNG-only
 // uploads with a size cap, re-encoding that strips trailing bytes, in-article photos and comparison cards
 // (alt text, explicit review, placement, the packaging disclosure), generic upstream errors, and the AI quota.
+// Real product photos: the 'fetch' action's SSRF guard (https/443 only, no IP literals, private DNS answers and
+// private redirect hops refused), size caps, magic bytes, og:image / JSON-LD / Open Food Facts extraction (DNS and
+// the network are stubbed), the photo plan's new fields, slot (sid) placement for cards and product photos, and
+// one Kie option per click.
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -121,7 +125,7 @@ async function main() {
   r = await ai(aiReq({ cookie, origin: null }));
   ok(r.status === 403, 'AI edge function: no Origin → 403', r.status);
   // The new image actions and the photo-plan AI task sit behind the same checks.
-  for (const action of ['plan', 'photo', 'card', 'upload', 'choose']) {
+  for (const action of ['plan', 'photo', 'card', 'upload', 'choose', 'fetch', 'product']) {
     const p = '/.netlify/functions/studio-image', body = { action, id: '0123456789abcdef' };
     const res = [await handlers['studio-image'](request(p, { body })), await handlers['studio-image'](request(p, { body, cookie, xstudio: false })), await handlers['studio-image'](request(p, { body, cookie, origin: FORGED }))];
     ok(res[0].status === 401 && res[1].status === 403 && res[2].status === 403, `studio-image '${action}': no cookie 401, no x-studio 403, forged Origin 403`, res.map(x => x.status).join(','));
@@ -356,6 +360,168 @@ async function main() {
       ok(a.status === 200 && b2.status === 200 && after.length === before + 2 && after.some(x => x.alt === 'Parallel one') && after.some(x => x.kind === 'card' && x.usual === 'One'),
         'an upload and a card at the same moment both land in the draft (atomic updates)', `${before} → ${after.length}`); }
 
+
+    // ---------- real product photos: the 'fetch' action ----------
+    console.log('Product photo fetch (SSRF, caps, magic bytes, extraction)');
+    const pi = require('../netlify/functions/lib/product-image.js');
+    const realDeps = { ...pi.deps };
+    const PUBLIC = '93.184.215.14';
+    const dnsTable = { 'shop.example': [PUBLIC], 'cdn.example': [PUBLIC], 'world.openfoodfacts.org': [PUBLIC], 'search.openfoodfacts.org': [PUBLIC], 'images.openfoodfacts.org': [PUBLIC],
+      'internal.example': ['10.0.0.5'], 'rebind.example': [PUBLIC, '192.168.1.20'], 'cgnat.example': ['100.64.3.4'], 'ula.example': ['fd00::1'], 'meta.example': ['169.254.169.254'] };
+    const fetched = [];
+    let routes = {};
+    pi.deps.lookup = async host => { if (!dnsTable[host]) throw new Error('ENOTFOUND'); return dnsTable[host].map(address => ({ address })); };
+    pi.deps.fetch = async (u, init) => { fetched.push({ url: u, init }); const h = routes[u]; if (!h) return new Response('nope', { status: 404 }); return typeof h === 'function' ? h(init) : h; };
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]);
+    const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0, 0, 0, 0]), Buffer.from('WEBPVP8 '), Buffer.alloc(64)]);
+    const img200 = (buf, type = 'image/jpeg') => new Response(buf, { status: 200, headers: { 'content-type': type } });
+    const fetchCall = body => call(image, 'studio-image', { action: 'fetch', id: d.id, ...body });
+    try {
+      // refused before any request
+      for (const [u, why] of [['http://shop.example/p.jpg', 'http'], ['https://93.184.215.14/p.jpg', 'an IP-literal host'], ['https://[::1]/p.jpg', 'an IPv6 literal'],
+        ['https://2130706433/p.jpg', 'a decimal IP'], ['https://localhost/p.jpg', 'localhost'], ['https://shop.example:8443/p.jpg', 'port 8443'], ['https://user:pw@shop.example/p.jpg', 'credentials'],
+        ['https://internal.example/p.jpg', 'a private DNS answer'], ['https://rebind.example/p.jpg', 'one private answer among public ones'], ['https://cgnat.example/p.jpg', 'a CGNAT answer'],
+        ['https://ula.example/p.jpg', 'an IPv6 ULA answer'], ['https://meta.example/latest', 'the link-local metadata address']]) {
+        fetched.length = 0;
+        let err = null; try { await pi.checkUrl(u); } catch (e) { err = e; }
+        ok(err && err.refused && fetched.length === 0, `SSRF: ${why} is refused without a request`, err ? err.message : 'allowed');
+      }
+      // a redirect to a private host is refused at the hop, and that host is never requested
+      fetched.length = 0;
+      routes = { 'https://shop.example/p.jpg': new Response(null, { status: 302, headers: { location: 'https://internal.example/secret.jpg' } }) };
+      let res = await fetchCall({ image: 'https://shop.example/p.jpg' });
+      ok(res.status === 404 && fetched.length === 1 && !fetched.some(f => f.url.includes('internal.example')) && fetched[0].init.redirect === 'manual',
+        'SSRF: a redirect to a private host is refused at the hop (redirect: manual, never requested)', `${res.status} ${fetched.map(f => f.url).join(' ')}`);
+      ok(fetched[0].init.headers['user-agent'] === 'LifeuntoxGuideStudio/1.0 (+https://guides.lifeuntox.com)', 'the request carries the honest Studio User-Agent', fetched[0].init.headers['user-agent']);
+      routes = { 'https://shop.example/r0': new Response(null, { status: 301, headers: { location: 'http://shop.example/r1' } }) };
+      fetched.length = 0; res = await fetchCall({ image: 'https://shop.example/r0' });
+      ok(res.status === 404 && fetched.length === 1, 'SSRF: a redirect down to http is refused', fetched.length);
+      routes = {}; for (let i = 0; i < 6; i++) routes[`https://shop.example/h${i}`] = new Response(null, { status: 302, headers: { location: `/h${i + 1}` } });
+      routes['https://shop.example/h6'] = img200(jpg);
+      fetched.length = 0; res = await fetchCall({ image: 'https://shop.example/h0' });
+      ok(res.status === 404 && fetched.length === 4, 'at most 3 redirect hops are followed', fetched.length);
+      routes = { 'https://shop.example/h0': new Response(null, { status: 302, headers: { location: '/h1' } }), 'https://shop.example/h1': img200(jpg) };
+      res = await fetchCall({ image: 'https://shop.example/h0' });
+      ok(res.status === 200 && res.body.mime === 'image/jpeg' && Buffer.from(res.body.data, 'base64').equals(jpg), 'a public redirect is followed and the image bytes come back', res.status);
+      res = await fetchCall({ page: 'http://shop.example/product' });
+      ok(res.status === 400, "the 'fetch' action refuses an http page link outright", res.status);
+      res = await fetchCall({ image: 'javascript:alert(1)' });
+      ok(res.status === 400, "the 'fetch' action refuses a javascript: link", res.status);
+
+      // magic bytes and caps
+      routes = { 'https://cdn.example/fake.jpg': img200(Buffer.from('<html><script>alert(1)</script></html>'.padEnd(300, ' '))) };
+      res = await fetchCall({ image: 'https://cdn.example/fake.jpg' });
+      ok(res.status === 404, 'an "image/jpeg" response that is really HTML is refused (magic bytes, not the header)', res.status);
+      routes = { 'https://cdn.example/a.webp': img200(webp, 'application/octet-stream') };
+      res = await fetchCall({ image: 'https://cdn.example/a.webp' });
+      ok(res.status === 200 && res.body.mime === 'image/webp', 'WebP is recognised by its bytes (whatever the header says)', res.body.mime);
+      routes = { 'https://cdn.example/a.gif': img200(Buffer.concat([Buffer.from('GIF89a'), Buffer.alloc(40)]), 'image/gif') };
+      res = await fetchCall({ image: 'https://cdn.example/a.gif' });
+      ok(res.status === 200 && res.body.mime === 'image/gif', 'GIF is recognised by its bytes', res.body.mime);
+      routes = { 'https://cdn.example/a.svg': img200(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>'), 'image/svg+xml') };
+      res = await fetchCall({ image: 'https://cdn.example/a.svg' });
+      ok(res.status === 404, 'SVG is never accepted', res.status);
+      routes = { 'https://cdn.example/big.jpg': () => new Response(Buffer.concat([jpg, Buffer.alloc(pi.MAX_IMAGE)]), { status: 200 }) };
+      res = await fetchCall({ image: 'https://cdn.example/big.jpg' });
+      ok(res.status === 404, 'an image over 8 MB is dropped while reading (no Content-Length)', res.status);
+      routes = { 'https://cdn.example/claims.jpg': new Response(jpg, { status: 200, headers: { 'content-length': String(9 * 1024 * 1024) } }) };
+      res = await fetchCall({ image: 'https://cdn.example/claims.jpg' });
+      ok(res.status === 404, 'an image whose Content-Length is over 8 MB is refused before reading', res.status);
+      routes = { 'https://shop.example/huge': () => new Response('<html>' + 'x'.repeat(pi.MAX_HTML) + '<meta property="og:image" content="https://cdn.example/p.jpg">', { status: 200, headers: { 'content-type': 'text/html' } }), 'https://cdn.example/p.jpg': img200(jpg) };
+      res = await fetchCall({ page: 'https://shop.example/huge' });
+      ok(res.status === 404, 'a product page over 2 MB is dropped', res.status);
+
+      // extraction from the page
+      const ldPage = `<html><head><meta property="og:image" content="https://cdn.example/og.jpg">
+        <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList"},{"@type":"Product","name":"Ketchup","image":[{"@type":"ImageObject","url":"/ld.jpg"}]}]}</script></head></html>`;
+      ok(JSON.stringify(pi.pageImages(ldPage, 'https://shop.example/p/ketchup')) === JSON.stringify(['https://shop.example/ld.jpg', 'https://cdn.example/og.jpg']), 'JSON-LD Product image first (relative URL resolved), then og:image', JSON.stringify(pi.pageImages(ldPage, 'https://shop.example/p/ketchup')));
+      ok(JSON.stringify(pi.pageImages(`<meta name="twitter:image" content="http://cdn.example/tw.jpg"><meta content='https://cdn.example/og2.jpg?v=1&amp;w=800' property='og:image'>`, 'https://shop.example/')) === JSON.stringify(['https://cdn.example/og2.jpg?v=1&w=800', 'https://cdn.example/tw.jpg']),
+        'og:image (any attribute order, entities decoded), then twitter:image upgraded to https');
+      ok(pi.pageImages('<meta property="og:image" content="javascript:alert(1)"><meta property="og:image" content="data:image/png;base64,AAAA">', 'https://shop.example/').length === 0, 'javascript: and data: image URLs on a page are ignored');
+      routes = { 'https://shop.example/p/ketchup': new Response(ldPage, { status: 200, headers: { 'content-type': 'text/html' } }), 'https://shop.example/ld.jpg': img200(jpg) };
+      res = await fetchCall({ page: 'https://shop.example/p/ketchup' });
+      ok(res.status === 200 && res.body.source === 'page' && res.body.from === 'https://shop.example/ld.jpg', 'the fetch action finds the JSON-LD Product image on a product page', `${res.status} ${res.body.from}`);
+      routes = { 'https://shop.example/p/og': new Response('<meta property="og:image" content="https://internal.example/x.jpg"><meta property="og:image:secure_url" content="https://cdn.example/ok.jpg">', { status: 200 }), 'https://cdn.example/ok.jpg': img200(jpg) };
+      fetched.length = 0; res = await fetchCall({ page: 'https://shop.example/p/og' });
+      ok(res.status === 200 && res.body.from === 'https://cdn.example/ok.jpg' && !fetched.some(f => f.url.includes('internal.example')), 'an og:image on a private host is skipped, never requested, and the next one is used', `${res.status} ${res.body.from}`);
+      // Open Food Facts, matched on brand
+      const off = { products: [{ product_name: 'Organic Ketchup', brands: 'Other Brand', image_front_url: 'https://images.openfoodfacts.org/wrong.jpg' },
+        { product_name: 'Unsweetened Ketchup', brands: 'Primal Kitchen, Kraft Heinz', image_front_url: 'https://images.openfoodfacts.org/right.jpg' }] };
+      routes = { 'https://images.openfoodfacts.org/right.jpg': img200(jpg), 'https://images.openfoodfacts.org/wrong.jpg': img200(webp) };
+      const sal = { hits: [{ product_name: 'Primal Kitchen Ketchup Bottle Opener', brands: ['xx:Gadget Co'], image_front_url: 'https://images.openfoodfacts.org/gadget.jpg' },
+        { product_name: 'Organic Unsweetened Ketchup', brands: ['xx:Primal Kitchen'], image_front_url: 'https://images.openfoodfacts.org/right.jpg' }, { product_name: 'Primal Kitchen Ketchup' }] };
+      let salStatus = 200;
+      pi.deps.fetch = async (u, init) => {
+        fetched.push({ url: u, init });
+        if (u.startsWith('https://search.openfoodfacts.org/search?')) return new Response(JSON.stringify(sal), { status: salStatus });
+        if (u.startsWith('https://world.openfoodfacts.org/cgi/search.pl?')) return new Response(JSON.stringify(off), { status: 200 });
+        if (u.startsWith('https://world.openfoodfacts.org/api/v2/product/0014100048435?')) return new Response(JSON.stringify({ product: { image_front_url: 'https://images.openfoodfacts.org/byCode.jpg' } }), { status: 200 });
+        const h = routes[u]; return h || new Response('', { status: 404 });
+      };
+      res = await fetchCall({ page: 'https://shop.example/gone', brand: 'Primal Kitchen', name: 'Organic Unsweetened Ketchup' });
+      ok(res.status === 200 && res.body.source === 'openfoodfacts' && res.body.from.endsWith('/right.jpg'), 'when the page fails, Open Food Facts is searched and the hit that matches brand and name wins', `${res.status} ${res.body.source} ${res.body.from}`);
+      salStatus = 503; routes['https://images.openfoodfacts.org/right.jpg'] = img200(jpg);
+      res = await fetchCall({ brand: 'Primal Kitchen', name: 'Unsweetened Ketchup' });
+      ok(res.status === 200 && res.body.from.endsWith('/right.jpg') && fetched.some(f => f.url.includes('/cgi/search.pl?')), 'when the search service is down, the legacy Open Food Facts search is the fallback (matched on brand)', `${res.status} ${res.body.from}`);
+      salStatus = 200; sal.hits = [{ code: '0014100048435', product_name: 'Pepperidge farm goldfish crackers cheddar', brands: ['xx:Pepperidge Farm'] }, { code: '../../etc', product_name: 'Pepperidge Farm thing' }];
+      routes['https://images.openfoodfacts.org/byCode.jpg'] = img200(jpg); fetched.length = 0;
+      res = await fetchCall({ brand: 'Pepperidge Farm', name: 'Goldfish Cheddar' });
+      ok(res.status === 200 && res.body.from.endsWith('/byCode.jpg') && !fetched.some(f => f.url.includes('etc')), "a search hit without an image is looked up by its barcode (and a code that is not digits is never used)", `${res.status} ${res.body.from}`);
+      res = await fetchCall({ brand: 'Nobody Makes This' });
+      ok(res.status === 404 && /No product photo found/.test(res.body.error || ''), 'no match anywhere gives a clear message', res.body.error);
+    } finally { Object.assign(pi.deps, realDeps); }
+
+    // ---------- the photo plan's new fields, and slot (sid) placement ----------
+    console.log('Plan kinds and slot placement');
+    const heads = d.md.split('\n').filter(l => /^## /.test(l)).map(l => l.replace(/^##\s+/, ''));
+    pl = await call(image, 'studio-image', { action: 'plan', id: d.id, plan: { style: 'x', images: [
+      { kind: 'card', name: 'Ketchup', after: heads[0], alt: 'The usual ketchup next to the cleaner one', caption: 'Same aisle\nno syrup <b>',
+        usual: { brand: 'Heinz', name: 'Tomato Ketchup', page: 'http://heinz.example/k', image: 'javascript:alert(1)' }, swap: { brand: 'Primal Kitchen', name: 'Unsweetened Ketchup', page: 'https://primalkitchen.example/k', image: 'https://cdn.example/k.jpg', extra: 'x' } },
+      { kind: 'product', name: 'oil', after: heads[1] || heads[0], alt: 'A bottle of avocado oil', product: { brand: 'B'.repeat(200), name: 'Avocado Oil', page: 'https://chosen.example/oil' } },
+      { kind: 'video', name: 'odd', prompt: 'a kettle' }] } });
+    const ps = pl.body.draft && pl.body.draft.photoPlan.slots;
+    ok(pl.status === 200 && ps[0].kind === 'card' && ps[1].kind === 'product' && ps[2].kind === 'photo', 'plan kinds are kept; an unknown kind becomes photo', ps && ps.map(x => x.kind).join(','));
+    ok(ps && ps[0].usual.page === '' && ps[0].usual.image === '' && ps[0].swap.page === 'https://primalkitchen.example/k' && !('extra' in ps[0].swap), 'plan URLs are https only (http and javascript: dropped), unknown fields dropped', ps && JSON.stringify(ps[0].usual));
+    ok(ps && ps[0].caption === 'Same aisle no syrup b' && ps[1].product.brand.length === 80, 'plan captions are one plain line; fields are capped', ps && `${ps[0].caption} | ${ps[1].product.brand.length}`);
+    const cardSid = ps[0].sid, prodSid = ps[1].sid;
+    cd = await call(image, 'studio-image', { action: 'card', id: d.id, sid: 'ffffffffffffffff', usual: { data: photoPng(100, 100, 60), name: 'A' }, swap: { data: photoPng(100, 100, 30), name: 'B' } });
+    ok(cd.status === 404, 'a card with a sid that is not in the plan is refused', cd.status);
+    cd = await call(image, 'studio-image', { action: 'card', id: d.id, sid: cardSid, usual: { data: photoPng(300, 400, 60), name: 'Heinz Tomato Ketchup' }, swap: { data: photoPng(300, 400, 30), name: 'Primal Kitchen Unsweetened Ketchup' } });
+    const slotCard = cd.body.draft && cd.body.draft.candidates.slice(-1)[0];
+    ok(cd.status === 200 && slotCard.sid === cardSid, 'a card made for a slot carries its sid', cd.status);
+    cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: slotCard.cid, reviewed: true });
+    ok(cu.status === 200 && cu.body.draft.md.includes(`![The usual ketchup next to the cleaner one](assets/guides/${slug}-ketchup-1.jpg)`), "the card goes in at the slot's place, with the slot's name and alt text (no cursor needed)", `${cu.status} ${cu.body.error || ''}`);
+    { const at = cu.body.draft.md.split('\n'), i = at.findIndex(l => l.includes(`${slug}-ketchup-1.jpg`)), h = at.findIndex(l => l === `## ${heads[0]}`);
+      ok(i > h && h >= 0, 'it sits under the heading the slot names', `${h} → ${i}`); }
+    cd = await call(image, 'studio-image', { action: 'card', id: d.id, sid: cardSid, usual: { data: photoPng(300, 400, 80), name: 'Heinz' }, swap: { data: photoPng(300, 400, 20), name: 'Primal' } });
+    cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: cd.body.draft.candidates.slice(-1)[0].cid, reviewed: true });
+    ok(cu.status === 200 && cu.body.draft.md.split(`${slug}-ketchup-1.jpg`).length === 2 && !cu.body.draft.md.includes(`${slug}-ketchup-2.jpg`), "a second card for the same slot replaces the first at the slot's path", cu.status);
+    let pp = await call(image, 'studio-image', { action: 'product', id: d.id, sid: prodSid, data: jpeg, name: 'Chosen Foods Avocado Oil' });
+    ok(pp.status === 400, "'product' refuses a photo that is not a PNG", pp.status);
+    pp = await call(image, 'studio-image', { action: 'product', id: d.id, sid: prodSid, data: photoPng(300, 500, 90), name: 'Chosen Foods Avocado Oil', caption: 'Cold pressed' });
+    const prodCand = pp.body.draft && pp.body.draft.candidates.slice(-1)[0];
+    ok(pp.status === 200 && prodCand.kind === 'product' && prodCand.sid === prodSid, "'product' composes a single-product card for the slot", `${pp.status} ${pp.body.error || ''}`);
+    { const raw = await studio.store.getBin(prodCand.key), dim = png.dimensions(raw); ok(dim.width === 1200 && dim.height > 800, 'the single-product card is 1200 px wide on paper with room for the caption', `${dim.width}×${dim.height}`); }
+    cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: prodCand.cid });
+    ok(cu.status === 400 && /front of the right product/.test(cu.body.error || ''), 'a product photo cannot be used until a person ticks the product check', cu.status);
+    cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: prodCand.cid, reviewed: true });
+    ok(cu.status === 200 && cu.body.draft.md.includes(`![A bottle of avocado oil](assets/guides/${slug}-oil-1.jpg)`) && cu.body.draft.images[`assets/guides/${slug}-oil-1.jpg`].reviewed === true, "after the tick the product photo goes in at the slot's place", `${cu.status} ${cu.body.error || ''}`);
+    u = await call(image, 'studio-image', { action: 'upload', id: d.id, kind: 'photo', alt: 'x', sid: 'ffffffffffffffff', data: photoPng(100, 100, 5) });
+    ok(u.status === 404, 'an upload with a sid that is not in the plan is refused', u.status);
+
+    // One Kie option per click (Kie.ai is stubbed: no request leaves the machine).
+    { const kie = require('./lib/kie'), realCreate = kie.createTask; let tasks = 0;
+      kie.createTask = async () => `task-${++tasks}`; process.env.KIE_API_KEY = 'test-not-a-key';
+      try {
+        const photoSid = ps[2].sid, n0 = (await studio.getDraft(d.id)).candidates.length;
+        let g = await call(image, 'studio-image', { action: 'photo', id: d.id, sid: photoSid });
+        ok(g.status === 200 && tasks === 1 && g.body.draft.candidates.length === n0 + 1, "'photo' with no count makes one option", `${g.status} ${tasks}`);
+        g = await call(image, 'studio-image', { action: 'photo', id: d.id, sid: photoSid, count: 1 });
+        ok(g.status === 200 && tasks === 2 && g.body.draft.candidates.filter(c => c.sid === photoSid).length === 2, '"Generate again" adds an option and keeps the earlier one', tasks);
+        g = await call(image, 'studio-image', { action: 'photo', id: d.id, sid: cardSid });
+        ok(g.status === 400 && tasks === 2, "'photo' refuses a card or product slot", g.status);
+      } finally { kie.createTask = realCreate; delete process.env.KIE_API_KEY; } }
+
     // Placement rules, directly.
     const photos = require('./lib/photos');
     const doc = ['---', 'slug: t', '---', '## One', '', 'Why it matters.', 'Second line.', '', ':::promo', 'Ad copy.', ':::', '', 'Last.'].join('\n');
@@ -433,16 +599,23 @@ async function main() {
     globalThis.fetch = async (url, init) => {
       if (String(url).startsWith('https://api.anthropic.com/')) {
         sentBody = JSON.parse(init.body);
-        const plan = { style: 'Bright <script>x</script>', images: [{ name: 'hero', aspect: '9:9', after: 'Intro', alt: 'A kettle', prompt: 'An unbranded kettle', extra: 'dropped' }] };
+        const plan = { style: 'Bright <script>x</script>', images: [{ name: 'hero', aspect: '9:9', after: 'Intro', alt: 'A kettle', prompt: 'An unbranded kettle', extra: 'dropped' },
+          { kind: 'card', name: 'ketchup', after: 'Intro', alt: 'x', usual: { brand: 'Heinz', name: 'Ketchup', page: 'http://heinz.example/', image: 'data:image/png;base64,AA' }, swap: { brand: 'Primal', name: 'Ketchup', page: 'https://primal.example/k' } },
+          { kind: 'product', name: 'oil', product: { brand: 'Chosen', name: 'Oil', page: 'javascript:alert(1)', image: 'https://cdn.example/o.jpg' } }] };
         return new Response(JSON.stringify({ content: [{ type: 'text', text: `<photos>${JSON.stringify(plan)}</photos>` }], stop_reason: 'end_turn', usage: {} }), { status: 200 });
       }
       return failing(url, init);
     };
-    r = await ai(request('/studio/api/ai', { body: { task: 'photos', md: '---\nslug: t\n---\nBody' }, cookie }));
+    r = await ai(request('/studio/api/ai', { body: { task: 'photos', md: '---\nslug: t\n---\nBody', products: [{ brand: 'Chosen Foods', name: 'Avocado Oil', productUrl: 'https://chosenfoods.example/oil' }, { brand: 'Evil', name: 'X', productUrl: 'javascript:alert(1)' }] }, cookie }));
     const done = (await r.text()).split('\n').filter(Boolean).map(l => JSON.parse(l)).find(m => m.t === 'done');
     globalThis.fetch = failing;
-    ok(sentBody && !sentBody.tools, "the 'photos' task calls Claude without web search", sentBody && JSON.stringify(sentBody.tools));
-    ok(done && done.photos && done.photos.images[0].aspect === '3:2' && !/[<>]/.test(done.photos.style) && !('extra' in done.photos.images[0]), 'the photo plan comes back cleaned', JSON.stringify(done && done.photos));
+    ok(sentBody && sentBody.tools && sentBody.tools[0].max_uses === 8, "the 'photos' task gives Claude up to 8 web searches (to find product pages)", sentBody && JSON.stringify(sentBody.tools));
+    const sentText = sentBody ? sentBody.messages[0].content : '';
+    ok(/Chosen Foods \| Avocado Oil \| https:\/\/chosenfoods\.example\/oil/.test(sentText) && !/javascript:/.test(sentText), "the planner gets the Products tab research (https product pages only)");
+    ok(done && done.photos && done.photos.images[0].aspect === '3:2' && done.photos.images[0].kind === 'photo' && !/[<>]/.test(done.photos.style) && !('extra' in done.photos.images[0]), 'the photo plan comes back cleaned', JSON.stringify(done && done.photos));
+    const [, pc1, pc2] = (done && done.photos.images) || [];
+    ok(pc1 && pc1.kind === 'card' && pc1.usual.page === '' && pc1.usual.image === '' && pc1.swap.page === 'https://primal.example/k' && pc2.kind === 'product' && pc2.product.page === '' && pc2.product.image === 'https://cdn.example/o.jpg',
+      'card and product entries keep their fields, https URLs only', JSON.stringify([pc1, pc2]));
     const qd = await studio.store.getJSON(`quota/${session}.json`);
     await studio.store.setJSON(`quota/${session}.json`, { ...qd, h: 30 });
     claudeCalls = 0;

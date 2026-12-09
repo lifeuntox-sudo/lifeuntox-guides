@@ -111,3 +111,8 @@ legend { font-weight: 500; font-size: 14px; padding: 0 4px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
 .pair fieldset input[type=file] { font-size: 13px; }
 @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+.slot .pair { margin-bottom: 0; }
+.slot[data-kind="product"] .pair { grid-template-columns: 1fr; }
+.slotmsg { color: var(--ink-soft); }
+.slotmsg:empty { display: none; }
+.slotmsg.bad { color: var(--red); }
