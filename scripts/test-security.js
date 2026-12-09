@@ -364,6 +364,32 @@ async function main() {
     ok(/ad boxes/.test(threw), 'the cursor inside :::promo is refused', threw);
     threw = ''; try { photos.placeImageLine(doc, 'IMG', { after: 'nowhere at all' }); } catch (e) { threw = e.message; }
     ok(/is not in the guide/.test(threw), 'a "goes after" text that is not in the guide is refused with a clear message', threw);
+
+    // "Use in guide": finding the product's link to swap for the affiliate link.
+    const lm = require('../site/studio/linkmatch.js');
+    const AFF = 'https://aff.example/chosen?tag=lu';
+    const oil = { brand: 'Chosen Foods', name: '100% Pure Avocado Oil', productUrl: 'https://chosenfoods.com/products/avocado-oil' };
+    const g = (body, sources) => ['## Oils', '', body, '', '## Sources', '', `1. [Chosen Foods testing](${sources || 'https://chosenfoods.com/products/avocado-oil/'})`].join('\n');
+    let m = lm.matchProductLink(g('Buy [Chosen Foods avocado oil](https://www.chosenfoods.com/products/avocado-oil/?utm=x) today.'), oil, AFF);
+    ok(m.how === 'page' && m.matches.length === 1, 'www., a trailing slash and a ?query still count as the same product page', m.how);
+    let out = lm.applyLinks(g('Buy [Chosen Foods avocado oil](https://www.chosenfoods.com/products/avocado-oil/?utm=x) today.'), m.matches, AFF);
+    ok(out.includes(`[Chosen Foods avocado oil](${AFF})`) && out.includes('1. [Chosen Foods testing](https://chosenfoods.com/products/avocado-oil/)'),
+      'the body link is swapped and the Sources citation of the same page is left alone');
+    m = lm.matchProductLink(g('It passed the 2020 UC Davis study. See [chosenfoods.com](https://chosenfoods.com/pages/our-oils).'), oil, AFF);
+    ok(m.how === 'site' && m.matches[0].url === 'https://chosenfoods.com/pages/our-oils', 'another page on the brand\'s own site is offered (the user confirms it)', m.how);
+    m = lm.matchProductLink(g('Try [Chosen Foods](https://chosenfoods.com/a) or the [Chosen Foods spray](https://chosenfoods.com/b).'), { brand: 'Chosen Foods', name: 'Avocado Oil Spray', productUrl: 'https://chosenfoods.com/products/spray' }, AFF);
+    ok(m.how === 'site' && m.matches[0].url === 'https://chosenfoods.com/b', 'with two links on the brand site, the one naming the product wins', m.how);
+    m = lm.matchProductLink(g('Read [our story](https://chosenfoods.com/a) and [their farms](https://chosenfoods.com/b).'), oil, AFF);
+    ok(m.how === '' && m.tied.length === 2, 'two equally likely links are not guessed: the user is told which ones', m.how);
+    const shop = { brand: 'Chosen Foods', name: 'Avocado Oil', productUrl: 'https://www.amazon.com/dp/B00ABC' };
+    m = lm.matchProductLink(g('Compare [this pan](https://www.amazon.com/dp/B0PAN) for cooking.'), shop, AFF);
+    ok(m.how === '', 'on a shop site, a link that does not name the product is never swapped', m.how);
+    m = lm.matchProductLink(g('Compare [Chosen Foods avocado oil](https://www.target.com/p/123).'), shop, AFF);
+    ok(m.how === 'name', 'a link whose text names the brand is offered when the page is elsewhere', m.how);
+    m = lm.matchProductLink(g(`Already [Chosen Foods](${AFF}).`), oil, AFF);
+    ok(m.how === 'already', 'a guide that already uses the affiliate link is left alone', m.how);
+    m = lm.matchProductLink(g('No links here.', 'https://chosenfoods.com/products/avocado-oil'), oil, AFF);
+    ok(m.how === '' && m.tied.length === 0, 'a guide that only cites the product under Sources has no link to swap', m.how);
   } finally {
     await call(drafts, 'studio-drafts', { action: 'delete', id: d.id });
   }
