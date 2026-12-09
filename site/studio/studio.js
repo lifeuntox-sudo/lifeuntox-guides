@@ -5,7 +5,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const FN = '/.netlify/functions/';
-  const state = { draft: null, preview: null, library: [], saveTimer: null, previewTimer: null, dirty: false, busy: false, slotMsg: {} };
+  const state = { draft: null, preview: null, library: [], taxonomy: null, saveTimer: null, previewTimer: null, dirty: false, busy: false, slotMsg: {} };
 
   // ---------- helpers ----------
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -176,11 +176,20 @@
     show('home');
     const [d, l] = await Promise.all([api('studio-drafts'), api('studio-links')]);
     state.library = l.library;
+    state.taxonomy = { categories: d.categories || [], tags: d.tags || [] };
     $('#draftList').innerHTML = d.drafts.length ? d.drafts.map(x => `<li><a href="/studio/?draft=${esc(x.id)}" data-go>${esc(x.title)}</a>
-      <span class="meta">${x.published ? '<span class="pill live">published</span> ' : x.source === 'live' ? '<span class="pill">live guide</span> ' : ''}${esc(x.code)} · ${esc(x.cat)} · ${new Date(x.updated).toLocaleString()}</span></li>`).join('')
+      <span class="meta">${x.published ? '<span class="pill live">published</span> ' : x.source === 'live' ? '<span class="pill">live guide</span> ' : ''}${esc(x.code)} · ${x.cat ? esc(x.cat) + " · " : ""}${new Date(x.updated).toLocaleString()}</span></li>`).join('')
       : '<li class="muted">No drafts yet.</li>';
     $('#liveSelect').innerHTML = d.live.map(g => `<option value="${esc(g.slug)}">${esc(g.title)} (${esc(g.code)})</option>`).join('');
     renderLibrary();
+  }
+  // The categories and tags in use, for the AI to pick the guide's own from (loaded with the home page, or here).
+  async function taxonomy() {
+    if (!state.taxonomy) {
+      const d = await api('studio-drafts').catch(() => null);
+      if (d) state.taxonomy = { categories: d.categories || [], tags: d.tags || [] };
+    }
+    return state.taxonomy || { categories: [], tags: [] };
   }
   function renderLibrary() {
     $('#libList').innerHTML = state.library.length ? state.library.map(a => `<li><span><b>${esc(a.brand)}</b> ${esc(a.product)}<br><a href="${esc(a.url)}" rel="noopener noreferrer" target="_blank">${esc(a.url)}</a></span>
@@ -213,14 +222,14 @@
     if (advertiser.type === 'sponsor' && !advertiser.sponsor) { $('#newErr').textContent = 'Name the sponsor brand.'; return; }
     const pdfFile = f.pdf.files[0];
     if (pdfFile && pdfFile.size > 10 * 1024 * 1024) { $('#newErr').textContent = 'The PDF is over 10 MB.'; return; }
-    const brief = { title: f.title.value.trim(), code: f.code.value.trim(), cat: f.cat.value, tags: f.tags.value.split(',').map(s => s.trim()).filter(Boolean), advertiser, notes: f.notes.value.trim() };
+    const brief = { title: f.title.value.trim(), code: f.code.value.trim(), advertiser, notes: f.notes.value.trim() };
     busy(true);
     try {
       const { draft } = await api('studio-drafts', { action: 'new', ...brief, brief: { ...brief, hasPdf: !!pdfFile } });
       if (mode === 'blank') { f.reset(); go('/studio/?draft=' + draft.id); return; }
       $('#newErr').textContent = 'Writing the guide with research. This takes a few minutes; keep this tab open.';
       const pdf = pdfFile ? await fileToBase64(pdfFile) : null;
-      const out = await ai({ task: 'draft', brief, scaffold: draft.md, library: state.library, pdf, text: f.text.value }, s => { $('#newErr').textContent = `Writing the guide with research… ${fmt(s)} (keep this tab open)`; });
+      const out = await ai({ task: 'draft', brief, scaffold: draft.md, library: state.library, taxonomy: await taxonomy(), pdf, text: f.text.value }, s => { $('#newErr').textContent = `Writing the guide with research… ${fmt(s)} (keep this tab open)`; });
       await api('studio-drafts', { action: 'save', id: draft.id, md: out.md });
       if (out.photos && out.photos.images && out.photos.images.length) await api('studio-image', { action: 'plan', id: draft.id, plan: out.photos }).catch(() => {});
       f.reset(); $('#newErr').textContent = '';
@@ -336,7 +345,7 @@
     await save();
     busy(true, auto ? 'Fixing the FAIL lines…' : 'Revising…');
     try {
-      const out = await ai({ task: 'revise', md: $('#md').value, instruction, checks: state.preview ? state.preview.checks : [], library: state.library },
+      const out = await ai({ task: 'revise', md: $('#md').value, instruction, checks: state.preview ? state.preview.checks : [], library: state.library, taxonomy: await taxonomy() },
         s => { $('#aiState').textContent = `${auto ? 'Fixing the FAIL lines' : 'Revising'}… ${fmt(s)}`; });
       await setMd(out.md);
       toast(state.preview && state.preview.fails ? `Revised. ${state.preview.fails} FAIL line${state.preview.fails === 1 ? '' : 's'} left.` : 'Revised. All checks pass.');

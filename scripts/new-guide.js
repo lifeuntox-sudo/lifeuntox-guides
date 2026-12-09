@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { CONTENT_DIR } = require('./lib/config');
 const guidesDb = require('./lib/guides');
-const { CATS, slugify, frontmatter, body } = require('./lib/scaffold');
+const { categories, catProblem, knownCat, cleanCat, slugify, frontmatter, body } = require('./lib/scaffold');
 
 function args() {
   const a = process.argv.slice(2); const o = {};
@@ -32,8 +32,11 @@ function main() {
     console.error('usage: npm run new-guide -- "Title" --code WORD --cat Topic [--sub "…"] [--slug x] [--badge "…"] [--desc "…"] [--keywords "a, b"] [--tags "sleep, hormones"] [--color "#hex"] [--subject "…"]');
     process.exit(1);
   }
-  const cat = CATS.find(c => c.toLowerCase() === String(o.cat).toLowerCase());
-  if (!cat) { console.error(`--cat must be one of: ${CATS.join(' | ')}`); process.exit(1); }
+  const known = categories(guidesDb.load()).map(c => c.name);
+  const bad = catProblem(o.cat);
+  if (bad) { console.error(`--cat ${bad}. Existing categories: ${known.join(' | ')}`); process.exit(1); }
+  const cat = knownCat(o.cat, known) || cleanCat(o.cat);
+  if (!knownCat(cat, known)) console.warn(`note: "${cat}" is a new category; it becomes a new topic button on the guides page.`);
   const slug = slugify(o.slug || o.title);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { console.error(`bad slug "${slug}"`); process.exit(1); }
   const file = path.join(CONTENT_DIR, `${slug}.md`);
