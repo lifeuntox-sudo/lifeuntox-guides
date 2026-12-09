@@ -586,5 +586,20 @@
     "keywords": ["sunscreen", "mineral sunscreen", "zinc oxide", "non-nano zinc oxide", "titanium dioxide", "benzene", "kids sunscreen", "baby sunscreen", "tinted sunscreen", "no white cast", "oxybenzone", "SPF", "drug facts label", "safe sunscreen"],
     "tags": ["kids", "babies", "skin health", "cancer prevention", "label reading", "family health"],
     "desc": "Some sunscreen filters reach the blood, and some batches have tested positive for benzene. Here are 4 mineral sunscreens we checked, by use, and a simple label test for any other tube."
+  },
+  {
+    "slug": "exact-ratios-timing-guide",
+    "reads": 0,
+    "code": "WATER",
+    "title": "The Exact Ratios & Timing Guide",
+    "sub": "6 hot water drinks, measured and timed",
+    "cat": "Water",
+    "added": "2026-12-09",
+    "badge": "6 drinks, exact ratios",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/exact-ratios-timing-guide-1.png",
+    "keywords": ["hot water", "warm water", "lemon water", "ginger tea", "turmeric tea", "black pepper", "cucumber water", "mint tea", "peppermint", "steep time", "water temperature", "bloating", "constipation", "blood sugar spike"],
+    "tags": ["gut health", "digestion", "constipation", "blood sugar", "herbal remedies", "morning routine", "inflammation", "misinformation"],
+    "desc": "Fresh or powdered ginger? How much turmeric? Boiling or warm? Exact amounts, steep times and the best time of day for 6 hot water drinks, plus the one temperature rule that keeps them safe."
   }
 ]
