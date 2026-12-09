@@ -26,7 +26,13 @@
   // The AI edge function streams JSON lines: pings while it works, then done or error.
   async function ai(body, onTick) {
     const r = await fetch('/studio/api/ai', { method: 'POST', credentials: 'same-origin', headers: { 'x-studio': '1', 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); if (r.status === 401) show('login'); throw new Error(j.error || `HTTP ${r.status}`); }
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({})); if (r.status === 401) show('login');
+      // A bare 502 or 504 is the hosting answering for a function that gave no response at all (our own
+      // errors carry readable text). Say so plainly; never retry here, a retry could spend quota twice.
+      if (!j.error && (r.status === 502 || r.status === 504)) throw new Error(`The AI service did not answer (HTTP ${r.status}). Try again in a minute; if it repeats, tell the team.`);
+      throw new Error(j.error || `HTTP ${r.status}`);
+    }
     const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
     for (;;) {
       const { done, value } = await reader.read();
@@ -367,6 +373,14 @@
     const list = (state.draft && state.draft.products) || [];
     $('#productList').innerHTML = list.map((p, i) => {
       const lib = inLibrary(p);
+      // Settled: the guide already links it through our library. The server never researches these and
+      // never offers a swap; only the product-page case keeps a button, to put the affiliate link in.
+      if (p.settled) return `<div class="prod" data-i="${i}">
+        <h3>${esc(p.brand)} ${esc(p.name)} <span class="keep">Library link: kept</span></h3>
+        ${p.guideLine ? `<div>Linked as: <q>${esc(p.guideLine)}</q></div>` : ''}
+        <p>${esc(p.why)}</p>
+        ${lib && p.linked === 'page' ? `<p><span class="pill live">In the library</span> ${esc(lib.url)} <button type="button" class="btn ghost small" data-use="${i}">Use in guide</button></p>` : ''}
+      </div>`;
       return `<div class="prod" data-i="${i}">
         <h3>${esc(p.brand)} ${esc(p.name)} <span class="${p.verdict === 'swap' ? 'swap' : 'keep'}">${p.verdict === 'swap' ? 'Better pick than the guide’s' : 'Guide’s pick holds'}</span></h3>
         ${p.guideLine ? `<div>Fits: <q>${esc(p.guideLine)}</q>${p.currentPick && p.verdict === 'swap' ? ` (now: ${esc(p.currentPick)})` : ''}</div>` : ''}
@@ -382,9 +396,12 @@
   $('#runProducts').addEventListener('click', async () => {
     await save(); busy(true, 'Researching products…');
     try {
-      const out = await ai({ task: 'products', md: $('#md').value, library: state.library }, s => { $('#aiState').textContent = `Researching products… ${fmt(s)}`; });
+      // The server reads the link library itself and skips every product the guide already links through it.
+      const out = await ai({ task: 'products', md: $('#md').value }, s => { $('#aiState').textContent = `Researching products… ${fmt(s)}`; });
       const { draft } = await api('studio-drafts', { action: 'save', id: state.draft.id, products: out.products });
-      state.draft = draft; renderProducts(); toast(`${out.products.length} recommendations researched.`);
+      state.draft = draft; renderProducts();
+      const kept = out.products.filter(p => p.settled).length;
+      toast(out.allLinked ? out.message : `${out.products.length - kept} recommendations researched${kept ? `, ${kept} library ${kept === 1 ? 'link' : 'links'} kept` : ''}.`);
     } catch (err) { toast('AI: ' + err.message, true); }
     finally { busy(false); }
   });

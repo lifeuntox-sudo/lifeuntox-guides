@@ -14,7 +14,8 @@
 // Real product photos: the 'fetch' action's SSRF guard (https/443 only, no IP literals, private DNS answers and
 // private redirect hops refused), size caps, magic bytes, og:image / JSON-LD / Open Food Facts extraction (DNS and
 // the network are stubbed), the photo plan's new fields, slot (sid) placement for cards and product photos, and
-// one Kie option per click.
+// one Kie option per click. Products research: library-linked products are settled (not researched, never swapped,
+// no Claude call or quota when all are), searches scale down, and the browser cannot mark a link as settled.
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -771,6 +772,84 @@ async function main() {
       'the draft prompt carries the categories and tags in use, cleaned (no injected names)', (draftText.match(/Existing[^\n]*/g) || []).join(' / '));
     ok(!/^Category:|^Tags:/m.test(draftText), 'the draft prompt no longer passes a category or tags from the form');
     ok(/Create a new category only when/.test(sys) && !/Keep the frontmatter fields slug, code, cat,/.test(sys) && !/\{\{CATEGORY_RULES\}\}/.test(sys), 'the system rules tell the AI to pick the category (and create one only when none fits)');
+    // Products research: the server reads the link library itself and never re-researches a product the guide
+    // already links through it (stubbed Claude; the library is the local store's, restored afterwards).
+    { const savedLib = await studio.store.getJSON('library/affiliates.json');
+      const linksFn = handlers['studio-links'];
+      await studio.setLibrary([
+        { brand: 'Badger', product: 'Mineral Sunscreen SPF 30', url: 'https://amzn.to/badger1', productUrl: 'https://www.badgerbalm.example/products/spf30' },
+        { brand: 'Thinksport', product: 'Kids SPF 50', url: 'https://shareasale.com/r.cfm?b=1&u=2&m=3', productUrl: 'https://thinksport.example/kids' }]);
+      let sent = null, libCalls = 0, aiRows = [];
+      claudeCalls = 0;
+      globalThis.fetch = async (url, init) => {
+        const u = String(url);
+        if (u.includes('/studio-links')) { libCalls++; return linksFn(new Request(u, { method: 'GET', headers: init.headers })); }
+        if (u.startsWith('https://api.anthropic.com/')) {
+          claudeCalls++; sent = JSON.parse(init.body);
+          return new Response(JSON.stringify({ content: [{ type: 'text', text: `<products>${JSON.stringify(aiRows)}</products>` }], stop_reason: 'end_turn', usage: {} }), { status: 200 });
+        }
+        return failing(url, init);
+      };
+      const productsRun = async (md, extra = {}) => {
+        const res = await ai(request('/studio/api/ai', { body: { task: 'products', md, ...extra }, cookie }));
+        if (res.status !== 200) return { status: res.status, body: await res.json() };
+        const lines = (await res.text()).split('\n').filter(Boolean).map(l => JSON.parse(l));
+        return { status: res.status, done: lines.find(m => m.t === 'done'), error: lines.find(m => m.t === 'error') };
+      };
+      const quotaUsed = async () => ((await studio.store.getJSON(`quota/${session}.json`)) || {}).h || 0;
+      try {
+        const mixed = `---\nslug: t\n---\nIntro.\n\n### Badger\nBuy [Badger Mineral Sunscreen](https://amzn.to/badger1).\n\n### Thinksport\nSee [Thinksport Kids](https://thinksport.example/kids/).\n\n### Blue Lizard\nSee [Blue Lizard Sport](https://bluelizard.example/sport). The [FDA rule](https://www.fda.gov/x) explains it.\n\n:::cta Done\nCopy.\n[Get it](https://sponsor.example/p)\n:::\n\n## Sources\n1. [FDA](https://www.fda.gov/x)\n`;
+        aiRows = [
+          { guideLine: 'Buy Badger Mineral Sunscreen', name: 'Better Sun', brand: 'Other', verdict: 'swap', currentPick: 'Badger Mineral Sunscreen', productUrl: 'https://other.example/p', why: 'x' },
+          { guideLine: 'See Thinksport Kids', name: 'Kids SPF 50', brand: 'Thinksport', verdict: 'swap', currentPick: 'Thinksport', productUrl: 'https://thinksport.example/kids', why: 'rechecked' },
+          { guideLine: 'Blue Lizard Sport', name: 'Sport SPF 30', brand: 'Blue Lizard', verdict: 'keep', productUrl: 'https://bluelizard.example/sport', why: 'ok' }];
+        const q0 = await quotaUsed();
+        let out = await productsRun(mixed, { library: [{ brand: 'Blue Lizard', product: 'Sport', url: 'https://bluelizard.example/sport' }] });
+        const prompt = sent ? sent.messages[0].content : '';
+        const settledPart = (prompt.match(/Settled products:[\s\S]*?\n\n/) || [''])[0];
+        ok(claudeCalls === 1 && libCalls === 1 && /Badger \| Mineral Sunscreen SPF 30/.test(settledPart) && /Thinksport \| Kids SPF 50/.test(settledPart) && !/Blue Lizard|sponsor/.test(settledPart) && /do not research them, do not propose a swap/.test(prompt),
+          'products: library-linked products (affiliate link or its product page) are listed as settled, not sent for research', settledPart.slice(0, 300));
+        ok(sent && sent.tools && sent.tools[0].max_uses === 7, 'products: searches scale down with the products left to research (1 open → 7, not 25)', sent && sent.tools && sent.tools[0].max_uses);
+        const rows = (out.done && out.done.products) || [];
+        const badger = rows.find(p => p.brand === 'Badger'), think = rows.filter(p => p.brand === 'Thinksport');
+        ok(out.done && badger && badger.settled && badger.verdict === 'keep' && badger.linked === 'affiliate' && think.length === 1 && think[0].settled && think[0].verdict === 'keep' && think[0].linked === 'page' && !rows.some(p => p.name === 'Better Sun'),
+          'products: a swap the AI proposes for a library-linked product is dropped; the product stays "keep"', JSON.stringify(rows.map(p => [p.brand, p.name, p.verdict, p.settled])));
+        ok(rows.some(p => p.brand === 'Blue Lizard' && !p.settled) && (await quotaUsed()) === q0 + 1, 'products: products without a library link are still researched (one quota unit)');
+        // A guide whose every product link is a library link: no Claude call, no quota.
+        claudeCalls = 0; const q1 = await quotaUsed();
+        out = await productsRun(`---\nslug: t\n---\nBuy [Badger](https://amzn.to/badger1/) and [Thinksport](https://shareasale.com/r.cfm?b=1&u=2&m=3). Says [the FDA](https://www.fda.gov/x).\n`);
+        ok(out.done && out.done.allLinked && out.done.message === 'Every product in this guide already uses a library link; nothing to research.' && claudeCalls === 0 && (await quotaUsed()) === q1 && out.done.products.length === 2 && out.done.products.every(p => p.settled && p.verdict === 'keep'),
+          'products: an all-linked guide makes no Claude call and spends no quota', JSON.stringify({ claudeCalls, q: [q1, await quotaUsed()], done: out.done && out.done.message }));
+        // A client-sent library or settled list cannot mark a non-library link as settled.
+        claudeCalls = 0; sent = null; aiRows = [];
+        out = await productsRun(`---\nslug: t\n---\nSee [Blue Lizard Sport](https://bluelizard.example/sport).\n`,
+          { library: [{ brand: 'Blue Lizard', product: 'Sport', url: 'https://bluelizard.example/sport', productUrl: 'https://bluelizard.example/sport' }], settled: [{ brand: 'Blue Lizard', product: 'Sport', url: 'https://bluelizard.example/sport' }] });
+        ok(claudeCalls === 1 && out.done && !out.done.allLinked && !out.done.products.some(p => p.settled) && !/Settled products/.test(sent.messages[0].content) && sent.tools[0].max_uses === 25 && !/bluelizard\.example\/sport \|/.test(sent.messages[0].content.split('<guide>')[0]),
+          'products: a client-sent library or settled list cannot mark a non-library link as settled (full 25-search research)', JSON.stringify({ claudeCalls, tools: sent && sent.tools }));
+        // The library cannot be read: a readable 503 before any quota or Claude call.
+        globalThis.fetch = async (url, init) => { if (String(url).includes('/studio-links')) return new Response('<html>LEAKY</html>', { status: 502 }); if (String(url).startsWith('https://api.anthropic.com/')) claudeCalls++; return failing(url, init); };
+        claudeCalls = 0; const q2 = await quotaUsed();
+        out = await productsRun(mixed);
+        ok(out.status === 503 && /link library could not be loaded \(status 502\)/.test(out.body.error) && !/LEAKY/.test(out.body.error) && claudeCalls === 0 && (await quotaUsed()) === q2, 'products: a library that cannot be loaded stops the run before any quota or Claude call', JSON.stringify(out.body));
+      } finally {
+        globalThis.fetch = failing;
+        if (savedLib) await studio.setLibrary(savedLib); else await studio.store.del('library/affiliates.json');
+      }
+    }
+    // Something thrown before the stream starts comes back as readable JSON, not a crashed function (a bare 502).
+    { const realText = Request.prototype.text;
+      Request.prototype.text = async function () { throw new TypeError('boom'); };
+      try {
+        r = await ai(aiReq({ cookie }));
+      } finally { Request.prototype.text = realText; }
+      // req.text() failing is a bad body (400); a throw anywhere else is caught by the wrapper.
+      ok(r.status === 400, 'a request body that cannot be read is a readable 400', r.status);
+      const real = request('/studio/api/ai', { body: { task: 'products', md: 'x' }, cookie });
+      const odd = { method: 'POST', url: real.url, text: () => real.text(), headers: { get: k => { if (k === 'content-length') throw new TypeError('boom'); return real.headers.get(k); } } };
+      r = await ai(odd);
+      const crash = await r.json().catch(() => ({}));
+      ok(r.status === 500 && /could not start/.test(crash.error || ''), 'a throw before the stream starts is a readable 500, not a crash', `${r.status} ${crash.error}`);
+    }
     // The quota check: one more try after a hiccup, then fail closed with the reason (never upstream text).
     let quotaCalls = 0, quotaFails = 1;
     claudeCalls = 0;
