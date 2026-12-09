@@ -43,6 +43,11 @@ export default async (req) => {
     if (mine) return studio.json(429, { ok: false, error: mine });
     return studio.json(200, { ok: true });
   } catch (e) {
-    return studio.failResponse(e, 'The AI quota check');
+    if (e && e.expose) return studio.json(e.status || 503, { ok: false, error: e.message });   // "The studio is busy…"
+    // Name only a status code or the error's class (BlobsInternalError, TimeoutError…), never its message text.
+    const code = (String(e && e.message).match(/\b([45]\d\d)\b/) || [])[1];
+    const why = code ? `status ${code}` : String((e && e.name) || 'error').replace(/[^A-Za-z]/g, '').slice(0, 40);
+    console.error('The AI quota check failed', why);
+    return studio.json(502, { ok: false, error: `the usage counters could not be saved (${why})` });
   }
 };

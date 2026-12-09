@@ -59,19 +59,30 @@ function sameOrigin(req) {
   try { return new URL(origin).host === new URL(req.url).host || new URL(origin).host === req.headers.get('host'); } catch (e) { return false; }
 }
 // Per-session quota, counted by the studio-quota function with the caller's own cookie.
+// A failed check is tried once more after a short wait (a storage hiccup should not block the team), then the
+// request fails closed (no check, no spend) with the reason: the quota function's own short words and status,
+// never anything from further upstream (studio-quota passes on only a status code or an error name).
+const QUOTA_RETRY_MS = 800;
 async function quota(req) {
-  try {
-    const r = await fetch(new URL('/.netlify/functions/studio-quota', req.url), {
-      method: 'POST',
-      headers: { cookie: req.headers.get('cookie') || '', 'x-studio': '1', origin: new URL(req.url).origin, 'content-type': 'application/json' },
-      body: '{}'
-    });
-    if (r.ok) return null;
-    const body = await r.json().catch(() => null);
-    return jsonRes(r.status === 429 ? 429 : 503, { ok: false, error: r.status === 429 && body && body.error ? String(body.error).slice(0, 200) : 'The AI quota check failed. Try again in a minute.' });
-  } catch (e) {
-    return jsonRes(503, { ok: false, error: 'The AI quota check failed. Try again in a minute.' });   // fail closed: no check, no spend
+  let why = 'no answer';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise(r => setTimeout(r, QUOTA_RETRY_MS));
+    try {
+      const r = await fetch(new URL('/.netlify/functions/studio-quota', req.url), {
+        method: 'POST', signal: AbortSignal.timeout(8000),
+        headers: { cookie: req.headers.get('cookie') || '', 'x-studio': '1', origin: new URL(req.url).origin, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      if (r.ok) return null;
+      const body = await r.json().catch(() => null);
+      const msg = body && typeof body.error === 'string' ? body.error.replace(/[<>\r\n]+/g, ' ').slice(0, 160) : '';
+      if (r.status === 429) return jsonRes(429, { ok: false, error: msg || 'AI limit reached. Try again later.' });
+      why = `status ${r.status}${msg ? `: ${msg}` : ''}`;
+    } catch (e) {
+      why = e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'timed out' : 'no answer';
+    }
   }
+  return jsonRes(503, { ok: false, error: `The AI quota check failed twice (${why}). Try again in a minute.` });
 }
 const safe = msg => Object.assign(new Error(msg), { expose: true });
 const jsonRes = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
