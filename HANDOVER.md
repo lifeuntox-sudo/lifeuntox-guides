@@ -25,6 +25,6 @@ Rewritten 2026-12-09 at the end of the third session (security hardening). Read 
 - The user should set a monthly spend limit on the Anthropic workspace, keep Kie.ai credits capped, and use a fine-grained GitHub token (this repo, Contents read/write, with an expiry).
 
 ## Next steps, in order
-1. User: approve `CLAUDE-studio-section.md`, add `STUDIO_PASSWORD` and `ANTHROPIC_API_KEY` to `.env`.
+1. User: approve `CLAUDE-studio-section.md`, add `ANTHROPIC_API_KEY` to `.env` (the password is already there), and set the Netlify env vars, including a random `STUDIO_SECRET`.
 2. With an API key: an AI draft and product research at http://localhost:8888/studio/, then a local publish (writes the working copy; remove the test guide after).
 3. On the PR's Netlify deploy preview: set the env vars and `STUDIO_BRANCH` to a throwaway branch, publish a test guide, check the commit, build, directory search (code, tags/category, body words), the login limit and the quota; delete the test guide.
