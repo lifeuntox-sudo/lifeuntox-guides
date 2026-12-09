@@ -74,7 +74,7 @@
       reader.readAsDataURL(file);
     });
   }
-  // In-article photos and product shots: JPEG or PNG only (checked by their first bytes; WebP and GIF too for
+  // In-article photos and product shots: JPEG or PNG only (checked by their first bytes; WebP, GIF and AVIF too for
   // photos the server fetched), drawn on white and scaled to fit maxW×maxH keeping the shape, then sent as a PNG
   // under `limit` bytes (smaller if needed). The server checks the PNG again and re-encodes it, so only pixels
   // reach the site. `file` is any Blob (a picked File, or the bytes the 'fetch' action returned).
@@ -84,7 +84,13 @@
     const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => b[i] === v);
     const ascii = (i, n) => String.fromCharCode(...b.slice(i, i + n));
     const webp = ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP', gif = /^GIF8[79]a$/.test(ascii(0, 6));
-    if (!jpg && !png && !(fetched && (webp || gif))) throw new Error(`${file.name || 'The fetched image'} is not a JPEG or PNG file`);
+    // AVIF: an ISO-BMFF ftyp box naming avif or avis (major or compatible brand), as lib/product-image.js checks.
+    let avif = false;
+    if (fetched && ascii(4, 4) === 'ftyp') {
+      const h = new Uint8Array(await file.slice(0, 64).arrayBuffer()), size = Math.min(((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0, h.length);
+      for (let i = 8; i + 4 <= size; i += 4) { const brand = String.fromCharCode(...h.slice(i, i + 4)); if (i !== 12 && (brand === 'avif' || brand === 'avis')) avif = true; }
+    }
+    if (!jpg && !png && !(fetched && (webp || gif || avif))) throw new Error(`${file.name || 'The fetched image'} is not a JPEG or PNG file`);
   }
   function fitImage(file, maxW, maxH, limit, fetched) {
     return sniffImage(file, fetched).then(() => new Promise((res, rej) => {
@@ -466,10 +472,11 @@
       <input data-f="${key}.brand" value="${esc(it.brand)}" maxlength="80" placeholder="Brand" aria-label="${legend} brand">
       <input data-f="${key}.name" value="${esc(it.name)}" maxlength="160" placeholder="Product name" aria-label="${legend} name">
       <input data-f="${key}.page" value="${esc(it.page)}" maxlength="1000" placeholder="https:// product page" aria-label="${legend} product page">
+      <input data-f="${key}.alt_pages" value="${esc((it.alt_pages || []).join(' '))}" maxlength="2100" placeholder="https:// other retailer pages (optional, up to 2, space between)" aria-label="${legend} other retailer pages">
       <input data-f="${key}.image" value="${esc(it.image)}" maxlength="1000" placeholder="https:// image link (optional)" aria-label="${legend} image link"></fieldset>`;
   function renderSlots() {
     const plan = (state.draft && state.draft.photoPlan) || { style: '', slots: [] };
-    const none = { brand: '', name: '', page: '', image: '' };
+    const none = { brand: '', name: '', page: '', alt_pages: [], image: '' };
     $('#photoStyle').value = plan.style || '';
     $('#slots').innerHTML = plan.slots.map(sl => { const k = sl.kind || 'photo'; return `<div class="slot" data-sid="${esc(sl.sid)}" data-kind="${k}">
       <div class="row">
@@ -592,7 +599,8 @@
   const itemName = it => { const b = (it.brand || '').trim(), n = (it.name || '').trim(); return !b ? n : n.toLowerCase().startsWith(b.toLowerCase()) ? n : `${b} ${n}`.trim(); };
   const slotMsg = (sid, text, bad) => { if (text) state.slotMsg[sid] = { text, bad: !!bad }; else delete state.slotMsg[sid]; renderCandidates(); };
   async function fetchProduct(it) {
-    const r = await api('studio-image', { action: 'fetch', id: state.draft.id, image: it.image || undefined, page: it.page || undefined, brand: it.brand, name: it.name });
+    const alt = Array.isArray(it.alt_pages) ? it.alt_pages : String(it.alt_pages || '').split(/\s+/).filter(Boolean);
+    const r = await api('studio-image', { action: 'fetch', id: state.draft.id, image: it.image || undefined, page: it.page || undefined, alt_pages: alt.length ? alt : undefined, brand: it.brand, name: it.name });
     const bin = atob(r.data), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return fitImage(new Blob([bytes], { type: r.mime }), 800, 800, 1.9 * 1024 * 1024, true);
@@ -608,7 +616,7 @@
       applyDraft(draft); slotMsg(sid, ''); return true;
     }
     const items = kind === 'card' ? [['usual', 'usual pick'], ['swap', 'cleaner swap']] : [['product', 'product']];
-    const missing = items.filter(([k]) => !itemName(sl[k] || {}) && !(sl[k] || {}).page && !(sl[k] || {}).image);
+    const missing = items.filter(([k]) => !itemName(sl[k] || {}) && !(sl[k] || {}).page && !((sl[k] || {}).alt_pages || []).length && !(sl[k] || {}).image);
     if (missing.length) { slotMsg(sid, `Name the ${missing.map(m => m[1]).join(' and the ')} first (brand and product, or its page).`, true); return false; }
     slotMsg(sid, 'Finding the product photo' + (items.length > 1 ? 's…' : '…'));
     // One product at a time across the whole page: Open Food Facts answers 503 to searches in parallel.

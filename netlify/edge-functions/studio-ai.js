@@ -13,7 +13,7 @@
 // photos: the in-article photo plan, in the image-spec convention of images/<slug>.json:
 //   { style, images: [{ kind, name, aspect, after, alt, prompt, product?, usual?, swap?, caption? }] }. kind is
 //   'photo' (Kie.ai generates it), 'product' (a real front-of-pack photo) or 'card' (usual pick vs cleaner swap);
-//   product, usual and swap are { brand, name, page, image } with https URLs only. The studio turns each entry
+//   product, usual and swap are { brand, name, page, alt_pages, image } with https URLs only. The studio turns each entry
 //   into a slot, makes candidates and a person picks one (netlify/functions/studio-image.mjs).
 //
 // The Claude API is called with fetch (the repo takes no npm dependencies). Model claude-opus-5-5,
@@ -119,15 +119,15 @@ Plan them as JSON inside <photos></photos>, in this shape:
    "alt": "what the image shows, in plain words, 6 to 16 words",
    "aspect": "photo only: 3:2, 4:3, 16:9, 1:1 or 4:5 (3:2 unless the subject needs another)",
    "prompt": "photo only: the one photographic subject and scene: concrete objects, materials, setting and light",
-   "product": {"brand": "product only: brand", "name": "product name as on the pack", "page": "https:// official product page", "image": "https:// direct front-of-pack image URL, or empty"},
-   "usual": {"brand": "card only: the usual pick", "name": "...", "page": "https://...", "image": "https://... or empty"},
-   "swap": {"brand": "card only: the cleaner swap", "name": "...", "page": "https://...", "image": "https://... or empty"},
+   "product": {"brand": "product only: brand", "name": "product name as on the pack", "page": "https:// official product page", "alt_pages": ["up to 2 other https retailer pages for exactly this product, or empty"], "image": "https:// direct front-of-pack image URL, or empty"},
+   "usual": {"brand": "card only: the usual pick", "name": "...", "page": "https://...", "alt_pages": [], "image": "https://... or empty"},
+   "swap": {"brand": "card only: the cleaner swap", "name": "...", "page": "https://...", "alt_pages": [], "image": "https://... or empty"},
    "caption": "card or product only: one short line under the image (8 words or fewer), or empty"}]}
 When to use each kind:
 - A guide that names brands or products and recommends swaps gets a "card" for each swap pair it names (the usual product next to its cleaner swap).
 - A product the guide names and recommends, without a usual pick to compare it with, can get a "product" image.
 - Scenes, habits and general ideas stay "photo". A product with no packaging (a store rotisserie chicken, loose produce, a deli item) stays "photo": there is no front of pack to show.
-- For "product" and "card", use web search to find each product's official page: the brand's own product page first, else a major retailer's page for exactly that product (Whole Foods, Target, Walmart, Instacart). Open Food Facts pages also work for packaged food. Costco and Aldi pages cannot be fetched: never use them. Give "image" only when you found a direct image URL of the front of that exact pack. Never invent a URL: leave it empty when you did not find it. Every URL is https.
+- For "product" and "card", use web search to find each product's official page: the brand's own product page first, else a major retailer's page for exactly that product (Whole Foods, Target, Walmart, Instacart). Open Food Facts pages also work for packaged food, Open Beauty Facts pages for cosmetics, sunscreen and soap. Many brand sites block downloads, so in "alt_pages" give up to 2 more pages for exactly the same product at major retailers (Target, Walmart, Ulta, Whole Foods, Instacart) when you found them; leave it empty otherwise. Costco and Aldi pages cannot be fetched: never use them. Give "image" only when you found a direct image URL of the front of that exact pack. Never invent a URL: leave it empty when you did not find it. Every URL is https.
 - Use the team's product research below when it names the product: its page is a good start.
 Rules for the plan:
 - A hero "photo" after the intro paragraphs (before the warning box), then one image for each main item or section where a picture helps the reader recognise the thing or the better choice. Never inside :::promo or :::cta, never under ## Sources.
@@ -328,7 +328,9 @@ function extractPhotos(text, required) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.images)) { if (required) throw safe('The photo plan came back in the wrong shape. Try again.'); return null; }
   const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
   const url = v => (/^https:\/\/[^\s"'<>]+$/.test(String(v || '')) && String(v).length <= 1000 ? String(v) : '');
-  const item = o => { o = o && typeof o === 'object' ? o : {}; return { brand: str(o.brand, 80), name: str(o.name, 160), page: url(o.page), image: url(o.image) }; };
+  const blocked = v => { try { return /(^|\.)(costco\.com|aldi\.us|aldi\.com)$/i.test(new URL(v).hostname); } catch (e) { return true; } };
+  const alts = (v, main) => [...new Set((Array.isArray(v) ? v : []).map(url).filter(x => x && x !== main && !blocked(x)))].slice(0, 2);
+  const item = o => { o = o && typeof o === 'object' ? o : {}; const page = url(o.page); return { brand: str(o.brand, 80), name: str(o.name, 160), page, alt_pages: alts(o.alt_pages, page), image: url(o.image) }; };
   return {
     style: str(p.style, 1500),
     images: p.images.slice(0, 12).filter(i => i && typeof i === 'object').map(i => {

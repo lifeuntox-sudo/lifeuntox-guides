@@ -16,11 +16,12 @@
 //   POST { action: 'plan', id, plan: { style, images: [{ sid?, kind, name, aspect, prompt, alt, after, product?, usual?, swap?, caption? }] } } → { draft }
 //        the photo plan (AI-proposed or edited by hand; the spec convention of images/<slug>.json). kind: 'photo'
 //        (Kie.ai), 'product' (one real front-of-pack photo) or 'card' (usual pick vs cleaner swap); product, usual
-//        and swap are { brand, name, page, image } with https URLs only.
+//        and swap are { brand, name, page, alt_pages, image } with https URLs only (alt_pages: up to 2 other retailer pages).
 //   POST { action: 'photo', id, sid, count? }                   → { draft }  (Kie.ai candidates for one photo slot, 1–3, default 1)
-//   POST { action: 'fetch', id, image?, page?, brand?, name? }  → { mime, data: <base64>, source }
+//   POST { action: 'fetch', id, image?, page?, alt_pages?, brand?, name? }  → { mime, data: <base64>, source }
 //        a product's real photo, found by the server (lib/product-image.js: direct image, then the page's
-//        og:image / twitter:image / JSON-LD Product image, then Open Food Facts by brand). JPEG, PNG, WebP or GIF,
+//        JSON-LD Product image / og:image / twitter:image, the store's Shopify product data, the other retailer
+//        pages, then Open Food Facts and Open Beauty Facts by brand). JPEG, PNG, WebP, GIF or AVIF,
 //        checked by magic bytes; nothing is stored. The browser decodes it, makes a PNG and calls 'product' or 'card'.
 //   POST { action: 'card', id, usual: { data, name }, swap: { data, name }, caption?, alt?, name?, sid? } → { draft }
 //        a "Usual pick / Cleaner swap" card composed here (scripts/lib/packshot.js), as a ready candidate
@@ -66,7 +67,9 @@ const decodeSafe = buf => { if (!isPng(buf) || !sizeOk(buf)) throw studio.safeEr
 const SLOT_KINDS = ['photo', 'product', 'card'];
 const line1 = (v, n) => String(v == null ? '' : v).replace(/[\r\n<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const httpsUrl = v => (/^https:\/\/[^\s"'<>]+$/.test(String(v || '')) && String(v).length <= 1000 ? String(v) : '');
-const cleanItem = o => { o = o && typeof o === 'object' ? o : {}; return { brand: line1(o.brand, 80), name: line1(o.name, 160), page: httpsUrl(o.page), image: httpsUrl(o.image) }; };
+// alt_pages: up to 2 other https retailer pages for the same product (a list, or the form's space-separated text).
+const altPages = (v, main) => productImage.altPages(v, main);
+const cleanItem = o => { o = o && typeof o === 'object' ? o : {}; const page = httpsUrl(o.page); return { brand: line1(o.brand, 80), name: line1(o.name, 160), page, alt_pages: altPages(o.alt_pages, page), image: httpsUrl(o.image) }; };
 function cleanPlan(p, old) {
   const prev = (old && old.slots) || [], used = new Set();
   const slots = (Array.isArray(p && (p.images || p.slots)) ? (p.images || p.slots) : []).slice(0, 12).map(s => {
@@ -217,13 +220,14 @@ export default async (req) => {
     if (b.action === 'fetch') {
       const q = {};
       for (const k of ['image', 'page']) if (b[k]) { q[k] = httpsUrl(b[k]); if (!q[k]) return studio.json(400, { ok: false, error: 'Product links must be https:// addresses.' }); }
+      q.alt_pages = altPages(b.alt_pages, q.page);
       q.brand = line1(b.brand, 80); q.name = line1(b.name, 160);
-      if (!q.image && !q.page && !q.brand) return studio.json(400, { ok: false, error: 'Give the product page, an image link or the brand first.' });
+      if (!q.image && !q.page && !q.alt_pages.length && !q.brand) return studio.json(400, { ok: false, error: 'Give the product page, an image link or the brand first.' });
       let hit;
       try { hit = await productImage.findProductImage(q, { deadline: Date.now() + 9000 }); }
       catch (e) {
         // The reasons are the studio's own short words (HTTP status, timed out, refused: …), never upstream text.
-        const why = (e.tried || []).map(t => t.replace(/^openfoodfacts:/, 'Open Food Facts:')).join('; ');
+        const why = (e.tried || []).map(t => t.replace(/^openfoodfacts:/, 'Open Food Facts:').replace(/^openbeautyfacts:/, 'Open Beauty Facts:').replace(/ shopify:/, ' (Shopify data):')).join('; ');
         return studio.json(404, { ok: false, error: `No product photo found for ${itemName(q) || 'this product'}${why ? ` (${why})` : ''}. Add the official product page or a direct image link in the slot, try again in a minute, or upload the photo by hand below.`, tried: e.tried || [] });
       }
       // Netlify caps a function response at 6 MB, base64 included.
