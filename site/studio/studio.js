@@ -74,6 +74,38 @@
       reader.readAsDataURL(file);
     });
   }
+  // In-article photos and product shots: JPEG or PNG only (checked by their first bytes), drawn on white and
+  // scaled to fit maxW×maxH keeping the shape, then sent as a PNG under `limit` bytes (smaller if needed).
+  // The server checks the PNG again and re-encodes it, so only pixels reach the site.
+  async function sniffImage(file) {
+    const b = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    const jpg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+    const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => b[i] === v);
+    if (!jpg && !png) throw new Error(`${file.name} is not a JPEG or PNG file`);
+  }
+  function fitImage(file, maxW, maxH, limit) {
+    return sniffImage(file).then(() => new Promise((res, rej) => {
+      const reader = new FileReader();
+      reader.onerror = () => rej(new Error('That file could not be read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          for (const k of [1, 0.85, 0.7, 0.55]) {
+            const s = Math.min(1, (maxW * k) / img.width, (maxH * k) / img.height);
+            const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+            const b64 = c.toDataURL('image/png').replace(/^data:[^,]+,/, '');
+            if (b64.length * 0.75 <= limit) return res(b64);
+          }
+          rej(new Error('That image is too detailed to upload. Try a smaller or simpler photo.'));
+        };
+        img.onerror = () => rej(new Error('That file is not an image the browser can read'));
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }));
+  }
   // The preview iframe is fully sandboxed (opaque origin), so it cannot send the studio cookie. Images that
   // are not published yet are fetched here, with the cookie, and inlined as data: URLs before display.
   const pendingCache = new Map();
@@ -187,6 +219,7 @@
       const pdf = pdfFile ? await fileToBase64(pdfFile) : null;
       const out = await ai({ task: 'draft', brief, scaffold: draft.md, library: state.library, pdf, text: f.text.value }, s => { $('#newErr').textContent = `Writing the guide with research… ${fmt(s)} (keep this tab open)`; });
       await api('studio-drafts', { action: 'save', id: draft.id, md: out.md });
+      if (out.photos && out.photos.images && out.photos.images.length) await api('studio-image', { action: 'plan', id: draft.id, plan: out.photos }).catch(() => {});
       f.reset(); $('#newErr').textContent = '';
       history.pushState(null, '', '/studio/?draft=' + draft.id);
       await openEditor(draft.id, { autoFix: true });
@@ -203,7 +236,7 @@
     $('#md').value = draft.md;
     setTitle(); syncAdvertiser();
     $('#saveState').textContent = draft.published ? `Published ${new Date(draft.published.at).toLocaleString()}` : 'Saved';
-    renderProducts(); renderCandidates(); pollCandidates();
+    renderProducts(); renderSlots(); renderCandidates(); pollCandidates();
     $('#pubInfo').textContent = '';
     await refreshPreview();
     if (opts.autoFix && state.preview && state.preview.fails) await reviseWithAI('', true);
@@ -218,6 +251,13 @@
     clearTimeout(state.saveTimer); state.saveTimer = setTimeout(save, 1200);
     clearTimeout(state.previewTimer); state.previewTimer = setTimeout(refreshPreview, 1500);
   });
+  // The editor line the cursor is on: real photos and cards go in after that paragraph.
+  function trackCursor() {
+    const ta = $('#md'), n = ta.value.slice(0, ta.selectionStart).split('\n').length, line = (ta.value.split('\n')[n - 1] || '').trim();
+    state.cursorLine = n;
+    $('#cursorHint').textContent = `Now: after line ${n}${line ? ` (“${line.slice(0, 50)}${line.length > 50 ? '…' : ''}”)` : ''}.`;
+  }
+  for (const ev of ['click', 'keyup', 'select', 'focus']) $('#md').addEventListener(ev, trackCursor);
   window.addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
   async function save() {
     if (!state.draft) return;
@@ -353,16 +393,75 @@
   });
 
   // ---------- images ----------
+  const slotsOf = () => ((state.draft && state.draft.photoPlan && state.draft.photoPlan.slots) || []);
+  function candHtml(d, c) {
+    const chosen = c.chosenAs && (d.images || {})[c.chosenAs];
+    const needsReview = (c.kind === 'photo' && c.source === 'kie') || c.kind === 'card';
+    const review = !needsReview || c.state !== 'ready' ? '' : `<label class="inline review"><input type="checkbox" data-review="${esc(c.cid)}"${chosen ? ' checked' : ''}>
+      ${c.kind === 'card' ? 'Both photos show the front of the right product (I checked)' : 'No logos, brand names, text or trademarks in the food (I checked)'}</label>`;
+    return `<div class="cand${chosen ? ' chosen' : ''}">
+      ${c.state === 'ready' ? `<img src="${FN}studio-image?id=${esc(d.id)}&cid=${esc(c.cid)}" alt="">` : `<div class="wait">${c.state === 'fail' ? esc(c.error || 'Failed') : 'Generating…'}</div>`}
+      ${c.alt && c.kind !== 'photo' ? `<div class="where">${esc(c.alt)}</div>` : ''}${review}
+      <div class="row">${c.state === 'ready' ? `<button type="button" class="btn small" data-choose="${esc(c.cid)}"${needsReview && !chosen ? ' disabled' : ''}>${chosen ? 'In the guide' : 'Use this'}</button>` : ''}
+      <button type="button" class="btn ghost small" data-discard="${esc(c.cid)}">Remove</button></div>
+      ${chosen ? `<div class="where">${esc(c.chosenAs)}</div>` : ''}</div>`;
+  }
   function renderCandidates() {
     const d = state.draft; if (!d) return;
-    for (const kind of ['cover', 'promo', 'cta']) {
-      const list = (d.candidates || []).filter(c => c.kind === kind);
-      $('#cand-' + kind).innerHTML = list.map(c => `<div class="cand${c.chosenAs && (d.images || {})[c.chosenAs] ? ' chosen' : ''}">
-        ${c.state === 'ready' ? `<img src="${FN}studio-image?id=${esc(d.id)}&cid=${esc(c.cid)}" alt="">` : `<div class="wait">${c.state === 'fail' ? esc(c.error || 'Failed') : 'Generating…'}</div>`}
-        <div class="row">${c.state === 'ready' ? `<button type="button" class="btn small" data-choose="${esc(c.cid)}">Use this</button>` : ''}
-        <button type="button" class="btn ghost small" data-discard="${esc(c.cid)}">Remove</button></div></div>`).join('');
-    }
+    const all = d.candidates || [];
+    for (const kind of ['cover', 'promo', 'cta', 'card']) $('#cand-' + kind).innerHTML = all.filter(c => c.kind === kind).map(c => candHtml(d, c)).join('');
+    $('#cand-photo').innerHTML = all.filter(c => c.kind === 'photo' && !c.sid).map(c => candHtml(d, c)).join('');
+    for (const sl of slotsOf()) { const box = $(`#slotc-${sl.sid}`); if (box) box.innerHTML = all.filter(c => c.sid === sl.sid).map(c => candHtml(d, c)).join(''); }
   }
+  // The photo plan: one form per slot. Typing saves the plan (debounced) without redrawing the forms.
+  const ASPECTS = ['3:2', '4:3', '16:9', '1:1', '4:5', '2:3'];
+  function renderSlots() {
+    const plan = (state.draft && state.draft.photoPlan) || { style: '', slots: [] };
+    $('#photoStyle').value = plan.style || '';
+    $('#slots').innerHTML = plan.slots.map(sl => `<div class="slot" data-sid="${esc(sl.sid)}">
+      <div class="row">
+        <label>Name <input data-f="name" value="${esc(sl.name)}" maxlength="40"></label>
+        <label>Shape <select data-f="aspect">${ASPECTS.map(a => `<option${a === sl.aspect ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+        <label class="grow">Goes after (a heading, or the first words of a paragraph) <input data-f="after" value="${esc(sl.after)}" maxlength="200"></label>
+      </div>
+      <label>Alt text <input data-f="alt" value="${esc(sl.alt)}" maxlength="200"></label>
+      <label>Photo subject <textarea data-f="prompt" rows="2" maxlength="1500">${esc(sl.prompt)}</textarea></label>
+      <div class="row"><button type="button" class="btn small" data-gen="${esc(sl.sid)}">Generate 2 options</button>
+        <button type="button" class="btn ghost small" data-rmslot="${esc(sl.sid)}">Remove from the plan</button>
+        <span class="muted small">${sl.path && (state.draft.images || {})[sl.path] ? 'In the guide: ' + esc(sl.path) : ''}</span></div>
+      <div class="cands" id="slotc-${esc(sl.sid)}"></div></div>`).join('') || '<p class="muted small">No photos planned yet.</p>';
+  }
+  function planFromForm() {
+    return { style: $('#photoStyle').value, images: $$('#slots .slot').map(el => {
+      const o = { sid: el.dataset.sid }; $$('[data-f]', el).forEach(i => { o[i.dataset.f] = i.value; }); return o;
+    }) };
+  }
+  let planTimer;
+  async function savePlan(plan, redraw) {
+    clearTimeout(planTimer);
+    const { draft } = await api('studio-image', { action: 'plan', id: state.draft.id, plan: plan || planFromForm() });
+    state.draft.photoPlan = draft.photoPlan;
+    if (redraw) { renderSlots(); renderCandidates(); }
+  }
+  $('#tab-images').addEventListener('input', e => {
+    if (!e.target.closest('#slots [data-f], #photoStyle')) return;
+    clearTimeout(planTimer); planTimer = setTimeout(() => savePlan().catch(err => toast('Photo plan: ' + err.message, true)), 800);
+  });
+  $('#tab-images').addEventListener('change', e => {
+    const r = e.target.closest('[data-review]');
+    if (r) { const btn = $(`[data-choose="${r.dataset.review}"]`); if (btn) btn.disabled = !r.checked; }
+  });
+  $('#addSlot').addEventListener('click', () => savePlan({ ...planFromForm(), images: [...planFromForm().images, { name: 'photo', aspect: '3:2', after: '', alt: '', prompt: '' }] }, true).catch(err => toast(err.message, true)));
+  $('#planPhotos').addEventListener('click', async () => {
+    if (slotsOf().length && !confirm('Replace the current photo plan with a new one from the AI? Photos already in the guide stay.')) return;
+    await save(); busy(true, 'Planning the photos…');
+    try {
+      const out = await ai({ task: 'photos', md: $('#md').value }, s => { $('#aiState').textContent = `Planning the photos… ${fmt(s)}`; });
+      await savePlan(out.photos, true);
+      toast(`${out.photos.images.length} photos planned. Generate options for each.`);
+    } catch (err) { toast('AI: ' + err.message, true); }
+    finally { busy(false); }
+  });
   let polling = false;
   async function pollCandidates() {
     if (polling) return; polling = true;
@@ -400,10 +499,46 @@
       } catch (err) { toast(err.message, true); }
     });
   }
-  $('#tab-images').addEventListener('click', e => {
-    const ch = e.target.closest('[data-choose]'), di = e.target.closest('[data-discard]');
-    if (ch) imageAction({ action: 'choose', cid: ch.dataset.choose }, 'Applying…').then(() => toast('Image set. It is published with the guide.'));
+  $('#tab-images').addEventListener('click', async e => {
+    const ch = e.target.closest('[data-choose]'), di = e.target.closest('[data-discard]'), gen = e.target.closest('[data-gen]'), rm = e.target.closest('[data-rmslot]');
+    if (ch) {
+      const c = (state.draft.candidates || []).find(x => x.cid === ch.dataset.choose); if (!c) return;
+      const body = { action: 'choose', cid: c.cid };
+      if (c.kind === 'photo' || c.kind === 'card') {
+        const tick = $(`[data-review="${c.cid}"]`);
+        body.reviewed = !!(tick && tick.checked);
+        if (!c.sid) { if (!state.cursorLine) { toast('Put the cursor in the editor on the paragraph the image follows, then click Use this.', true); return; } body.line = state.cursorLine; }
+        if (c.sid) await savePlan().catch(() => {});
+      }
+      await imageAction(body, 'Applying…');
+      if (c.sid) renderSlots(), renderCandidates();
+      if ((state.draft.candidates || []).find(x => x.cid === c.cid && x.chosenAs)) toast('Image placed. It is published with the guide.');
+    }
     if (di) imageAction({ action: 'discard', cid: di.dataset.discard });
+    if (gen) { await savePlan().catch(() => {}); imageAction({ action: 'photo', sid: gen.dataset.gen, count: 2 }, 'Starting the photos…'); }
+    if (rm) savePlan({ ...planFromForm(), images: planFromForm().images.filter(i => i.sid !== rm.dataset.rmslot) }, true).catch(err => toast(err.message, true));
+  });
+  $('#upPhoto').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const alt = $('#realAlt').value.trim();
+    if (!alt) { toast('Write the alt text first: what the photo shows.', true); return; }
+    try {
+      const data = await fitImage(f, 1200, 1800, MAX_UPLOAD);
+      await imageAction({ action: 'upload', kind: 'photo', data, alt, name: $('#realName').value.trim() || alt }, 'Uploading…');
+      $('#realAlt').value = ''; $('#realName').value = '';
+      toast('Uploaded. Put the cursor on the paragraph it follows, then click Use this.');
+    } catch (err) { toast(err.message, true); }
+  });
+  $('#makeCard').addEventListener('click', async () => {
+    const uf = $('#cardUsualFile').files[0], sf = $('#cardSwapFile').files[0];
+    const un = $('#cardUsualName').value.trim(), sn = $('#cardSwapName').value.trim();
+    if (!uf || !sf || !un || !sn) { toast('Pick both photos and name both products.', true); return; }
+    try {
+      const [ud, sd] = await Promise.all([fitImage(uf, 800, 800, 1.9 * 1024 * 1024), fitImage(sf, 800, 800, 1.9 * 1024 * 1024)]);
+      await imageAction({ action: 'card', usual: { data: ud, name: un }, swap: { data: sd, name: sn }, caption: $('#cardCaption').value.trim(), alt: $('#cardAlt').value.trim() }, 'Composing the card…');
+      for (const id of ['#cardUsualFile', '#cardSwapFile', '#cardUsualName', '#cardSwapName', '#cardCaption', '#cardAlt']) $(id).value = '';
+      toast('Card composed. Check both photos, tick the box, then Use this.');
+    } catch (err) { toast(err.message, true); }
   });
 
   // ---------- publish ----------

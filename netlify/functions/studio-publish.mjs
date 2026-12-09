@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 const fs = require('fs');
 const path = require('path');
 const studio = require('./lib/studio.js');
-const { renderDraft, guidesDb } = require('./lib/studio-render.js');
+const { renderDraft, guidesDb, parseFrontmatter, contentSlugs } = require('./lib/studio-render.js');
 
 export const config = { path: '/.netlify/functions/studio-publish' };
 
@@ -38,16 +38,29 @@ function upsertGuide(guidesText, slug, fm) {
 }
 
 // Publishing may write only these repo paths. Anything else (a crafted draft, a path with ../) is refused.
+// In-article photos and cards: assets/guides/<slug>-<name>-<n>.jpg, for the draft's own slug only (a slug
+// and a name are both hyphenated words, so the slug is matched as a prefix, never parsed out of the path).
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const IMAGE_PATH = /^assets\/(covers\/([a-z0-9]+(?:-[a-z0-9]+)*)-\d{1,3}\.png|banners\/([a-z0-9]+(?:-[a-z0-9]+)*)-(?:promo|cta)-\d{1,3}\.jpg)$/;
-function allowedImage(p, slug) {
+const GUIDE_IMAGE_REST = /^[a-z0-9]+(?:-[a-z0-9]+)*-\d{1,3}\.jpg$/;
+// others: every other guide's slug. A path that also starts with a longer slug's prefix belongs to that
+// guide (draft "tea" must not write assets/guides/tea-tree-oil-hero-1.jpg), so it is refused.
+function allowedImage(p, slug, others = []) {
+  p = String(p);
+  if (!SLUG.test(String(slug || ''))) return false;
+  const pre = `assets/guides/${slug}-`;
+  if (p.startsWith(pre)) {
+    return p.length <= 160 && GUIDE_IMAGE_REST.test(p.slice(pre.length)) &&
+      !others.some(o => o !== slug && o.startsWith(`${slug}-`) && p.startsWith(`assets/guides/${o}-`));
+  }
   const m = IMAGE_PATH.exec(p);
-  return !!m && (slug == null || (m[2] || m[3]) === slug);
+  return !!m && (m[2] || m[3]) === slug;
 }
-function allowedRepoPath(p, slug) {
+function allowedRepoPath(p, slug, others = []) {
   return p === `content/${slug}.md` || p === 'guides.json' || p === 'affiliates.json' ||
-    (p.startsWith('site/') && allowedImage(p.slice(5), slug));
+    (p.startsWith('site/') && allowedImage(p.slice(5), slug, others));
 }
+const otherSlugs = () => [...new Set([...guidesDb.load().map(g => g.slug), ...contentSlugs()])];
 
 const libraryText = lib => JSON.stringify(lib, null, 2) + '\n';
 
@@ -83,9 +96,11 @@ export default async (req) => {
   try {
     if (b.action === 'blob') {
       const p = String(b.path || '');
-      const img = d.images[p];
+      const img = Object.prototype.hasOwnProperty.call(d.images, p) ? d.images[p] : null;
       if (!img) return studio.json(404, { ok: false, error: 'no such image' });
-      if (!allowedImage(p)) return studio.json(400, { ok: false, error: 'image path not allowed' });
+      let slug = null;
+      try { slug = parseFrontmatter(d.md).data.slug; } catch (e) { /* refused below */ }
+      if (!allowedImage(p, slug, otherSlugs())) return studio.json(400, { ok: false, error: 'image path not allowed' });
       const buf = await studio.store.getBin(img.key);
       if (!buf) return studio.json(404, { ok: false, error: 'image gone' });
       d.publish = d.publish || { blobs: {} };
@@ -105,10 +120,15 @@ export default async (req) => {
     if (r.fails) return studio.json(422, { ok: false, error: `${r.fails} check${r.fails === 1 ? '' : 's'} failed. Fix every FAIL line first.`, checks: r.checks });
     const slug = r.slug, fm = r.fm;
     if (!SLUG.test(String(slug || ''))) return studio.json(400, { ok: false, error: 'The slug must be lowercase words joined by hyphens.' });
-    const badImage = Object.keys(d.images).find(p => !allowedImage(p, slug));
+    const others = otherSlugs();
+    const badImage = Object.keys(d.images).find(p => !allowedImage(p, slug, others));
     if (badImage) return studio.json(400, { ok: false, error: `This image path is not allowed for /guide-${slug}: ${badImage.slice(0, 80)}. Choose the image again.` });
 
     if (b.action === 'prepare') {
+      // In-article photos and cards whose line was deleted from the guide are not published.
+      for (const p of Object.keys(d.images)) {
+        if (['photo', 'card'].includes(d.images[p].kind) && !d.md.includes(`](${p})`)) { await studio.store.del(d.images[p].key); delete d.images[p]; }
+      }
       d.publish = { blobs: {}, started: new Date().toISOString() };
       await studio.saveDraft(d);
       return studio.json(200, { ok: true, slug, links: linksOf(d.md, fm), images: Object.keys(d.images), github: studio.hasGitHub(), branch: studio.BRANCH() });
@@ -136,7 +156,7 @@ export default async (req) => {
       const message = `${verb} ${fm.title} (${fm.code}) from the Guide Studio`;
 
       const all = [...files, ...Object.keys(d.images).map(p => ({ path: `site/${p}`, sha: blobs[p] }))];
-      if (!all.every(f => allowedRepoPath(f.path, slug))) return studio.json(400, { ok: false, error: 'publish refused: a file path is outside the allowlist' });
+      if (!all.every(f => allowedRepoPath(f.path, slug, others))) return studio.json(400, { ok: false, error: 'publish refused: a file path is outside the allowlist' });
       let sha;
       if (studio.hasGitHub()) {
         sha = await commitToGitHub(all, message);
