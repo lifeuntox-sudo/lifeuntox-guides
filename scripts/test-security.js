@@ -367,9 +367,12 @@ async function main() {
     const realDeps = { ...pi.deps };
     const PUBLIC = '93.184.215.14';
     const dnsTable = { 'shop.example': [PUBLIC], 'cdn.example': [PUBLIC], 'world.openfoodfacts.org': [PUBLIC], 'search.openfoodfacts.org': [PUBLIC], 'images.openfoodfacts.org': [PUBLIC],
+      'world.openbeautyfacts.org': [PUBLIC], 'images.openbeautyfacts.org': [PUBLIC], 'store.example': [PUBLIC], 'retail.example': [PUBLIC], 'www.costco.com': [PUBLIC],
       'internal.example': ['10.0.0.5'], 'rebind.example': [PUBLIC, '192.168.1.20'], 'cgnat.example': ['100.64.3.4'], 'ula.example': ['fd00::1'], 'meta.example': ['169.254.169.254'] };
     const fetched = [];
     let routes = {};
+    const sleeps = [];
+    pi.deps.sleep = async ms => { sleeps.push(ms); };
     pi.deps.lookup = async host => { if (!dnsTable[host]) throw new Error('ENOTFOUND'); return dnsTable[host].map(address => ({ address })); };
     pi.deps.fetch = async (u, init) => { fetched.push({ url: u, init }); const h = routes[u]; if (!h) return new Response('nope', { status: 404 }); return typeof h === 'function' ? h(init) : h; };
     const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]);
@@ -429,7 +432,10 @@ async function main() {
       ok(res.status === 404, 'an image whose Content-Length is over 8 MB is refused before reading', res.status);
       routes = { 'https://shop.example/huge': () => new Response('<html>' + 'x'.repeat(pi.MAX_HTML) + '<meta property="og:image" content="https://cdn.example/p.jpg">', { status: 200, headers: { 'content-type': 'text/html' } }), 'https://cdn.example/p.jpg': img200(jpg) };
       res = await fetchCall({ page: 'https://shop.example/huge' });
-      ok(res.status === 404, 'a product page over 2 MB is dropped', res.status);
+      ok(res.status === 404, 'a product page is cut at 2 MB: an og:image beyond it is never read', res.status);
+      routes = { 'https://shop.example/bighead': () => new Response('<html><head><meta property="og:image" content="https://cdn.example/p.jpg"></head><body>' + 'x'.repeat(pi.MAX_HTML + 1000), { status: 200, headers: { 'content-type': 'text/html', 'content-length': String(pi.MAX_HTML + 1100) } }), 'https://cdn.example/p.jpg': img200(jpg) };
+      res = await fetchCall({ page: 'https://shop.example/bighead' });
+      ok(res.status === 200 && res.body.from === 'https://cdn.example/p.jpg', 'a product page over 2 MB still gives the og:image in its head (read up to the cap, not dropped)', `${res.status} ${res.body.error || ''}`);
 
       // extraction from the page
       const ldPage = `<html><head><meta property="og:image" content="https://cdn.example/og.jpg">
@@ -469,6 +475,101 @@ async function main() {
       ok(res.status === 200 && res.body.from.endsWith('/byCode.jpg') && !fetched.some(f => f.url.includes('etc')), "a search hit without an image is looked up by its barcode (and a code that is not digits is never used)", `${res.status} ${res.body.from}`);
       res = await fetchCall({ brand: 'Nobody Makes This' });
       ok(res.status === 404 && /No product photo found/.test(res.body.error || ''), 'no match anywhere gives a clear message', res.body.error);
+
+      // ---------- the fallbacks: other formats, Shopify product data, other retailer pages, Open Beauty Facts, retries ----------
+      console.log('Product photo fallbacks');
+      pi.deps.fetch = async (u, init) => { fetched.push({ url: u, init }); const h = routes[u]; if (!h) return new Response('nope', { status: 404 }); return typeof h === 'function' ? h(init) : h; };
+      const avif = Buffer.concat([Buffer.from([0, 0, 0, 0x1c]), Buffer.from('ftypavif'), Buffer.from([0, 0, 0, 0]), Buffer.from('avifmif1miaf'), Buffer.alloc(64)]);
+      const avifCompat = Buffer.concat([Buffer.from([0, 0, 0, 0x1c]), Buffer.from('ftypmif1'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1miafavif'), Buffer.alloc(64)]);
+      const heic = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypheic'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1heic'), Buffer.alloc(64)]);
+      routes = { 'https://cdn.example/a.avif': img200(avif, 'application/octet-stream') };
+      res = await fetchCall({ image: 'https://cdn.example/a.avif' });
+      ok(res.status === 200 && res.body.mime === 'image/avif', 'AVIF is recognised by its ftyp brand (whatever the header says)', `${res.status} ${res.body.mime}`);
+      ok(pi.sniff(avifCompat) === 'image/avif' && pi.sniff(heic) === null, 'AVIF named as a compatible brand is accepted; HEIC (no avif brand) is not', `${pi.sniff(avifCompat)} ${pi.sniff(heic)}`);
+      ok(/avif/.test(require('fs').readFileSync(path.join(ROOT, 'site/studio/studio.js'), 'utf8').match(/async function sniffImage[\s\S]*?\n  \}/)[0]), 'the browser side (sniffImage) accepts fetched AVIF too');
+
+      routes = { 'https://cdn.example/viewer?img=1': new Response('<!doctype html><meta property="og:image" content="https://cdn.example/real.jpg"><meta property="og:image" content="https://internal.example/x.jpg">', { status: 200, headers: { 'content-type': 'text/html' } }), 'https://cdn.example/real.jpg': img200(jpg) };
+      res = await fetchCall({ image: 'https://cdn.example/viewer?img=1' });
+      ok(res.status === 200 && res.body.source === 'image' && res.body.from === 'https://cdn.example/real.jpg', 'an "image" link that returns an HTML page is read as a page (its og:image is fetched)', `${res.status} ${res.body.error || res.body.from}`);
+      routes = { 'https://cdn.example/viewer2': new Response('<!doctype html><meta property="og:image" content="https://internal.example/x.jpg">', { status: 200, headers: { 'content-type': 'text/html' } }) };
+      fetched.length = 0; res = await fetchCall({ image: 'https://cdn.example/viewer2' });
+      ok(res.status === 404 && !fetched.some(f => f.url.includes('internal.example')), 'SSRF: a private og:image on an HTML "image" link is never requested', fetched.map(f => f.url).join(' '));
+
+      const shopJs = { id: 1, title: 'Thinkbaby SPF 50', price: 1999, currency: 'GBP', featured_image: '//cdn.example/shop/front.jpg?v=2', images: ['//cdn.example/shop/front.jpg?v=2', '//cdn.example/shop/back.jpg'] };
+      routes = { 'https://store.example/collections/sun/products/thinkbaby-spf-50': new Response('Forbidden', { status: 403 }),
+        'https://store.example/products/thinkbaby-spf-50.js': new Response(JSON.stringify(shopJs), { status: 200, headers: { 'content-type': 'application/json' } }), 'https://cdn.example/shop/front.jpg?v=2': img200(jpg) };
+      res = await fetchCall({ page: 'https://store.example/collections/sun/products/thinkbaby-spf-50' });
+      ok(res.status === 200 && res.body.source === 'page shopify' && res.body.from === 'https://cdn.example/shop/front.jpg?v=2' && res.body.tried.includes('page: HTTP 403'),
+        'a Shopify /products/<handle> page that answers 403 falls back to /products/<handle>.js (featured image, // made https)', `${res.status} ${res.body.source} ${res.body.from} ${JSON.stringify(res.body.tried)}`);
+      ok(!JSON.stringify(res.body).includes('1999') && !JSON.stringify(res.body).includes('GBP'), 'nothing but the image comes back from the Shopify product data (no prices)');
+      routes = { 'https://store.example/products/plain': new Response('<html><head><title>x</title></head></html>', { status: 200, headers: { 'content-type': 'text/html' } }),
+        'https://store.example/products/plain.js': new Response(JSON.stringify({ product: { image: { src: 'https://cdn.example/shop/p2.jpg' } } }), { status: 200 }), 'https://cdn.example/shop/p2.jpg': img200(jpg) };
+      res = await fetchCall({ page: 'https://store.example/products/plain' });
+      ok(res.status === 200 && res.body.from === 'https://cdn.example/shop/p2.jpg', 'a /products/ page that names no image also tries the product data (.json shape too)', `${res.status} ${res.body.error || res.body.from}`);
+      routes = { 'https://store.example/products/evil': new Response('', { status: 403 }), 'https://store.example/products/evil.js': new Response(JSON.stringify({ images: ['https://internal.example/a.jpg', 'http://cdn.example/../x', '//meta.example/latest'] }), { status: 200 }) };
+      fetched.length = 0; res = await fetchCall({ page: 'https://store.example/products/evil' });
+      ok(res.status === 404 && !fetched.some(f => /internal\.example|meta\.example/.test(f.url)), 'SSRF: private image hosts in Shopify product data are never requested', fetched.map(f => f.url).join(' '));
+      fetched.length = 0; res = await fetchCall({ page: 'https://internal.example/products/x' });
+      ok(res.status === 404 && fetched.length === 0, 'SSRF: a private Shopify host is refused for the page and for its .js (no request at all)', fetched.map(f => f.url).join(' '));
+
+      routes = { 'https://shop.example/p/sunscreen': new Response('Forbidden', { status: 403 }),
+        'https://retail.example/ip/thinkbaby': () => new Response('<meta property="og:image" content="https://cdn.example/retail.jpg">', { status: 200, headers: { 'content-type': 'text/html' } }), 'https://cdn.example/retail.jpg': () => img200(jpg) };
+      fetched.length = 0;
+      res = await fetchCall({ page: 'https://shop.example/p/sunscreen', alt_pages: ['https://www.costco.com/thinkbaby.html', 'http://retail.example/ip/thinkbaby', 'https://internal.example/p', 'https://retail.example/ip/thinkbaby'] });
+      ok(res.status === 200 && res.body.source === 'page 3' && res.body.from === 'https://cdn.example/retail.jpg' && res.body.tried.includes('page: HTTP 403') && res.body.tried.includes('page 2: refused: private address'),
+        'after the main page answers 403, the other retailer pages (alt_pages) are tried in order', `${res.status} ${res.body.source} ${JSON.stringify(res.body.tried)}`);
+      ok(!fetched.some(f => /costco|internal\.example|http:\/\//.test(f.url)), 'alt_pages: Costco skipped, http dropped, a private host refused without a request', fetched.map(f => f.url).join(' '));
+      ok(JSON.stringify(pi.altPages(['https://a.example/1', 'https://a.example/1', 'https://b.example/2', 'https://c.example/3'], 'https://z.example')) === JSON.stringify(['https://a.example/1', 'https://b.example/2']) && pi.altPages('https://a.example/1 https://a.example/2', '').length === 2,
+        'alt_pages are https only, without repeats, capped at 2 (a list or space-separated text)');
+      res = await fetchCall({ alt_pages: ['https://retail.example/ip/thinkbaby'] });
+      ok(res.status === 200 && res.body.from === 'https://cdn.example/retail.jpg', 'alt_pages alone are enough to start a fetch', `${res.status} ${res.body.error || ''}`);
+
+      // Open Beauty Facts: first for beauty words, after Open Food Facts otherwise; 503/429 retried once.
+      const obf = { products: [{ product_name: 'Daily Mineral Sunscreen SPF 30', brands: 'Badger', image_front_url: 'https://images.openbeautyfacts.org/daily.jpg' },
+        { product_name: 'Active Mineral Sunscreen Cream SPF 30', brands: 'Badger', image_front_url: 'https://images.openbeautyfacts.org/active.jpg' }, { product_name: 'Sunscreen', brands: 'Someone Else', image_front_url: 'https://images.openbeautyfacts.org/other.jpg' }] };
+      let obfStatus = [200], offCalls = 0;
+      routes = { 'https://images.openbeautyfacts.org/active.jpg': () => img200(jpg) };
+      pi.deps.fetch = async (u, init) => {
+        fetched.push({ url: u, init });
+        if (u.startsWith('https://world.openbeautyfacts.org/cgi/search.pl?')) { const st = obfStatus.length > 1 ? obfStatus.shift() : obfStatus[0]; return new Response(st === 200 ? JSON.stringify(obf) : 'busy', { status: st }); }
+        if (/openfoodfacts\.org/.test(u)) { offCalls++; return new Response(JSON.stringify({ products: [], hits: [] }), { status: 200 }); }
+        const h = routes[u]; return h ? (typeof h === 'function' ? h(init) : h) : new Response('', { status: 404 });
+      };
+      fetched.length = 0; sleeps.length = 0;
+      res = await fetchCall({ brand: 'Badger', name: 'Active Mineral Sunscreen Cream SPF 30' });
+      ok(res.status === 200 && res.body.source === 'openbeautyfacts' && res.body.from.endsWith('/active.jpg') && offCalls === 0, 'a sunscreen goes to Open Beauty Facts first, and the hit that matches brand and name wins', `${res.status} ${res.body.source} ${res.body.from} off=${offCalls}`);
+      offCalls = 0;
+      res = await fetchCall({ brand: 'Badger', name: 'Active Mineral Cream Thirty' });
+      ok(res.status === 200 && res.body.source === 'openbeautyfacts' && offCalls > 0 && res.body.tried.some(t => t === 'openfoodfacts: no Open Food Facts match'), 'without beauty words, Open Beauty Facts is tried after Open Food Facts misses (and the miss is named in tried)', `${res.status} ${JSON.stringify(res.body.tried)}`);
+      obfStatus = [503, 200]; sleeps.length = 0; fetched.length = 0;
+      res = await fetchCall({ brand: 'Badger', name: 'Active Mineral Sunscreen Cream SPF 30' });
+      ok(res.status === 200 && res.body.source === 'openbeautyfacts' && sleeps.length === 1 && sleeps[0] >= 500 && sleeps[0] <= 1500 && fetched.filter(f => f.url.includes('openbeautyfacts.org/cgi/')).length === 2,
+        'a 503 from Open Beauty Facts is tried once more after a short wait', `${res.status} sleeps=${sleeps} n=${fetched.filter(f => f.url.includes('openbeautyfacts.org/cgi/')).length}`);
+      obfStatus = [429]; sleeps.length = 0; fetched.length = 0;
+      res = await fetchCall({ brand: 'Badger', name: 'Sunscreen SPF 30' });
+      ok(res.status === 404 && sleeps.length === 1 && fetched.filter(f => f.url.includes('openbeautyfacts.org/cgi/')).length === 2 && /Open Beauty Facts: HTTP 429/.test(res.body.error),
+        'a 429 is retried once only, then reported by name ("Open Beauty Facts: HTTP 429")', `${sleeps} ${res.body.error}`);
+      // The legacy search wants every word: a long name finds nothing, so the brand alone is searched and SPF 30 beats SPF 40.
+      const brandOnly = { products: [{ product_name: 'Clear Zinc Mineral Sunscreen SPF 40', brands: 'Badger', image_front_url: 'https://images.openbeautyfacts.org/clear40.jpg' },
+        { product_name: 'Daily Mineral Sunscreen with Zinc Oxide, SPF 30', brands: 'Badger', image_front_url: 'https://images.openbeautyfacts.org/daily30.jpg' }, { product_name: 'Lip Balm', brands: 'Badger', image_front_url: 'https://images.openbeautyfacts.org/lip.jpg' }] };
+      routes['https://images.openbeautyfacts.org/daily30.jpg'] = () => img200(jpg);
+      pi.deps.fetch = async (u, init) => {
+        fetched.push({ url: u, init });
+        if (u.startsWith('https://world.openbeautyfacts.org/cgi/search.pl?')) return new Response(JSON.stringify(/search_terms=Badger&/.test(u) ? brandOnly : { products: [] }), { status: 200 });
+        if (/openfoodfacts\.org/.test(u)) return new Response(JSON.stringify({ products: [], hits: [] }), { status: 200 });
+        const h = routes[u]; return h ? h(init) : new Response('', { status: 404 });
+      };
+      res = await fetchCall({ brand: 'Badger', name: 'Active Mineral Sunscreen Cream SPF 30' });
+      ok(res.status === 200 && res.body.from.endsWith('/daily30.jpg'), 'when the whole name finds nothing, the brand alone is searched and the closest name wins (numbers count: SPF 30, not SPF 40)', `${res.status} ${res.body.from || res.body.error}`);
+      pi.deps.fetch = async (u, init) => {
+        fetched.push({ url: u, init });
+        if (u.startsWith('https://world.openbeautyfacts.org/cgi/search.pl?')) return new Response(JSON.stringify(obf), { status: 200 });
+        if (/openfoodfacts\.org/.test(u)) return new Response(JSON.stringify({ products: [], hits: [] }), { status: 200 });
+        const h = routes[u]; return h ? (typeof h === 'function' ? h(init) : h) : new Response('', { status: 404 });
+      };
+      obfStatus = [200]; obf.products = [{ product_name: 'Badger Sunscreen', brands: 'Badger', image_front_url: 'https://internal.example/x.jpg' }]; fetched.length = 0;
+      res = await fetchCall({ brand: 'Badger', name: 'Sunscreen' });
+      ok(res.status === 404 && !fetched.some(f => f.url.includes('internal.example')), 'SSRF: an Open Beauty Facts image on a private host is refused without a request', res.status);
     } finally { Object.assign(pi.deps, realDeps); }
 
     // ---------- the photo plan's new fields, and slot (sid) placement ----------
@@ -476,13 +577,16 @@ async function main() {
     const heads = d.md.split('\n').filter(l => /^## /.test(l)).map(l => l.replace(/^##\s+/, ''));
     pl = await call(image, 'studio-image', { action: 'plan', id: d.id, plan: { style: 'x', images: [
       { kind: 'card', name: 'Ketchup', after: heads[0], alt: 'The usual ketchup next to the cleaner one', caption: 'Same aisle\nno syrup <b>',
-        usual: { brand: 'Heinz', name: 'Tomato Ketchup', page: 'http://heinz.example/k', image: 'javascript:alert(1)' }, swap: { brand: 'Primal Kitchen', name: 'Unsweetened Ketchup', page: 'https://primalkitchen.example/k', image: 'https://cdn.example/k.jpg', extra: 'x' } },
+        usual: { brand: 'Heinz', name: 'Tomato Ketchup', page: 'http://heinz.example/k', image: 'javascript:alert(1)' }, swap: { brand: 'Primal Kitchen', name: 'Unsweetened Ketchup', page: 'https://primalkitchen.example/k', image: 'https://cdn.example/k.jpg', extra: 'x',
+          alt_pages: ['http://target.example/k', 'https://www.costco.com/k', 'https://target.example/k', 'https://walmart.example/k', 'https://ulta.example/k'] } },
       { kind: 'product', name: 'oil', after: heads[1] || heads[0], alt: 'A bottle of avocado oil', product: { brand: 'B'.repeat(200), name: 'Avocado Oil', page: 'https://chosen.example/oil' } },
       { kind: 'video', name: 'odd', prompt: 'a kettle' }] } });
     const ps = pl.body.draft && pl.body.draft.photoPlan.slots;
     ok(pl.status === 200 && ps[0].kind === 'card' && ps[1].kind === 'product' && ps[2].kind === 'photo', 'plan kinds are kept; an unknown kind becomes photo', ps && ps.map(x => x.kind).join(','));
     ok(ps && ps[0].usual.page === '' && ps[0].usual.image === '' && ps[0].swap.page === 'https://primalkitchen.example/k' && !('extra' in ps[0].swap), 'plan URLs are https only (http and javascript: dropped), unknown fields dropped', ps && JSON.stringify(ps[0].usual));
     ok(ps && ps[0].caption === 'Same aisle no syrup b' && ps[1].product.brand.length === 80, 'plan captions are one plain line; fields are capped', ps && `${ps[0].caption} | ${ps[1].product.brand.length}`);
+    ok(ps && JSON.stringify(ps[0].swap.alt_pages) === JSON.stringify(['https://target.example/k', 'https://walmart.example/k']) && Array.isArray(ps[1].product.alt_pages) && ps[1].product.alt_pages.length === 0,
+      'plan alt_pages are kept: https only, Costco dropped, at most 2', ps && JSON.stringify(ps[0].swap.alt_pages));
     const cardSid = ps[0].sid, prodSid = ps[1].sid;
     cd = await call(image, 'studio-image', { action: 'card', id: d.id, sid: 'ffffffffffffffff', usual: { data: photoPng(100, 100, 60), name: 'A' }, swap: { data: photoPng(100, 100, 30), name: 'B' } });
     ok(cd.status === 404, 'a card with a sid that is not in the plan is refused', cd.status);
