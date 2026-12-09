@@ -13,7 +13,7 @@
 // outside :::promo / :::cta; it renders full width in the article column.
 //
 // Spec: { "style": "...shared direction...", "images": [ { "name": "cookies", "aspect": "3:2", "prompt": "..." } ] }
-// Never ask for real brand packaging or logos: describe products as unbranded.
+// Brand names, logos and real packaging are allowed (the user's direction, 2026-12-09).
 // API: same endpoints as make-cover.js and make-banner.js (docs.kie.ai). Env: KIE_API_KEY.
 const fs = require('fs');
 const path = require('path');
@@ -89,7 +89,7 @@ async function main() {
   const jobs = [];
   for (const im of images) {
     const aspect = RATIOS[im.aspect] ? im.aspect : '3:2';
-    const prompt = [spec.style, im.prompt, 'No logos, no brand names, no readable packaging text, no watermarks. No people, no hands, no faces.'].filter(Boolean).join('\n');
+    const prompt = [spec.style, im.prompt, 'No watermarks. No people, no hands, no faces.'].filter(Boolean).join('\n');
     console.log(`\n${im.name} (${aspect}):\n${'-'.repeat(60)}\n${prompt}\n${'-'.repeat(60)}`);
     if (o.dryRun) continue;
     for (let n = 1; n <= o.count; n++) {

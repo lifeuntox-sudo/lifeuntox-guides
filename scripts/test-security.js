@@ -8,7 +8,9 @@
 //
 // Covers: the secret leak scan, sign-in on every endpoint (401), CSRF (missing x-studio or a forged or
 // missing Origin, 403), HTML/script injection (lint FAIL, unsafe URLs neutralised, publish refused),
-// the publish path allowlist, PNG-only uploads, generic upstream errors, and the AI quota.
+// the publish path allowlist (covers, ads, and in-article photos for the draft's own slug only), PNG-only
+// uploads with a size cap, re-encoding that strips trailing bytes, in-article photos and comparison cards
+// (alt text, explicit review, placement, the packaging disclosure), generic upstream errors, and the AI quota.
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -118,6 +120,15 @@ async function main() {
   ok(r.status === 403, 'AI edge function: forged Origin → 403', r.status);
   r = await ai(aiReq({ cookie, origin: null }));
   ok(r.status === 403, 'AI edge function: no Origin → 403', r.status);
+  // The new image actions and the photo-plan AI task sit behind the same checks.
+  for (const action of ['plan', 'photo', 'card', 'upload', 'choose']) {
+    const p = '/.netlify/functions/studio-image', body = { action, id: '0123456789abcdef' };
+    const res = [await handlers['studio-image'](request(p, { body })), await handlers['studio-image'](request(p, { body, cookie, xstudio: false })), await handlers['studio-image'](request(p, { body, cookie, origin: FORGED }))];
+    ok(res[0].status === 401 && res[1].status === 403 && res[2].status === 403, `studio-image '${action}': no cookie 401, no x-studio 403, forged Origin 403`, res.map(x => x.status).join(','));
+  }
+  const photosReq = o => request('/studio/api/ai', { body: { task: 'photos', md: 'x' }, ...o });
+  const pr = [await ai(photosReq({})), await ai(photosReq({ cookie, xstudio: false })), await ai(photosReq({ cookie, origin: FORGED }))];
+  ok(pr[0].status === 401 && pr[1].status === 403 && pr[2].status === 403, "AI 'photos' task: no cookie 401, no x-studio 403, forged Origin 403", pr.map(x => x.status).join(','));
 
   // ---------- 4. injection ----------
   console.log('Injection');
@@ -183,7 +194,44 @@ async function main() {
       const blob = await call(publish, 'studio-publish', { action: 'blob', id: d.id, path: evil });
       ok(blob.status === 400 || blob.status === 404, `blob upload refuses ${evil}`, blob.status);
     }
-    { const dd = await studio.getDraft(d.id); dd.images = {}; await studio.saveDraft(dd); }
+    // In-article photos: assets/guides/<slug>-<name>-<n>.jpg for this draft's own slug, nothing else.
+    for (const evil of [`assets/guides/other-guide-hero-1.jpg`, `assets/guides/${slug}-../../x-1.jpg`, `assets/guides/${slug}-hero-1.jpg.html`, `assets/guides/${slug}-Hero-1.jpg`,
+      `assets/guides/${slug}-hero-1.png`, `assets/guides/${slug}-hero.jpg`, `assets/guides/${slug}--1.jpg`, `assets/guides/x/${slug}-hero-1.jpg`, `assets/guides/${slug}-hero-1.jpg/../../../_headers`]) {
+      const dd = await studio.getDraft(d.id);
+      dd.images = { [evil]: { key: 'img/none', mime: 'image/jpeg', kind: 'cover' } };
+      await studio.saveDraft(dd);
+      const res = await call(publish, 'studio-publish', { action: 'prepare', id: d.id });
+      ok(res.status === 400, `refuses the photo path ${evil}`, res.status);
+      const blob = await call(publish, 'studio-publish', { action: 'blob', id: d.id, path: evil });
+      ok(blob.status === 400 || blob.status === 404, `blob upload refuses ${evil}`, blob.status);
+    }
+    { // a draft whose slug is a prefix of another guide's slug cannot write that guide's photos
+      const longer = require('fs').readdirSync(path.join(ROOT, 'content')).map(f => f.replace(/\.md$/, '')).find(x => x.split('-').length >= 3);
+      const prefix = longer.split('-').slice(0, 2).join('-');
+      const dd = await studio.getDraft(d.id);
+      const target = `assets/guides/${longer}-hero-1.jpg`;
+      dd.md = dd.md.replace(/^slug:.*$/m, `slug: ${prefix}`);
+      dd.images = { [target]: { key: 'img/none', mime: 'image/jpeg', kind: 'photo' } };
+      await studio.saveDraft(dd);
+      const blob = await call(publish, 'studio-publish', { action: 'blob', id: d.id, path: target });
+      ok(blob.status === 400, `draft "${prefix}" cannot upload ${target} (it belongs to /guide-${longer})`, blob.status);
+      dd.md = d.md; await studio.saveDraft(dd);
+    }
+    { // the draft's own photo path passes, and a photo whose line was deleted is dropped at prepare
+      const dd = await studio.getDraft(d.id);
+      const mine = `assets/guides/${slug}-studio-test-1.jpg`, gone = `assets/guides/${slug}-deleted-1.jpg`;
+      const smallJpg = require('./lib/jpeg').encode({ width: 8, height: 8, channels: 3, data: new Uint8Array(192).fill(180) }, 80);
+      await studio.store.setBin(`img/${d.id}/pick-test-a`, smallJpg); await studio.store.setBin(`img/${d.id}/pick-test-b`, smallJpg);
+      const mdLines = d.md.split('\n'); const w = mdLines.findIndex(l => /^:::warn/.test(l));
+      dd.md = [...mdLines.slice(0, w), `![A test photo](${mine})`, '', ...mdLines.slice(w)].join('\n');
+      dd.images = { [mine]: { key: `img/${d.id}/pick-test-a`, mime: 'image/jpeg', kind: 'photo' }, [gone]: { key: `img/${d.id}/pick-test-b`, mime: 'image/jpeg', kind: 'photo' } };
+      await studio.saveDraft(dd);
+      const res = await call(publish, 'studio-publish', { action: 'prepare', id: d.id });
+      ok(res.status === 200 && res.body.images.includes(mine), `accepts the draft's own photo path ${mine}`, `${res.status} ${res.body.error || ''}`);
+      ok(res.status === 200 && !res.body.images.includes(gone), 'drops a picked photo whose line is no longer in the guide');
+      dd.md = d.md;
+    }
+    { const dd = await studio.getDraft(d.id); dd.md = d.md; dd.images = {}; await studio.saveDraft(dd); }
     const prep2 = await call(publish, 'studio-publish', { action: 'prepare', id: d.id });
     const noCheck = await call(publish, 'studio-publish', { action: 'commit', id: d.id, linksChecked: true });
     ok(prep2.status === 200 && noCheck.status === 400 && /Check the links/.test(noCheck.body.error || ''), 'commit refuses until the server itself has checked every link (the client cannot claim it)', noCheck.status);
@@ -233,6 +281,89 @@ async function main() {
       const stored = await studio.store.getBin(pick.key);
       ok(stored[0] === 0xff && stored[1] === 0xd8 && !stored.includes(Buffer.from('<script>')), 'the stored ad is a fresh JPEG with none of the uploaded bytes after the image');
     }
+
+    // ---------- in-article photos and comparison cards ----------
+    console.log('In-article photos and comparison cards');
+    const jpegWidth = b => { for (let i = 2; i < b.length - 9; i++) if (b[i] === 0xff && (b[i + 1] === 0xc0 || b[i + 1] === 0xc2)) return b.readUInt16BE(i + 7); return 0; };
+    const junk = Buffer.from('<script>alert(1)</script>');
+    const photoPng = (w, h, v) => Buffer.concat([png.encode({ width: w, height: h, channels: 3, data: Buffer.alloc(w * h * 3, v) }), junk]).toString('base64');
+    u = await call(image, 'studio-image', { action: 'upload', id: d.id, kind: 'photo', alt: 'A test photo', data: jpeg });
+    ok(u.status === 400, 'a JPEG sent straight to the server as a photo is refused (the browser converts it first)', u.status);
+    { const big = png.encode({ width: 1, height: 1, channels: 3, data: Buffer.alloc(3) }); big.writeUInt32BE(30000, 16); big.writeUInt32BE(30000, 20);
+      u = await call(image, 'studio-image', { action: 'upload', id: d.id, kind: 'photo', alt: 'x', data: big.toString('base64') });
+      ok(u.status === 400, 'a PNG that claims a 30000×30000 canvas is refused before decoding', u.status); }
+    u = await call(image, 'studio-image', { action: 'upload', id: d.id, kind: 'photo', alt: 'A [test](javascript:x) photo', name: '../../Etc Passwd', data: photoPng(300, 200, 120) });
+    ok(u.status === 200, 'a PNG photo upload is accepted', u.status);
+    const up = u.body.draft.candidates.slice(-1)[0];
+    ok(up.name === 'etc-passwd' && !/[[\]()]/.test(up.alt), 'the file-name word and alt text are cleaned', `${up.name} | ${up.alt}`);
+    let cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: up.cid });
+    ok(cu.status === 400 && /cursor/.test(cu.body.error || ''), 'choosing a photo with no place to put it is refused', cu.status);
+    const warnLine = d.md.split('\n').findIndex(l => /^:::warn/.test(l)) + 1;
+    const promoLine = d.md.split('\n').findIndex(l => /^:::promo/.test(l)) + 2;
+    cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: up.cid, line: promoLine });
+    ok(cu.status === 400 && /ad boxes/.test(cu.body.error || ''), 'a photo never goes inside the ad box (cursor in :::promo is refused)', `${cu.status} ${cu.body.error || ''}`);
+    cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: up.cid, line: warnLine });
+    ok(cu.status === 200, 'choosing it with the cursor line places it', `${cu.status} ${cu.body.error || ''}`);
+    if (cu.status === 200) {
+      const dd = await studio.getDraft(d.id);
+      const p = Object.keys(dd.images).find(k => dd.images[k].kind === 'photo');
+      ok(new RegExp(`^assets/guides/${slug}-etc-passwd-\\d+\\.jpg$`).test(p || ''), 'the photo path is assets/guides/<slug>-<name>-<n>.jpg', p);
+      const stored = await studio.store.getBin(dd.images[p].key);
+      ok(stored[0] === 0xff && stored[1] === 0xd8 && !stored.includes(junk) && jpegWidth(stored) === 1200, 'the stored photo is a fresh 1200 px JPEG with none of the uploaded trailing bytes', jpegWidth(stored));
+      const lines2 = dd.md.split('\n'), at2 = lines2.findIndex(l => l.includes(`](${p})`));
+      ok(at2 > 1 && lines2[at2 - 1] === '' && lines2[at2 - 2].trim() === ':::' && lines2[at2 + 1] === '', 'the line goes after the end of the block the cursor was in (the :::warn closer), on its own line', lines2.slice(at2 - 2, at2 + 2).join(' / '));
+    }
+
+    // An AI photo goes in at its slot's place (brand names and logos are allowed, so there is no review tick).
+    let pl = await call(image, 'studio-image', { action: 'plan', id: d.id, plan: { style: 'x', images: [{ name: '../Hero Shot', aspect: '7:1', after: d.md.split('\n').find(l => /^## /.test(l)).replace(/^##\s+/, ''), alt: 'A hero photo', prompt: 'an unbranded kettle' }, { name: 'hero-shot', prompt: 'y' }] } });
+    const slots = pl.body.draft.photoPlan.slots;
+    ok(pl.status === 200 && slots[0].name === 'hero-shot' && slots[0].aspect === '3:2' && slots[1].name === 'hero-shot-2', 'the photo plan is cleaned: file-name words, unique names, known aspects', JSON.stringify(slots.map(x => [x.name, x.aspect])));
+    { const dd = await studio.getDraft(d.id); const cid = 'feedfacefeedface';
+      await studio.store.setBin(`img/${d.id}/cand-${cid}`, Buffer.from(photoPng(600, 400, 90), 'base64'));
+      dd.candidates.push({ cid, kind: 'photo', sid: slots[0].sid, source: 'kie', state: 'ready', key: `img/${d.id}/cand-${cid}`, mime: 'image/png' });
+      await studio.saveDraft(dd);
+      cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid });
+      ok(cu.status === 200 && cu.body.draft.md.includes(`![A hero photo](assets/guides/${slug}-hero-shot-1.jpg)`), 'an AI photo goes in after the slot\'s heading, with the slot\'s alt text', `${cu.status} ${cu.body.error || ''}`); }
+
+    // Comparison cards: composed on the server from two PNGs, reviewed, and they add the packaging disclosure.
+    let cd = await call(image, 'studio-image', { action: 'card', id: d.id, usual: { data: jpeg, name: 'A' }, swap: { data: photoPng(100, 100, 50), name: 'B' } });
+    ok(cd.status === 400, 'a card refuses a photo that is not a PNG', cd.status);
+    cd = await call(image, 'studio-image', { action: 'card', id: d.id, usual: { data: photoPng(300, 400, 60), name: 'Usual Brand Ketchup' }, swap: { data: photoPng(300, 400, 30), name: 'Cleaner Brand Ketchup' }, caption: 'Same aisle' });
+    ok(cd.status === 200, 'a card is composed from two PNG product photos', `${cd.status} ${cd.body.error || ''}`);
+    const card = cd.body.draft && cd.body.draft.candidates.slice(-1)[0];
+    if (card) {
+      cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: card.cid, line: warnLine });
+      ok(cu.status === 400, 'a card cannot be used until a person ticks the product check', cu.status);
+      cu = await call(image, 'studio-image', { action: 'choose', id: d.id, cid: card.cid, line: warnLine, reviewed: true });
+      ok(cu.status === 200, 'after the tick the card goes in', `${cu.status} ${cu.body.error || ''}`);
+      if (cu.status === 200) {
+        const dd = await studio.getDraft(d.id), fm = require('./lib/frontmatter').parseFrontmatter(dd.md).data;
+        ok(/brand's own packaging/.test(fm.disclosure || ''), 'the disclosure gains the line about brands\' own packaging', fm.disclosure);
+        const p = Object.keys(dd.images).find(k => dd.images[k].kind === 'card');
+        const stored = await studio.store.getBin(dd.images[p].key);
+        ok(stored[0] === 0xff && stored[1] === 0xd8 && !stored.includes(junk) && jpegWidth(stored) === 1200, 'the card is a fresh 1200 px JPEG');
+        const pv = await call(preview, 'studio-preview', { id: d.id, md: dd.md });
+        ok(pv.status === 200 && !pv.body.checks.some(c => c.level === 'FAIL' && /assets\/guides/.test(c.m)), 'the preview finds the picked photos (no missing-file FAIL)', JSON.stringify((pv.body.checks || []).filter(c => c.level === 'FAIL').map(c => c.m)));
+      }
+    }
+
+    // Two requests at once never overwrite each other's change (a Kie poll used to wipe a card composed meanwhile).
+    { const before = (await studio.getDraft(d.id)).candidates.length;
+      const [a, b2] = await Promise.all([
+        call(image, 'studio-image', { action: 'upload', id: d.id, kind: 'photo', alt: 'Parallel one', data: photoPng(120, 80, 10) }),
+        call(image, 'studio-image', { action: 'card', id: d.id, usual: { data: photoPng(100, 100, 70), name: 'One' }, swap: { data: photoPng(100, 100, 20), name: 'Two' } })]);
+      const after = (await studio.getDraft(d.id)).candidates;
+      ok(a.status === 200 && b2.status === 200 && after.length === before + 2 && after.some(x => x.alt === 'Parallel one') && after.some(x => x.kind === 'card' && x.usual === 'One'),
+        'an upload and a card at the same moment both land in the draft (atomic updates)', `${before} → ${after.length}`); }
+
+    // Placement rules, directly.
+    const photos = require('./lib/photos');
+    const doc = ['---', 'slug: t', '---', '## One', '', 'Why it matters.', 'Second line.', '', ':::promo', 'Ad copy.', ':::', '', 'Last.'].join('\n');
+    ok(photos.placeImageLine(doc, 'IMG', { after: 'One' }).split('\n').indexOf('IMG') === 8, 'after a heading, the photo follows the section\'s opening paragraph');
+    let threw = ''; try { photos.placeImageLine(doc, 'IMG', { line: 10 }); } catch (e) { threw = e.message; }
+    ok(/ad boxes/.test(threw), 'the cursor inside :::promo is refused', threw);
+    threw = ''; try { photos.placeImageLine(doc, 'IMG', { after: 'nowhere at all' }); } catch (e) { threw = e.message; }
+    ok(/is not in the guide/.test(threw), 'a "goes after" text that is not in the guide is refused with a clear message', threw);
   } finally {
     await call(drafts, 'studio-drafts', { action: 'delete', id: d.id });
   }
@@ -270,6 +401,22 @@ async function main() {
     const text = await r.text();
     ok(claudeCalls === 1 && /"t":"error"/.test(text), 'an upstream Claude error ends the stream with an error line');
     ok(!/LEAKY|sk-ant/.test(text) && /status 500/.test(text), 'the error names only the status, never the upstream body');
+    // The photo plan: no web search, and the reply is reduced to plain capped strings.
+    let sentBody = null;
+    const failing = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      if (String(url).startsWith('https://api.anthropic.com/')) {
+        sentBody = JSON.parse(init.body);
+        const plan = { style: 'Bright <script>x</script>', images: [{ name: 'hero', aspect: '9:9', after: 'Intro', alt: 'A kettle', prompt: 'An unbranded kettle', extra: 'dropped' }] };
+        return new Response(JSON.stringify({ content: [{ type: 'text', text: `<photos>${JSON.stringify(plan)}</photos>` }], stop_reason: 'end_turn', usage: {} }), { status: 200 });
+      }
+      return failing(url, init);
+    };
+    r = await ai(request('/studio/api/ai', { body: { task: 'photos', md: '---\nslug: t\n---\nBody' }, cookie }));
+    const done = (await r.text()).split('\n').filter(Boolean).map(l => JSON.parse(l)).find(m => m.t === 'done');
+    globalThis.fetch = failing;
+    ok(sentBody && !sentBody.tools, "the 'photos' task calls Claude without web search", sentBody && JSON.stringify(sentBody.tools));
+    ok(done && done.photos && done.photos.images[0].aspect === '3:2' && !/[<>]/.test(done.photos.style) && !('extra' in done.photos.images[0]), 'the photo plan comes back cleaned', JSON.stringify(done && done.photos));
     const qd = await studio.store.getJSON(`quota/${session}.json`);
     await studio.store.setJSON(`quota/${session}.json`, { ...qd, h: 30 });
     claudeCalls = 0;

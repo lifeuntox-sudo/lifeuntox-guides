@@ -99,3 +99,15 @@ legend { font-weight: 500; font-size: 14px; padding: 0 4px; }
 .log li { margin: 4px 0; }
 .log li.bad { color: var(--red); }
 .log li.good { color: var(--moss); font-weight: 500; }
+
+.cands.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cand .review { font-weight: 300; font-size: 13px; align-items: flex-start; }
+.cand .review input { margin-top: 2px; }
+.cand .where { color: var(--ink-mute); font-size: 12px; word-break: break-all; }
+.slot { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.slot .row > label.grow { flex: 3; }
+.slot textarea { resize: vertical; }
+.slot .cands { margin-top: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.pair fieldset input[type=file] { font-size: 13px; }
+@media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }

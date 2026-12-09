@@ -149,6 +149,40 @@
           <label class="btn ghost file">Upload PNG <input type="file" accept="image/png" id="upCover" hidden></label>
         </div>
         <div class="cands" id="cand-cover"></div>
+        <h2>Article photos</h2>
+        <p class="muted small">Our guides carry 4 to 9 photos in the article. The AI plans them: the subject, where each goes and its alt text. Generate options for each and pick one. Brand names and logos are allowed. The photo line goes into the guide where the plan says.</p>
+        <div class="row">
+          <button class="btn" type="button" id="planPhotos">Suggest photos with AI</button>
+          <button class="btn ghost" type="button" id="addSlot">Add a photo</button>
+        </div>
+        <label class="small">Shared style for every photo in this guide <textarea id="photoStyle" rows="2" maxlength="1500" placeholder="Empty: the house look (bright natural light, cream and soft wood, real brands allowed)"></textarea></label>
+        <div id="slots"></div>
+        <h2>Real photo</h2>
+        <p class="muted small">Your own photo or a brand&rsquo;s product shot, JPEG or PNG. It is saved as a fresh 1200 px JPEG and goes in after the paragraph the cursor is on in the editor. <span id="cursorHint"></span></p>
+        <div class="row">
+          <label>Alt text <input id="realAlt" maxlength="200" placeholder="What the photo shows, in plain words"></label>
+          <label>File name word <input id="realName" maxlength="40" placeholder="kettle"></label>
+          <label class="btn ghost file">Upload photo <input type="file" accept="image/jpeg,image/png" id="upPhoto" hidden></label>
+        </div>
+        <div class="cands" id="cand-photo"></div>
+        <h2>Product comparison card</h2>
+        <p class="muted small">&ldquo;Usual pick / Cleaner swap&rdquo;, in the look of our packshot cards. Use each brand&rsquo;s own front-of-pack photo (JPEG or PNG). It goes in after the paragraph the cursor is on, and the disclosure gets the line about brands&rsquo; own packaging.</p>
+        <div class="pair">
+          <fieldset><legend>Usual pick</legend>
+            <input type="file" accept="image/jpeg,image/png" id="cardUsualFile" aria-label="Usual pick photo">
+            <input id="cardUsualName" maxlength="80" placeholder="Heinz Tomato Ketchup" aria-label="Usual pick name">
+          </fieldset>
+          <fieldset><legend>Cleaner swap</legend>
+            <input type="file" accept="image/jpeg,image/png" id="cardSwapFile" aria-label="Cleaner swap photo">
+            <input id="cardSwapName" maxlength="80" placeholder="Primal Kitchen Organic Unsweetened Ketchup" aria-label="Cleaner swap name">
+          </fieldset>
+        </div>
+        <div class="row">
+          <label>Caption (optional) <input id="cardCaption" maxlength="120" placeholder="Same aisle, no corn syrup"></label>
+          <label>Alt text <input id="cardAlt" maxlength="200" placeholder="Empty: “usual pick next to the swap”"></label>
+          <button class="btn" type="button" id="makeCard">Compose card</button>
+        </div>
+        <div class="cands wide" id="cand-card"></div>
         <h2>First box ad (square)</h2>
         <div class="row">
           <label class="btn ghost file">Upload image <input type="file" accept="image/*" id="upPromo" hidden></label>

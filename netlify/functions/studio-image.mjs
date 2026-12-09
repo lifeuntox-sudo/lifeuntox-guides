@@ -1,5 +1,7 @@
 // Guide Studio images: covers (Kie.ai, house-style reference), CTA box ads (uploaded, or generated
-// from a campaign spec in banners/), and the images a draft has picked but not yet published.
+// from a campaign spec in banners/), in-article photos (Kie.ai from a photo plan, or uploaded real
+// photos), product comparison cards (composed here from uploaded front-of-pack photos), and the images
+// a draft has picked but not yet published.
 //
 // Long work is split into short calls the browser drives: 'cover' and 'banner' only start Kie.ai
 // tasks; the browser then calls 'poll' for each candidate until it is ready.
@@ -8,31 +10,62 @@
 //   POST { action: 'cover',  id, count?, note? }                → { draft }  (count 1–3)
 //   POST { action: 'banner', id, campaign, kind: 'promo'|'cta', count? } → { draft }
 //   POST { action: 'poll',   id, cid }                          → { draft }
-//   POST { action: 'upload', id, kind: 'cover'|'promo'|'cta', data: <base64 png> } → { draft }
-//        (PNG only, magic bytes checked, re-encoded on the server at choose, so nothing but pixels survives)
-//   POST { action: 'choose', id, cid }                          → { draft }  (sets cover / inserts the ad line)
+//   POST { action: 'upload', id, kind: 'cover'|'promo'|'cta'|'photo', data: <base64 png>, alt?, name? } → { draft }
+//        (PNG only, magic bytes and dimensions checked, re-encoded on the server at choose, so nothing but
+//        pixels survives. The browser turns a picked JPEG or PNG into a PNG first: see studio.js.)
+//   POST { action: 'plan', id, plan: { style, images: [{ sid?, name, aspect, prompt, alt, after }] } } → { draft }
+//        the photo plan (AI-proposed or edited by hand; the spec convention of images/<slug>.json)
+//   POST { action: 'photo', id, sid, count? }                   → { draft }  (Kie.ai candidates for one slot, 1–3)
+//   POST { action: 'card', id, usual: { data, name }, swap: { data, name }, caption?, alt?, name? } → { draft }
+//        a "Usual pick / Cleaner swap" card composed here (scripts/lib/packshot.js), as a ready candidate
+//   POST { action: 'choose', id, cid, alt?, line?, reviewed? }  → { draft }
+//        cover: sets the cover; promo/cta: inserts the ad line; photo/card: a 1200 px JPEG at
+//        assets/guides/<slug>-<name>-<n>.jpg, its image line placed after the slot's "after" text or the
+//        editor's cursor line. cards need reviewed: true
+//        (a person checked both photos are the front of the right product) and add the packaging disclosure.
+//        Logos and brand names are allowed in AI photos (the user's direction, 2026-12-09).
 //   POST { action: 'discard', id, cid }                         → { draft }
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const studio = require('./lib/studio.js');
-const { req: repoRequire, parseFrontmatter, fileExists } = require('./lib/studio-render.js');
+const { req: repoRequire, parseFrontmatter, fileExists, build } = require('./lib/studio-render.js');
 const kie = repoRequire('scripts/lib/kie.js');
 const cover = repoRequire('scripts/make-cover.js');
 const banner = repoRequire('scripts/make-banner.js');
 const png = repoRequire('scripts/lib/png.js');
 const { setFrontmatterField } = repoRequire('scripts/lib/frontmatter.js');
+const photos = repoRequire('scripts/lib/photos.js');
+const packshot = repoRequire('scripts/lib/packshot.js');
 
 export const config = { path: '/.netlify/functions/studio-image' };
 
-const KINDS = ['cover', 'promo', 'cta'];
+const KINDS = ['cover', 'promo', 'cta', 'photo'];
 const MAX_UPLOAD = 4 * 1024 * 1024;   // decoded PNG bytes; the request body is capped at 6 MB
+const MAX_SIDE = 4096;                // refuse larger PNGs before decoding them (a tiny file can claim a huge canvas)
+const PACK_NOTE = "Product photos are each brand's own packaging, shown for comparison; the brands do not endorse this guide.";
 const candKey = (id, cid) => `img/${id}/cand-${cid}`;
-const pickKey = (id, p) => `img/${id}/pick-${crypto.createHash('sha1').update(p).digest('hex').slice(0, 16)}`;
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const isPng = b => !!b && b.length > 8 && Buffer.from(b.subarray(0, 8)).equals(PNG_SIG);
+const sizeOk = b => { try { const { width, height } = png.dimensions(b); return width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE; } catch (e) { return false; } };
+const pngFrom = data => Buffer.from(String(data || '').replace(/^data:[^,]+,/, ''), 'base64');
+const decodeSafe = buf => { if (!isPng(buf) || !sizeOk(buf)) throw studio.safeError('Send a PNG under 4 MB and at most 4096 px on each side'); try { return png.decode(buf); } catch (e) { throw studio.safeError('That PNG could not be read. Save it again and retry.'); } };
+
+// The photo plan, cleaned: names become file-name words (unique), text fields are capped.
+function cleanPlan(p, old) {
+  const prev = (old && old.slots) || [], used = new Set();
+  const slots = (Array.isArray(p && (p.images || p.slots)) ? (p.images || p.slots) : []).slice(0, 12).map(s => {
+    s = s && typeof s === 'object' ? s : {};
+    const before = prev.find(o => o.sid === s.sid);
+    let name = photos.nameWord(s.name || s.alt), base = name;
+    for (let k = 2; used.has(name); k++) name = `${base}-${k}`;
+    used.add(name);
+    return { sid: before ? before.sid : studio.newId(), name, aspect: photos.aspectOf(s.aspect), prompt: String(s.prompt || '').slice(0, 1500),
+      alt: photos.cleanAlt(s.alt), after: String(s.after || '').replace(/[\r\n]+/g, ' ').slice(0, 200), path: before && before.name === name ? before.path || null : null };
+  });
+  return { style: String((p && p.style) || '').slice(0, 1500), slots };
+}
 
 // Reference uploads to Kie.ai are temporary; reuse them for 12 hours.
 async function refUrl(name, file) {
@@ -89,7 +122,12 @@ export default async (req) => {
   let fm;
   try { fm = parseFrontmatter(d.md).data; } catch (e) { return studio.json(400, { ok: false, error: 'The draft frontmatter does not parse. Fix it in the editor first.' }); }
   const slug = fm.slug;
-  const save = async () => studio.json(200, { ok: true, draft: await studio.saveDraft(d) });
+  // Writes go through studio.updateDraft: slow work first, then one small change to the fresh draft.
+  const commit = async fn => {
+    const draft = await studio.updateDraft(d.id, cur => { cur.candidates = cur.candidates || []; cur.images = cur.images || {}; return fn(cur); });
+    return draft ? studio.json(200, { ok: true, draft }) : studio.json(404, { ok: false, error: 'not_found' });
+  };
+  const fmOf = md => { try { return parseFrontmatter(md).data; } catch (e) { throw studio.safeError('The draft frontmatter does not parse. Fix it in the editor first.'); } };
 
   try {
     if (b.action === 'cover' || b.action === 'banner') {
@@ -111,43 +149,84 @@ export default async (req) => {
         const f = banner.FORMATS[kind];
         input = banner.bannerInput(banner.buildPrompt(spec, kind, f), spec, f, '2K');
       }
+      const added = [];
       for (let i = 0; i < count; i++) {
         const taskId = await kie.createTask(input);
-        d.candidates.push({ cid: studio.newId(), kind, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
+        added.push({ cid: studio.newId(), kind, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
       }
-      return save();
+      return commit(cur => { cur.candidates.push(...added); });
     }
 
     if (b.action === 'upload') {
       const kind = KINDS.includes(b.kind) ? b.kind : null;
       const buf = Buffer.from(String(b.data || '').replace(/^data:[^,]+,/, ''), 'base64');
-      if (!kind || !buf.length || buf.length > MAX_UPLOAD || !isPng(buf)) return studio.json(400, { ok: false, error: 'Send a PNG under 4 MB' });
+      if (!kind || !buf.length || buf.length > MAX_UPLOAD || !isPng(buf) || !sizeOk(buf)) return studio.json(400, { ok: false, error: 'Send a PNG under 4 MB and at most 4096 px on each side' });
       const cid = studio.newId(), mime = 'image/png';
       await studio.store.setBin(candKey(d.id, cid), buf);
-      d.candidates.push({ cid, kind, source: 'upload', state: 'ready', key: candKey(d.id, cid), mime, created: new Date().toISOString() });
-      return save();
+      const extra = kind === 'photo' ? { alt: photos.cleanAlt(b.alt), name: photos.nameWord(b.name || b.alt) } : {};
+      const cand = { cid, kind, source: 'upload', state: 'ready', key: candKey(d.id, cid), mime, created: new Date().toISOString(), ...extra };
+      return commit(cur => { cur.candidates.push(cand); });
+    }
+
+    if (b.action === 'plan') {
+      return commit(cur => { cur.photoPlan = cleanPlan(b.plan, cur.photoPlan); });
+    }
+
+    if (b.action === 'photo') {
+      if (!process.env.KIE_API_KEY) return studio.json(503, { ok: false, error: 'KIE_API_KEY is not set on the server' });
+      const slot = ((d.photoPlan && d.photoPlan.slots) || []).find(s => s.sid === b.sid);
+      if (!slot) return studio.json(404, { ok: false, error: 'no such photo slot' });
+      if (!slot.prompt.trim()) return studio.json(400, { ok: false, error: 'Describe the photo first (the subject prompt).' });
+      const count = Math.max(1, Math.min(3, Number(b.count) || 2));
+      const input = photos.photoInput(photos.photoPrompt(d.photoPlan.style, slot.prompt), slot.aspect);
+      const added = [];
+      for (let i = 0; i < count; i++) {
+        const taskId = await kie.createTask(input);
+        added.push({ cid: studio.newId(), kind: 'photo', sid: slot.sid, source: 'kie', taskId, state: 'pending', created: new Date().toISOString() });
+      }
+      return commit(cur => { cur.candidates.push(...added); });
+    }
+
+    if (b.action === 'card') {
+      const sides = {};
+      for (const k of ['usual', 'swap']) {
+        const s = b[k] || {}, name = String(s.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        const buf = pngFrom(s.data);
+        if (!name) return studio.json(400, { ok: false, error: `Name the ${k === 'usual' ? 'usual pick' : 'cleaner swap'} product.` });
+        if (!buf.length || buf.length > 2 * 1024 * 1024) return studio.json(400, { ok: false, error: 'Each product photo must be a PNG under 2 MB' });
+        sides[k] = { img: decodeSafe(buf), name };
+      }
+      const caption = String(b.caption || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      const out = png.encode(packshot.compose({ usual: sides.usual, swap: sides.swap, caption }));
+      const cid = studio.newId();
+      await studio.store.setBin(candKey(d.id, cid), out);
+      const alt = photos.cleanAlt(b.alt) || `${sides.usual.name} next to ${sides.swap.name}`;
+      const cand = { cid, kind: 'card', source: 'card', state: 'ready', key: candKey(d.id, cid), mime: 'image/png', created: new Date().toISOString(),
+        alt, name: photos.nameWord(b.name || sides.swap.name), usual: sides.usual.name, swap: sides.swap.name, caption };
+      return commit(cur => { cur.candidates.push(cand); });
     }
 
     const c = d.candidates.find(x => x.cid === b.cid);
     if (!c) return studio.json(404, { ok: false, error: 'no such candidate' });
+    const candOf = cur => cur.candidates.find(x => x.cid === c.cid);
 
     if (b.action === 'poll') {
-      if (c.state !== 'pending') return save();
+      if (c.state !== 'pending') return studio.json(200, { ok: true, draft: d });
       const t = await kie.getTask(c.taskId);
-      if (t.state === 'fail') { c.state = 'fail'; c.error = 'The image service could not make this one. Try again.'; }
+      let patch;
+      if (t.state === 'fail') patch = { state: 'fail', error: 'The image service could not make this one. Try again.' };
       else if (t.state === 'success') {
         const buf = await kie.download(t.url);
-        if (!isPng(buf)) { c.state = 'fail'; c.error = 'The image service sent a file that is not a PNG.'; return save(); }
-        await studio.store.setBin(candKey(d.id, c.cid), buf);
-        Object.assign(c, { state: 'ready', key: candKey(d.id, c.cid), mime: 'image/png' });
-      } else c.progress = t.progress;
-      return save();
+        if (!isPng(buf) || (c.kind === 'photo' && !sizeOk(buf))) patch = { state: 'fail', error: 'The image service sent a file that is not a PNG.' };
+        else { await studio.store.setBin(candKey(d.id, c.cid), buf); patch = { state: 'ready', key: candKey(d.id, c.cid), mime: 'image/png' }; }
+      } else patch = { progress: t.progress };
+      return commit(cur => { const x = candOf(cur); if (!x || x.state !== 'pending') return false; Object.assign(x, patch); });
     }
 
     if (b.action === 'discard') {
+      const res = await commit(cur => { cur.candidates = cur.candidates.filter(x => x.cid !== c.cid); });
       if (c.key) await studio.store.del(c.key);
-      d.candidates = d.candidates.filter(x => x !== c);
-      return save();
+      return res;
     }
 
     if (b.action === 'choose') {
@@ -155,31 +234,72 @@ export default async (req) => {
       if (!slug) return studio.json(400, { ok: false, error: 'the draft has no slug' });
       let buf = await studio.store.getBin(c.key);
       if (!buf) return studio.json(404, { ok: false, error: 'image gone' });
-      let sitePath, mime;
-      if (c.kind === 'cover') {
+      // 1. Re-encode (pixels only) and store under a fresh key. 2. Change the draft atomically.
+      // 3. Delete the files the change replaced (or this one, if the change failed).
+      let mime, change;
+      if (c.kind === 'photo' || c.kind === 'card') {
+        const slot0 = c.sid ? ((d.photoPlan && d.photoPlan.slots) || []).find(s => s.sid === c.sid) : null;
+        const alt = photos.cleanAlt(b.alt || (slot0 && slot0.alt) || c.alt);
+        if (!alt) return studio.json(400, { ok: false, error: 'Write the alt text first: what the photo shows, in a few plain words.' });
+        if (c.kind === 'card' && b.reviewed !== true) return studio.json(400, { ok: false, error: 'Check that both photos show the front of the right product, then tick the box.' });
+        buf = photos.toArticleJpeg(decodeSafe(buf)); mime = 'image/jpeg';
+        change = (cur, key, old) => {
+          const cfm = fmOf(cur.md), cslug = cfm.slug;
+          if (cslug !== slug) throw studio.safeError('The slug changed while the photo was being placed. Try again.');
+          const slot = c.sid ? ((cur.photoPlan && cur.photoPlan.slots) || []).find(s => s.sid === c.sid) : null;
+          const name = slot ? slot.name : photos.nameWord(c.name || c.kind);
+          const reuse = slot && slot.path && cur.images[slot.path];
+          const sitePath = reuse ? slot.path : nextPath(cur, n => `assets/guides/${slug}-${name}-${n}.jpg`);
+          if (reuse) old.push(cur.images[sitePath].key);
+          const line = `![${photos.cleanAlt(b.alt || (slot && slot.alt) || c.alt)}](${sitePath})`;
+          const where = Number.isInteger(b.line) ? { line: b.line } : slot && slot.after ? { after: slot.after } : {};
+          let md = photos.replaceImageLine(cur.md, sitePath, line);
+          if (md == null) { try { md = photos.placeImageLine(cur.md, line, where); } catch (e) { throw studio.safeError(e.message); } }
+          if (c.kind === 'card' && !/packaging/i.test(String(cfm.disclosure || ''))) {
+            md = setFrontmatterField(md, 'disclosure', `${String(cfm.disclosure || build.DEFAULT_DISCLOSURE).trim()} ${PACK_NOTE}`);
+          }
+          cur.md = md;
+          if (slot) slot.path = sitePath;
+          cur.images[sitePath] = { key, mime, kind: c.kind, reviewed: c.kind !== 'card' || b.reviewed === true };
+          for (const x of cur.candidates) if (x.chosenAs === sitePath) delete x.chosenAs;
+          const me = candOf(cur); if (me) me.chosenAs = sitePath;
+        };
+      } else if (c.kind === 'cover') {
         // Covers are 1200×1600 PNGs; the build derives the JPEGs.
         if (!isPng(buf)) return studio.json(400, { ok: false, error: 'Covers must be PNG (generate one, or upload a PNG)' });
         // Always decode and re-encode: only pixels reach the site, never extra chunks from the source file.
         { let img = png.decode(buf); if (img.width !== cover.TARGET.width || img.height !== cover.TARGET.height) img = png.resize(img, cover.TARGET.width, cover.TARGET.height); buf = png.encode(img); } mime = 'image/png';
-        for (const p of Object.keys(d.images)) if (d.images[p].kind === 'cover') { await studio.store.del(d.images[p].key); delete d.images[p]; }
-        sitePath = nextPath(d, n => `assets/covers/${slug}-${n}.png`);
-        d.md = setFrontmatterField(d.md, 'cover', sitePath);
+        change = (cur, key, old) => {
+          for (const p of Object.keys(cur.images)) if (cur.images[p].kind === 'cover') { old.push(cur.images[p].key); delete cur.images[p]; }
+          const sitePath = nextPath(cur, n => `assets/covers/${slug}-${n}.png`);
+          cur.md = setFrontmatterField(cur.md, 'cover', sitePath);
+          cur.images[sitePath] = { key, mime, kind: c.kind };
+          for (const x of cur.candidates) if (x.kind === c.kind) delete x.chosenAs;
+          const me = candOf(cur); if (me) me.chosenAs = sitePath;
+        };
       } else {
         // Ads are square 1200×1200 JPEGs, always re-encoded from the PNG candidate.
         if (!isPng(buf)) return studio.json(400, { ok: false, error: 'Ads must be PNG. Upload the image again.' });
         buf = banner.toJpeg(buf, banner.FORMATS[c.kind]).jpg;
         mime = 'image/jpeg';
-        for (const p of Object.keys(d.images)) if (d.images[p].kind === c.kind) { await studio.store.del(d.images[p].key); delete d.images[p]; }
-        sitePath = nextPath(d, n => `assets/banners/${slug}-${c.kind}-${n}.jpg`);
-        const alt = String(b.alt || (fm.sponsor ? `${fm.sponsor} offer for Lifeuntox readers` : 'Offer for Lifeuntox readers')).replace(/[\[\]()]/g, '').slice(0, 140);
-        d.md = insertAd(d.md, c.kind, sitePath, alt);
+        change = (cur, key, old) => {
+          for (const p of Object.keys(cur.images)) if (cur.images[p].kind === c.kind) { old.push(cur.images[p].key); delete cur.images[p]; }
+          const sitePath = nextPath(cur, n => `assets/banners/${slug}-${c.kind}-${n}.jpg`);
+          const cfm = fmOf(cur.md);
+          const alt = String(b.alt || (cfm.sponsor ? `${cfm.sponsor} offer for Lifeuntox readers` : 'Offer for Lifeuntox readers')).replace(/[\[\]()]/g, '').slice(0, 140);
+          cur.md = insertAd(cur.md, c.kind, sitePath, alt);
+          cur.images[sitePath] = { key, mime, kind: c.kind };
+          for (const x of cur.candidates) if (x.kind === c.kind) delete x.chosenAs;
+          const me = candOf(cur); if (me) me.chosenAs = sitePath;
+        };
       }
-      const key = pickKey(d.id, sitePath);
+      const key = `img/${d.id}/pick-${studio.newId()}`;
       await studio.store.setBin(key, buf);
-      d.images[sitePath] = { key, mime, kind: c.kind };
-      for (const x of d.candidates) if (x.kind === c.kind) delete x.chosenAs;
-      c.chosenAs = sitePath;
-      return save();
+      let old = [], res;
+      try { res = await commit(cur => { old = []; change(cur, key, old); }); }
+      catch (e) { await studio.store.del(key); throw e; }
+      for (const k of old) if (k && k !== key) await studio.store.del(k);
+      return res;
     }
     return studio.json(400, { ok: false, error: 'action' });
   } catch (e) {

@@ -24,5 +24,6 @@
     "banners/*.json",
     "content/**",
     "site/studio/assets.json",
-    "site/assets/lifeuntox-logo.png"
+    "site/assets/lifeuntox-logo.png",
+    "images/fonts/*.ttf"
   ]

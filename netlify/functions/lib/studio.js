@@ -122,9 +122,14 @@ const store = {
   // same counter value. Returns the value written (or the current one when fn returned undefined).
   async update(key, fn) {
     if (!ON_LAMBDA) {
-      const next = fn(await this.getJSON(key));
-      if (next !== undefined) await this.setJSON(key, next);
-      return next === undefined ? this.getJSON(key) : next;
+      // Read, change and write with no await in between, so requests in the same process cannot interleave.
+      let cur = null;
+      try { cur = JSON.parse(fs.readFileSync(localFile(key), 'utf8')); } catch (e) { /* missing */ }
+      const next = fn(cur);
+      if (next === undefined) return cur;
+      fs.mkdirSync(LOCAL_DIR, { recursive: true });
+      fs.writeFileSync(localFile(key), JSON.stringify(next));
+      return next;
     }
     for (let attempt = 0; attempt < 8; attempt++) {
       const cur = await blobs().getWithMetadata(key, { type: 'json' });
@@ -162,6 +167,21 @@ const newId = () => crypto.randomBytes(8).toString('hex');
 const draftKey = id => `drafts/${id}.json`;
 async function getDraft(id) { return /^[a-f0-9]{16}$/.test(String(id)) ? store.getJSON(draftKey(id)) : null; }
 async function saveDraft(d) { d.updated = new Date().toISOString(); await store.setJSON(draftKey(d.id), d); return d; }
+// Atomic change to a stored draft: fn(current) mutates it (return false to leave it unchanged). Every
+// write to an existing draft goes through here, so two requests at once (a Kie poll while an upload
+// lands, an autosave while a photo is placed) never overwrite each other's change. fn may run more
+// than once on Netlify (ETag retries), so it must only change the draft it is given.
+async function updateDraft(id, fn) {
+  if (!/^[a-f0-9]{16}$/.test(String(id))) return null;
+  let gone = false;
+  const out = await store.update(draftKey(id), cur => {
+    if (!cur) { gone = true; return undefined; }
+    if (fn(cur) === false) return undefined;
+    cur.updated = new Date().toISOString();
+    return cur;
+  });
+  return gone ? null : out;
+}
 
 // The link library: Blobs copy (newest) seeded from the deployed affiliates.json.
 async function getLibrary() {
@@ -208,5 +228,5 @@ async function repoText(rel) {
 
 module.exports = {
   ON_LAMBDA, ROOT, REPO, BRANCH, json, readBody, safeError, failResponse, cookieValue, guard, passwordMatches, loginCookie, logoutCookie,
-  store, newId, getDraft, saveDraft, getLibrary, setLibrary, siteFileExists, hasGitHub, gh, repoText
+  store, newId, getDraft, saveDraft, updateDraft, getLibrary, setLibrary, siteFileExists, hasGitHub, gh, repoText
 };
