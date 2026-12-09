@@ -241,7 +241,7 @@ slug: clean-meat-directory
 code: CHICKEN            # comment word, searchable, never displayed
 title: The Clean Meat Directory
 sub: 10 safe chicken brands to buy today
-cat: Food                # Water | Kitchen | Home | Personal care | Family | Food
+cat: Food                # an existing category (Food, Water, Kitchen, Home, Personal care, Family…) or a new one; see "Categories" below
 added: 2026-09-11
 reads: 0
 badge: 10 verified brands

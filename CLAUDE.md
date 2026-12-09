@@ -115,7 +115,7 @@ slug: clean-meat-directory
 code: CHICKEN            # comment word, searchable, never displayed
 title: The Clean Meat Directory
 sub: 10 safe chicken brands to buy today
-cat: Food                # Water | Kitchen | Home | Personal care | Family | Food
+cat: Food                # an existing category (Food, Water, Kitchen, Home, Personal care, Family…) or a new one; see "Categories" below
 added: 2026-09-11
 reads: 0
 badge: 10 verified brands
@@ -183,6 +183,13 @@ netlify/functions/    subscribe.mjs (gate, directory strip and footer box post h
 ### Required frontmatter field beyond section 7: `tags`
 
 `tags: [sleep, menopause, gut health]`: three or more health and life topics the guide touches that are not its product category. They feed the directory search (a reader typing "sleep" finds every guide tagged sleep, whatever its category) and pick the "More free guides" (shared tags first). Never displayed. `new-guide` scaffolds the field, `check-guide` fails when it is empty.
+
+### Categories are open, and the AI picks them (since 2026-12-09, the user's direction)
+
+`cat` is the one topic a guide sits under; each category is a topic button on the guides page, built from guides.json, so a new category gets its button with no other change. The six we started with (Food, Water, Kitchen, Home, Personal care, Family) are the base list; `scaffold.categories()` adds every category in guides.json, with counts.
+
+- **In the Guide Studio, nobody picks the category or tags.** The New guide form has no Category or Tags fields; the scaffold leaves both empty and the AI fills them when it writes the draft, from the categories and tags in use (`studio-drafts` GET returns them; `taxonomyNote` and `CATEGORY_RULES` in `studio-ai.js`). It picks an existing category whenever the guide fits one, and creates a new one (Supplements, Sleep) only when the main subject fits none and more guides on it are likely; never a synonym, plural or narrower version of an existing one. Tags: 3 to 8 lowercase topics beyond the category, reusing existing tag wording. A "Start blank" draft FAILs the check until "Fix FAIL lines with AI" (or a person) fills them.
+- **Format** (`catProblem` in `scripts/lib/scaffold.js`, enforced by `check-guide`): 1 to 3 words of letters (and `&`), first letter capital, 24 characters at most. A category that matches an existing one in another case FAILs ("food" → "Food"). A new category gets a WARN saying it becomes a new topic button. `npm run new-guide` accepts a new category the same way.
 
 ### Optional frontmatter fields (beyond section 7)
 

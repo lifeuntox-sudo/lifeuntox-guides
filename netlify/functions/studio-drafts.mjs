@@ -1,7 +1,7 @@
 // Guide Studio drafts. Nothing here touches the repo: drafts live in the studio store until Publish.
-//   GET                → { drafts: [summary], live: [{ slug, title, code, cat }] }
+//   GET                → { drafts: [summary], live: [{ slug, title, code, cat }], categories: [{ name, count }], tags: [string] }
 //   GET ?id=           → { draft }
-//   POST { action: 'new', title, code, cat, tags, sub?, advertiser } → { draft }   (from the scaffold)
+//   POST { action: 'new', title, code, sub?, advertiser } → { draft }   (from the scaffold; cat and tags left empty for the AI)
 //   POST { action: 'open-live', slug }    → { draft }   (a published guide, read from GitHub or the working copy)
 //   POST { action: 'save', id, md, products?, brief? } → { draft }
 //   POST { action: 'advertiser', id, advertiser } → { draft }   (rewrites the placement fields in the frontmatter)
@@ -75,7 +75,10 @@ export default async (req) => {
       const d = await studio.getDraft(id);
       return d ? studio.json(200, { ok: true, draft: d }) : studio.json(404, { ok: false, error: 'not_found' });
     }
-    return studio.json(200, { ok: true, drafts: await listDrafts(), live: liveGuides(), github: studio.hasGitHub() });
+    const all = guidesDb.load();
+    // categories and tags in use: the AI picks the new guide's category and tags from these (or adds a new one)
+    return studio.json(200, { ok: true, drafts: await listDrafts(), live: liveGuides(), github: studio.hasGitHub(),
+      categories: scaffold.categories(all), tags: scaffold.commonTags(all) });
   }
   if (req.method !== 'POST') return studio.json(405, { ok: false, error: 'method' });
   const b = await studio.readBody(req);
@@ -83,13 +86,14 @@ export default async (req) => {
 
   if (b.action === 'new') {
     const title = String(b.title || '').trim().slice(0, 140);
-    const cat = scaffold.CATS.find(c => c.toLowerCase() === String(b.cat || '').toLowerCase());
     const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
-    if (!title || !cat || !code) return studio.json(400, { ok: false, error: 'Title, comment word and category are required' });
+    if (!title || !code) return studio.json(400, { ok: false, error: 'Title and comment word are required' });
+    // The AI picks the category and tags when it writes the draft; the scaffold leaves them empty.
+    const cat = '';
     const slug = scaffold.slugify(b.slug || title);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return studio.json(400, { ok: false, error: `bad slug "${slug}"` });
     if (contentSlugs().includes(slug)) return studio.json(409, { ok: false, error: `A live guide already uses the slug "${slug}". Open it with "Edit a live guide", or change the title.` });
-    const tags = (Array.isArray(b.tags) ? b.tags : String(b.tags || '').split(',')).map(s => String(s).trim()).filter(Boolean).slice(0, 20);
+    const tags = [];
     const g = { slug, code, title, cat, sub: String(b.sub || 'One line on what the reader gets').slice(0, 160), added: today(), reads: 0, badge: '', color: '#1a4a1a',
       desc: 'One-paragraph excerpt for the card, 25 to 40 words, that names the problem and the fix.', keywords: [slug.split('-')[0]], tags };
     let md = scaffold.frontmatter(g, `one clean photographic subject for ${title.toLowerCase()}`) + scaffold.body(g);

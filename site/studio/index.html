@@ -52,15 +52,8 @@
       <h1>New guide</h1>
       <form id="newForm" class="stack">
         <label>Title <input name="title" required maxlength="140" placeholder="The Clean Meat Directory"></label>
-        <div class="row">
-          <label>Comment word <input name="code" required maxlength="24" placeholder="CHICKEN"></label>
-          <label>Category
-            <select name="cat" required>
-              <option>Food</option><option>Water</option><option>Kitchen</option><option>Home</option><option>Personal care</option><option>Family</option>
-            </select>
-          </label>
-        </div>
-        <label>Tags <input name="tags" placeholder="sleep, gut health, kids (3 or more topics beyond the category)"></label>
+        <label>Comment word <input name="code" required maxlength="24" placeholder="CHICKEN"></label>
+        <p class="muted small">The AI picks the category and tags: an existing category where the guide fits, a new one (Supplements, Sleep) where none does.</p>
         <fieldset>
           <legend>Who do the CTA boxes advertise?</legend>
           <select name="advType" id="advType">

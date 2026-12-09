@@ -14,7 +14,11 @@ const { parseFrontmatter } = require('./frontmatter');
 const { renderArticle, textOf } = require('./markdown');
 const affiliates = require('./affiliates');
 
-const CATS = ['Water', 'Kitchen', 'Home', 'Personal care', 'Family', 'Food'];
+const { categories, catProblem, knownCat } = require('./scaffold');
+// The categories in use (the base six plus guides.json). opts.categories overrides it in tests.
+function knownCategories() {
+  try { return categories(require('./guides').load()).map(c => c.name); } catch (e) { return categories([]).map(c => c.name); }
+}
 const COLOURED = new Set(['inside', 'insight', 'warn', 'promo', 'buy', 'cta']);
 const HEDGES = /\b(might|perhaps|maybe|could be|may be|possibly|arguably|somewhat|seems? to|it is thought)\b/gi;
 const JARGON = /\b(leverage|leveraging|optimi[sz]e|optimi[sz]ing|synergy|synerg(ies|istic)|utili[sz]e|holistic|paradigm|ecosystem|game.?changer|unlock(?:ing)? (?:the|your) potential)\b/gi;
@@ -77,11 +81,17 @@ async function checkSource(src, opts = {}) {
   // frontmatter
   for (const k of ['slug', 'code', 'title', 'sub', 'cat', 'added', 'desc', 'keywords']) if (fm[k] == null || fm[k] === '' || (Array.isArray(fm[k]) && !fm[k].length)) fail(`frontmatter: "${k}" is missing`);
   if (slug && fm.slug && fm.slug !== slug) fail(`frontmatter slug "${fm.slug}" does not match the file name`);
-  if (fm.cat && !CATS.includes(fm.cat)) fail(`frontmatter: cat "${fm.cat}" is not one of ${CATS.join(' | ')}`);
+  const cats = opts.categories || knownCategories();
+  if (fm.cat) {
+    const bad = catProblem(fm.cat), same = knownCat(fm.cat, cats);
+    if (same && same !== fm.cat) fail(`frontmatter: cat "${fm.cat}" should be spelled "${same}", like the existing category`);
+    else if (typeof fm.cat !== 'string' || bad) fail(`frontmatter: cat "${fm.cat}" ${bad || 'must be text'}`);
+    else if (!same) warn(`frontmatter: "${fm.cat}" is a new category; it becomes a new topic button on the guides page. Use an existing one (${cats.join(', ')}) unless none fits`);
+  }
   const tags = Array.isArray(fm.tags) ? fm.tags.filter(Boolean) : [];
   if (!tags.length) fail('frontmatter: "tags" is empty. Add 3 or more health and life topics the guide touches beyond its category (sleep, menopause, gut health, kids…)');
   else if (tags.length < 3) warn(`frontmatter: only ${tags.length} tag${tags.length === 1 ? '' : 's'}; aim for 3 or more so the guide is found by topic and linked from related guides`);
-  if (tags.some(t => CATS.map(c => c.toLowerCase()).includes(String(t).toLowerCase()))) warn('frontmatter: tags repeat a product category; tags are for topics beyond the category');
+  if (tags.some(t => [...cats, String(fm.cat || '')].map(c => c.toLowerCase()).includes(String(t).toLowerCase()))) warn('frontmatter: tags repeat a product category; tags are for topics beyond the category');
   if (fm.code && String(fm.code) !== String(fm.code).toUpperCase()) warn('frontmatter: code should be uppercase');
   const descWords = String(fm.desc || '').split(/\s+/).filter(Boolean).length;
   if (fm.desc && (descWords < 20 || descWords > 45)) warn(`frontmatter: desc is ${descWords} words (aim for 25–40)`);

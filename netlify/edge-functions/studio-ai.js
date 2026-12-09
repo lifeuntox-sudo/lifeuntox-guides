@@ -4,8 +4,9 @@
 //   {"t":"done", ...result}      at the end
 //   {"t":"error","error":"..."}  on failure
 //
-// POST { task: 'draft',    brief, scaffold, library?, pdf?, text? }  → { md, photos }
-// POST { task: 'revise',   md, instruction, checks?, library? }       → { md }
+// POST { task: 'draft',    brief, scaffold, library?, taxonomy?, pdf?, text? }  → { md, photos }   (the AI picks cat and tags)
+// POST { task: 'revise',   md, instruction, checks?, library?, taxonomy? } → { md }
+// taxonomy: { categories: [{ name, count }], tags: [string] }, the categories and tags in use (studio-drafts GET).
 // POST { task: 'products', md, library? }                             → { products: [...] }
 // POST { task: 'photos',   md, products? }                            → { photos }   (up to 8 web searches)
 //
@@ -82,7 +83,9 @@ const STUDIO_RULES = `
 
 You write and revise guides for guides.lifeuntox.com, as the Lifeuntox Team. Everything above is the house design system and it is binding. Today is ${'{{TODAY}}'}.
 
-Output: when asked for a guide, return the complete Markdown file (frontmatter and body) inside <guide> and </guide> tags, and nothing else outside the tags. Write the body in the ::: block syntax described above, with every canonical block in order, including exactly one :::gate line, one :::promo block and one :::cta block. Keep the frontmatter fields slug, code, cat, added, reads, color, cover, placements, sponsor, sponsor_palette, sponsor_note, partner_product_1 and partner_product_2 exactly as given unless the instruction says otherwise. Fill title, sub, deck, badge, cover_subject (one photographic subject for the cover), keywords (10 or more), tags (3 or more health and life topics beyond the category) and desc (25 to 40 words). Remove every TODO comment.
+Output: when asked for a guide, return the complete Markdown file (frontmatter and body) inside <guide> and </guide> tags, and nothing else outside the tags. Write the body in the ::: block syntax described above, with every canonical block in order, including exactly one :::gate line, one :::promo block and one :::cta block. Keep the frontmatter fields slug, code, added, reads, color, cover, placements, sponsor, sponsor_palette, sponsor_note, partner_product_1 and partner_product_2 exactly as given unless the instruction says otherwise. Fill title, sub, deck, badge, cover_subject (one photographic subject for the cover), keywords (10 or more), cat and tags (by the category rules below) and desc (25 to 40 words). Remove every TODO comment.
+
+${'{{CATEGORY_RULES}}'}
 
 Advertiser rules (standing rules, never break them):
 - The CTA boxes (:::promo and :::cta) advertise only the product the team named for this guide, as stated in the brief or the frontmatter. Never write NOTOXCHEF, and never advertise any NOTOXCHEF product, unless the advertiser is NOTOXCHEF.
@@ -131,8 +134,24 @@ Rules for the plan:
 - Brand names, logos and real packaging are allowed in AI photos: when the guide names a product, the prompt may name it and describe its packaging. No close-up faces.
 - The plan is data for the studio: plain JSON, no comments, no HTML.`;
 
+const CATEGORY_RULES = `Category and tags (the team no longer picks them; you do):
+- cat is the one topic button a reader browsing the guides page would look under. Pick an existing category from the list in the request whenever the guide's main subject fits it, spelled exactly as listed.
+- Create a new category only when the main subject fits none of them and is a lasting topic that more guides will cover (for example Supplements or Sleep). A new category is short Title case: 1 to 3 words, letters and & only, 24 characters at most, first letter capital. Never a synonym, plural or narrower version of an existing category (no "Foods", "Groceries" or "Snacks" next to Food).
+- When revising, keep cat as it is unless it is empty, the checker flags it, or the instruction asks for a change.
+- tags: 3 to 8 lowercase health and life topics the guide touches beyond its category (sleep, menopause, gut health, kids, pets). Reuse the wording of the existing tags in the request when one fits; never repeat the category or any category name as a tag.`;
+
 function system() {
-  return [{ type: 'text', text: DESIGN_SYSTEM + '\n\n' + STUDIO_RULES.replace('{{TODAY}}', today()), cache_control: { type: 'ephemeral' } }];
+  return [{ type: 'text', text: DESIGN_SYSTEM + '\n\n' + STUDIO_RULES.replace('{{TODAY}}', today()).replace('{{CATEGORY_RULES}}', CATEGORY_RULES), cache_control: { type: 'ephemeral' } }];
+}
+// The categories and tags in use (from the studio's drafts list): data for the AI, so capped and cleaned.
+function taxonomyNote(t) {
+  const cats = (Array.isArray(t && t.categories) ? t.categories : []).slice(0, 40)
+    .map(c => ({ name: String((c && c.name) || '').trim(), count: Math.max(0, Math.floor(Number(c && c.count) || 0)) }))
+    .filter(c => c.name.length <= 24 && /^[A-Za-z]+(?: (?:&|[A-Za-z]+)){0,2}$/.test(c.name));
+  const tags = (Array.isArray(t && t.tags) ? t.tags : []).slice(0, 150)
+    .map(x => String(x || '').trim().toLowerCase()).filter(x => /^[a-z0-9][a-z0-9 &'-]{0,39}$/.test(x));
+  return `Existing categories (guides in each): ${cats.length ? cats.map(c => `${c.name} (${c.count})`).join(', ') : 'Food, Water, Kitchen, Home, Personal care, Family'}.
+Existing tags, most used first: ${tags.length ? tags.join(', ') : '(none given)'}.`;
 }
 function libraryNote(lib) {
   if (!Array.isArray(lib) || !lib.length) return 'The affiliate link library is empty.';
@@ -155,14 +174,15 @@ function draftMessages(b) {
 
 Title: ${clip(brief.title, 200)}
 Comment word (code): ${clip(brief.code, 40)}
-Category: ${clip(brief.cat, 40)}
-Tags: ${clip((brief.tags || []).join(', '), 400)}
 Advertiser for the CTA boxes: ${advText}
 
 Notes from the team:
 ${clip(brief.notes, 20000) || '(none)'}
 ${b.text ? `\nSource material pasted by the team:\n${clip(b.text, 120000)}\n` : ''}${b.pdf ? '\nThe attached PDF is source material from the team (for example an earlier lead magnet). Use its substance, check its claims, and rewrite it in the house design system.\n' : ''}
 ${libraryNote(b.library)}
+
+${taxonomyNote(b.taxonomy)}
+Pick the guide's cat and tags from these by the category rules.
 
 Start from this scaffold. Keep its frontmatter values where the rules say so, and replace all of its placeholder copy:
 <scaffold>
@@ -187,6 +207,8 @@ Instruction from the team: ${clip(b.instruction, 8000) || 'Fix every FAIL line f
 
 ${checks ? `Checker results for the current file:\n${checks}\n` : ''}
 ${libraryNote(b.library)}
+
+${taxonomyNote(b.taxonomy)}
 
 Change only what the instruction and the checks need; keep everything else as it is. Return the complete revised file inside <guide></guide>.
 
