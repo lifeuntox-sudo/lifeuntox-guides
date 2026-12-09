@@ -2,7 +2,8 @@
 //   GET                                   → { library }
 //   POST { action: 'add', entry: { brand, product, url, program?, productUrl? } } → { library }
 //   POST { action: 'remove', url }        → { library }
-//   POST { action: 'check', id?, urls: [≤5] } → { results: [{ url, ok, status }] }   (HEAD, then GET, as check-guide does)
+//   POST { action: 'check', id?, urls: [≤5] } → { results: [{ url, ok, status }] }   (HEAD, then GET, as check-guide does;
+//                                                                            401/403/429 → ok with unverified: true)
 //        https only; hosts that resolve to private, loopback or link-local addresses are refused, and every
 //        redirect hop is checked again, so the check cannot be used to probe the server's network. With an
 //        id, the results are saved on the draft and publish verifies them (it never trusts the browser).
@@ -52,10 +53,15 @@ async function fetchChecked(url, method) {
   }
   return { status: 'redirects' };
 }
+const UNVERIFIABLE = [401, 403, 429];
 async function linkOk(url) {
   try {
     let r = await fetchChecked(url, 'HEAD');
     if ([403, 404, 405].includes(r.status)) r = await fetchChecked(url, 'GET');
+    // 401/403/429 are how many sites (usda.gov, cdc.gov, npr.org) turn away requests from data-centre
+    // servers. The page itself is fine in a browser, so these do not block publish: they come back as
+    // ok but unverified, and the publish log lists them for a person to click.
+    if (UNVERIFIABLE.includes(r.status)) return { ok: true, unverified: true, status: r.status };
     return { ok: !!r.ok, status: typeof r.status === 'number' ? r.status : r.status === 'blocked' ? 'not a public https address' : 'too many redirects' };
   } catch (e) { return { ok: false, status: e && e.name === 'TimeoutError' ? 'timeout' : 'error' }; }
 }
@@ -87,7 +93,7 @@ export default async (req) => {
   }
   if (b.action === 'check') {
     const urls = (Array.isArray(b.urls) ? b.urls : []).map(u => String(u).slice(0, 2000)).slice(0, 5);
-    const results = await Promise.all(urls.map(async url => { const r = await linkOk(url); return { url, ok: r.ok, status: r.status }; }));
+    const results = await Promise.all(urls.map(async url => { const r = await linkOk(url); return { url, ok: r.ok, status: r.status, ...(r.unverified ? { unverified: true } : {}) }; }));
     if (b.id && /^[a-f0-9]{16}$/.test(String(b.id))) {
       await studio.store.update(`drafts/${b.id}.json`, d => {
         if (!d || !d.publish) return undefined;

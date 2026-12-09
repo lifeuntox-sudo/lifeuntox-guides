@@ -422,13 +422,15 @@
       await save();
       const prep = await api('studio-publish', { action: 'prepare', id: state.draft.id });
       log(`Checks pass. Checking ${prep.links.length} links…`);
-      const bad = [];
+      const bad = [], unverified = [];
       for (let i = 0; i < prep.links.length; i += 5) {
         const { results } = await api('studio-links', { action: 'check', id: state.draft.id, urls: prep.links.slice(i, i + 5) });
         results.filter(r => !r.ok).forEach(r => bad.push(r));
+        results.filter(r => r.ok && r.unverified).forEach(r => unverified.push(r));
       }
       if (bad.length) { bad.forEach(r => log(`Link does not resolve (${r.status}): ${r.url}`, 'bad')); throw new Error('Fix the dead links, then publish again.'); }
-      log('Every link resolves.');
+      unverified.forEach(r => log(`Could not verify (the site refuses automated checks, ${r.status}). Open it to be sure: ${r.url}`));
+      log(unverified.length ? 'Every other link resolves.' : 'Every link resolves.');
       for (const p of prep.images) { log(`Uploading ${p}…`); await api('studio-publish', { action: 'blob', id: state.draft.id, path: p }); }
       const before = await pageText('/guide-' + prep.slug);
       const done = await api('studio-publish', { action: 'commit', id: state.draft.id });

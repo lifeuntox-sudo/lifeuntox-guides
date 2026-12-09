@@ -194,6 +194,20 @@ async function main() {
     const lc = await call(links, 'studio-links', { action: 'check', urls: ['http://example.com/', 'https://127.0.0.1/', 'https://169.254.169.254/latest/meta-data/', 'https://localhost:9001/', 'https://[::1]/'] });
     ok(lc.status === 200 && lc.body.results.every(r => r.ok === false && r.status === 'not a public https address'), 'http, loopback, link-local and localhost URLs are refused without a request', JSON.stringify(lc.body.results && lc.body.results.map(r => r.status)));
 
+    // Sites that turn away data-centre requests (403) do not block publish; dead links (404) still do.
+    console.log('Link checks (bot-blocking sites)');
+    const realFetch = globalThis.fetch;
+    const codes = { '/forbidden': 403, '/limited': 429, '/gone': 404, '/fine': 200 };
+    globalThis.fetch = async (u) => new Response(null, { status: codes[new URL(u).pathname] || 500 });
+    try {
+      const host = 'https://93.184.215.14';
+      const bc = await call(links, 'studio-links', { action: 'check', urls: Object.keys(codes).map(p => host + p) });
+      const by = Object.fromEntries((bc.body.results || []).map(r => [new URL(r.url).pathname, r]));
+      ok(by['/forbidden'] && by['/forbidden'].ok === true && by['/forbidden'].unverified === true && by['/limited'].ok === true && by['/limited'].unverified === true, '403 and 429 come back ok but unverified', JSON.stringify(bc.body.results));
+      ok(by['/gone'] && by['/gone'].ok === false && by['/gone'].status === 404, 'a 404 still fails the check');
+      ok(by['/fine'] && by['/fine'].ok === true && !by['/fine'].unverified, 'a 200 is ok and verified');
+    } finally { globalThis.fetch = realFetch; }
+
     // ---------- 6. uploads ----------
     console.log('Uploads');
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1]).toString('base64');
