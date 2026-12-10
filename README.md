@@ -10,7 +10,7 @@ npm run build             # renders site/
 npm run dev               # http://localhost:8888 with live rebuild + local functions
 ```
 
-Run `npm install` once: the only dependency is `@netlify/blobs`, used by the phone opt-in function. Node 20.12 or newer.
+Run `npm install` once: the only dependency is `@netlify/blobs`, used by the phone opt-in function. Node 22.12 or newer.
 
 ## Publishing a guide
 
