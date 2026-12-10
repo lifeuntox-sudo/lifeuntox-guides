@@ -254,9 +254,33 @@
   });
 
   // ---------- editor ----------
+  // A draft that would not load: say so, lock the editor and never let an autosave run. Without this the
+  // editor showed an empty box and the next keystroke autosaved it over the real draft.
+  function loadFailed(id, err) {
+    state.draft = null; state.loadFailed = true; state.dirty = false;
+    $('#viewEditor').hidden = true;
+    const box = document.createElement('div');
+    box.id = 'loadErr'; box.setAttribute('role', 'alert');
+    box.style.cssText = 'margin:24px auto;max-width:640px;padding:16px 20px;border:2px solid #b3261e;border-radius:8px;background:#fdecea;color:#601410';
+    box.innerHTML = `<p><b>This draft could not be loaded.</b> ${esc(err.message)}</p><p>Nothing has been changed or saved. Editing is switched off so the draft cannot be overwritten.</p><p><button type="button" class="btn" id="loadRetry">Try again</button> <a href="/studio/" data-go>Back to drafts</a></p>`;
+    $('#viewEditor').parentNode.insertBefore(box, $('#viewEditor'));
+    $('#loadRetry').addEventListener('click', () => openEditor(id).catch(e => toast(e.message, true)));
+    toast('Could not load this draft. Editing is switched off so nothing is overwritten.', true);
+  }
   async function openEditor(id, opts = {}) {
-    show('editor');
-    const { draft } = await api('studio-drafts?id=' + encodeURIComponent(id));
+    clearTimeout(state.saveTimer); clearTimeout(state.previewTimer);
+    state.draft = null; state.dirty = false; state.loadFailed = false; state.slotMsg = {};
+    show('editor'); $('#md').value = ''; $('#md').readOnly = true; $('#saveState').textContent = 'Loading…';
+    let draft;
+    for (let i = 0; ; i++) {   // up to 3 tries, 0.5 s then 1.5 s apart: a passing storage hiccup is not shown as a failure
+      try { ({ draft } = await api('studio-drafts?id=' + encodeURIComponent(id))); break; }
+      catch (err) {
+        if (err.message === 'Signed out') throw err;
+        if (i < 2 && !(err.body && err.body.error === 'not_found')) { await new Promise(r => setTimeout(r, 500 + i * 1000)); continue; }
+        loadFailed(id, err); return;
+      }
+    }
+    $('#md').readOnly = false;
     state.draft = draft; state.dirty = false; state.slotMsg = {};
     if (!state.library.length) state.library = (await api('studio-links')).library;
     $('#md').value = draft.md;
