@@ -436,5 +436,20 @@
     "keywords": ["herbal remedies", "herbs that work", "ginger for nausea", "peppermint oil ibs", "elderberry", "garlic blood pressure", "turmeric", "chamomile", "flexner report", "herb drug interactions"],
     "tags": ["supplements", "misinformation", "gut health", "immune health", "pregnancy", "label reading", "heavy metals"],
     "desc": "Which herbal remedies actually work? We explain the Flexner Report fairly, then rate 10 popular herbs and remedies by the evidence, with safety notes, drug interactions and how to choose a quality product."
+  },
+  {
+    "slug": "real-chicken-buyers-guide",
+    "reads": 0,
+    "code": "BIRD",
+    "title": "The Real Chicken Buyer's Guide",
+    "sub": "How to spot lab-grown chicken, what chicken labels really mean, and where to buy real chicken",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "8 label claims decoded",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/real-chicken-buyers-guide-1.png",
+    "keywords": ["lab grown chicken", "cell cultivated chicken", "cultivated meat", "upside foods", "good meat", "chicken labels", "air chilled", "no antibiotics ever", "pasture raised chicken", "organic chicken"],
+    "tags": ["label reading", "food safety", "meat", "antibiotics", "regulation", "misinformation", "grocery shopping"],
+    "desc": "Is lab-grown chicken on your plate? We explain cell-cultivated chicken, who sells it and how USDA requires it to be labeled, then decode 8 chicken label claims and name 2 checked brands."
   }
 ]
