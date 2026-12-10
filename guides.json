@@ -481,5 +481,20 @@
     "keywords": ["healthy swaps", "this not that", "brown rice arsenic", "a2 milk", "loose leaf tea", "microplastics tea bags", "sea salt lead", "grass fed beef", "organic cotton tampons", "wild caught fish"],
     "tags": ["label reading", "heavy metals", "microplastics", "digestion", "budget shopping", "misinformation", "sustainability"],
     "desc": "Is white rice better than brown? Are tea bags full of plastic? We check 14 viral swaps against FDA, USDA and peer-reviewed research, then name 7 vetted US brands and a printable checklist."
+  },
+  {
+    "slug": "cooking-oil-swap-guide",
+    "reads": 0,
+    "code": "OIL",
+    "title": "The Cooking Oil Swap Guide",
+    "sub": "How canola is made, how to spot refined seed oils, and the best fat for every way you cook",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "5 cooking methods matched",
+    "color": "#6b4a12",
+    "cover": "assets/covers/cooking-oil-swap-guide-1.png",
+    "keywords": ["canola oil", "seed oils", "cooking oil swap", "extra virgin olive oil", "avocado oil", "ghee", "beef tallow", "smoke point", "fake olive oil", "refined oil"],
+    "tags": ["label reading", "cooking", "fats and oils", "heart health", "grocery shopping", "misinformation"],
+    "desc": "Is canola oil bad for you? We explain how it is made, what the heart research really says, how to spot refined seed oils, and the best fat for frying, roasting, sauteing, baking and dressings."
   }
 ]
