@@ -262,5 +262,61 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.amazon.com/Vanicream-Sunscreen-Broad-Spectrum-Ounce/dp/B0921QT217",
     "added": "2026-12-10"
+  },
+  {
+    "brand": "MDSolarSciences",
+    "product": "MDSolarSciences Mineral Crème Sunscreen SPF 50 (3.4 fl oz)",
+    "url": "https://www.amazon.com/dp/B092WNFV4T?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/MDSolarSciences-Sunscreen-Water-Resistant-Spectrum-Protection/dp/B092WNFV4T",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Vanicream (Pharmaceutical Specialties)",
+    "product": "Vanicream Facial Moisturizer SPF 30 Zinc Oxide Mineral Sunscreen (2.5 fl oz)",
+    "url": "https://www.amazon.com/dp/B09Z73XHMB?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/Vanicream-Facial-Moisturizer-SPF-Formulated/dp/B09VLLZM3N",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "EltaMD",
+    "product": "EltaMD UV Pure Broad-Spectrum SPF 47 (4 oz)",
+    "url": "https://www.amazon.com/dp/B0040U4BEC?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://eltamd.com/products/uv-pure-broad-spectrum-spf-47",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "California Baby",
+    "product": "California Baby Super Sensitive (No Fragrance) Broad Spectrum SPF 30+ Sunscreen (2.9 oz)",
+    "url": "https://www.amazon.com/dp/B000GZNGLE?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://californiababy.com/products/super-sensitive-no-fragrance-broad-spectrum-spf-30-sunscreen",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Busy Bee (packed by Barkman Honey)",
+    "product": "Busy Bee Raw USA Honey To Go (single-serve packets; 20-packet box, or 2 boxes / 40 packets at Walmart and Amazon)",
+    "url": "https://www.amazon.com/dp/B0GMY6Z54Z?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.busybeehoney.com/products/9-oz-raw-usa-to-go",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Coolibar",
+    "product": "Leo Shapeable Wide Brim Hat (unisex, UPF 50+)",
+    "url": "https://www.amazon.com/dp/B092WP37LX?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.coolibar.com/products/unisex-leo-shapeable-wide-brim-hat-stone-navy",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Buddha Teas",
+    "product": "Buddha Teas Organic Turmeric Ginger Tea (18 bags)",
+    "url": "https://www.amazon.com/dp/B003XD0CZO?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.buddhateas.com/products/turmeric-ginger-tea",
+    "added": "2026-12-10"
   }
 ]
