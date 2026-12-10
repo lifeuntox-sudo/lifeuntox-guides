@@ -27,11 +27,11 @@ sponsor_palette: crimson
 
 ## The viral swap list, checked
 
-A popular video lists a dozen "this, not that" swaps, from rice to toilet paper. Some are backed by good science. Some go too far.
+A viral video lists a long run of "this, not that" swaps, from rice to toilet paper. Some are backed by good science. Some go too far.
 
-We checked every claim against FDA, USDA and peer-reviewed research. Where a swap holds up, we say so and name a brand. Where it does not, we tell you plainly.
+We checked each claim against FDA, USDA and peer-reviewed research. Where a swap holds up, we name a vetted brand. Where it does not, we say so.
 
-Use this guide one swap at a time. Small steps stick.
+Take one swap at a time.
 
 :::warn One swap at a time
 None of these swaps treats or prevents a disease. If you have a health condition, are pregnant or feed a baby, talk to your doctor before you make big diet changes.
@@ -87,7 +87,7 @@ Whether omega-6 fats cause inflammation is disputed. The American Heart Associat
 
 **Pick:** [Rishi Earl Grey Organic Loose Leaf Tea, 4 oz](https://www.amazon.com/dp/B0FP5NJ4SL?tag=lifeuntox-20)
 
-:::checks USDA Organic, per the listing | Sold by Rishi, shipped by Amazon | No recalls or class actions found
+:::checks USDA Organic, per the listing | Sold on Amazon | No recalls or class actions found
 Rishi Tea is based in Milwaukee, Wisconsin. Brew it in a glass French press or a stainless steel tea ball. **Budget pick:** any loose-leaf tea in a tin, steeped in a steel infuser.
 
 ## Protein swaps
@@ -122,7 +122,7 @@ Force of Nature sells this pack on its own site and ships it frozen across the c
 
 ![Front of a Clover Sonoma Organic A2 4% Whole Milk half gallon carton](assets/guides/this-not-that-swap-guide-clover-a2-milk-1.jpg)
 
-**Promising, but early.** In a trial of 45 adults with self-reported milk intolerance, A2-only milk caused [fewer stomach symptoms](https://pmc.ncbi.nlm.nih.gov/articles/PMC4818854/) than regular milk. The study was small and funded by The a2 Milk Company.
+**Promising, but early.** In a trial of 45 Chinese adults with self-reported milk intolerance, A2-only milk caused [fewer stomach symptoms](https://pmc.ncbi.nlm.nih.gov/articles/PMC4818854/) than regular milk. The study was small and funded by The a2 Milk Company.
 
 **Pick:** [Clover Sonoma Organic A2 Whole Milk](https://cloversonoma.com/products/organic-milk/a2-milk/)
 
@@ -168,7 +168,7 @@ Cora is based in San Rafael, California. A 2025 [Prop 65 notice over PFOA](https
 
 **Partly true.** Polyester sheds [plastic microfibers in the wash](https://pmc.ncbi.nlm.nih.gov/articles/PMC8709424/). We found no good evidence that wearing it harms your skin. Cotton, linen, wool and silk are fine choices if you like them.
 
-**Pick:** [Pact organic cotton basics](https://wearpact.com/sustainability)
+**Pick:** [Pact Organic Softspun Long Sleeve Tee](https://wearpact.com/women/apparel/all%20tops/softspun%20essential%20crewneck%20long%20sleeve%20tee)
 
 :::checks GOTS organic certified, per the company | Fair Trade Certified factories, per the company | Boulder, Colorado brand
 Check each item's tag for GOTS, because not every piece is fully organic. **Budget pick:** secondhand cotton or wool.
@@ -186,7 +186,7 @@ Check each item's tag for GOTS, because not every piece is fully organic. **Budg
 | Aged cheese | Process cheese | Holds up | Store-brand cheddar |
 | Fruit you will eat | Special varieties | Not supported | Any |
 | Organic cotton tampons | Any tampon | Mixed | [Cora](https://www.amazon.com/dp/B06ZYRXLNV?tag=lifeuntox-20) |
-| Natural fabrics | Polyester | Partly true | [Pact](https://wearpact.com/sustainability) |
+| Natural fabrics | Polyester | Partly true | [Pact](https://wearpact.com/women/apparel/all%20tops/softspun%20essential%20crewneck%20long%20sleeve%20tee) |
 :::
 
 ## Your printable grocery checklist
