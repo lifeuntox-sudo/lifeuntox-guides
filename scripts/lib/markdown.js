@@ -81,7 +81,11 @@ const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
 
 function parseBlocks(lines) {
   const nodes = []; let i = 0;
+  // Safety net: every pass of the loop below must consume a line. A pass that does not would spin forever
+  // (and grow nodes until the function runs out of memory), so stop with a readable error instead.
+  let passes = 0; const maxPasses = lines.length * 2 + 10;
   while (i < lines.length) {
+    if (++passes > maxPasses) throw new Error(`Could not read the guide structure near line ${i + 1}`);
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
     let m;
@@ -117,6 +121,9 @@ function parseBlocks(lines) {
       const body = rows.slice(1).filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(cells);
       nodes.push({ type: 'table', head: cells(rows[0]), rows: body, line: i + 1 }); continue;
     }
+    // A ::: line that opens no block (a stray closer, e.g. after a one-line :::checks) is kept as a 'stray' node:
+    // it renders nothing and check-guide FAILs it with its line number.
+    if (isFence(line)) { nodes.push({ type: 'stray', raw: line.trim(), line: i + 1 }); i++; continue; }
     if ((m = line.match(IMAGE_LINE))) { nodes.push({ type: 'image', alt: m[1], src: m[2], line: i + 1 }); i++; continue; }
     if (SAFE_COMMENT.test(line)) {   // one-line HTML comment (scaffold notes): never swallows the next line
       nodes.push({ type: 'html', raw: line, line: i + 1 }); i++; continue;
@@ -128,6 +135,7 @@ function parseBlocks(lines) {
     }
     const para = []; const start = i;
     while (i < lines.length && lines[i].trim() && !isFence(lines[i]) && !isHeading(lines[i]) && !isTableRow(lines[i]) && !isListItem(lines[i]) && !IMAGE_LINE.test(lines[i])) para.push(lines[i++].trim());
+    if (i === start) para.push(lines[i++].trim());   // e.g. a heading line with no text ("## "): take it as text so the loop always moves on
     nodes.push({ type: 'para', text: para.join(' '), line: start + 1 });
   }
   return nodes;
