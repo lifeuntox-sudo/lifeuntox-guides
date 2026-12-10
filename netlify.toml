@@ -10,8 +10,11 @@
 # Guide Studio functions (netlify/functions/studio-*.mjs) render and check guides with the
 # build's own code. site/assets is too big to bundle (179 MB): the functions check asset
 # paths against site/studio/assets.json, written by the build.
+# netlify/functions/lib/** ships every shared helper with every function: studio-mcp imports the
+# other studio functions, and Netlify does not trace the helpers that only those load.
 [functions]
   included_files = [
+    "netlify/functions/lib/**",
     "scripts/lib/**",
     "scripts/build.js",
     "scripts/build-index.js",
