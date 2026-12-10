@@ -24,6 +24,7 @@
     "banners/*.json",
     "content/**",
     "site/studio/assets.json",
+    "netlify/edge-functions/lib/design-system.js",
     "site/assets/lifeuntox-logo.png",
     "images/fonts/*.ttf"
   ]

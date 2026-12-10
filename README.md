@@ -55,6 +55,7 @@ Locally: add `STUDIO_PASSWORD` (and `ANTHROPIC_API_KEY` for the AI) to `.env`, r
 | `nav.json` | Header and footer content, copied from the live Beehiiv site. Rendered into both pages at build by `scripts/lib/nav.js` with `templates/nav.css`. |
 | `scripts/check-guide.js` | Lint: readability grade, banned words, structure, links, and unsafe HTML or URLs (script, iframe, event attributes, javascript:). |
 | `scripts/test-security.js` | `npm run test:security`: the Guide Studio security tests (leak scan, 401/403 on every endpoint, injection, publish allowlist, uploads, AI errors and quota). |
+| `scripts/test-mcp.js` | `npm run test:mcp`: the MCP connector tests (off without a token, 401 without the exact bearer token, the protocol, the guide loop with the studio rules still enforced, repo commits on the agent's branch, refused paths and secrets, no leaks). |
 | `scripts/dev.js` | Local static server with rebuild-on-change and `/.netlify/functions/*` routed to the function handlers. |
 | `netlify/functions/subscribe.mjs` | The email gate, the directory strip and the footer box post here. `{email, slug}` subscribes via Beehiiv API v2 (`utm_source=guides`, `utm_campaign=<slug>`); `{email, check:true}` answers whether the address is an active subscriber ("Already a subscriber?"). Rate limited: 10 requests per minute per IP. |
 | `netlify/functions/phone-save.mjs` | Saves an opted-in phone number to Beehiiv custom fields (`phone`, `sms_consent`) with a server-side E.164 check. One number per subscriber: a number already held by another email is refused. Rate limited: 5 requests per minute per IP. |
@@ -63,6 +64,7 @@ Locally: add `STUDIO_PASSWORD` (and `ANTHROPIC_API_KEY` for the AI) to `.env`, r
 | `site/studio/` | The Guide Studio UI (`index.html`, `studio.js`, `studio.css`). `assets.json` is written by the build (gitignored). |
 | `netlify/functions/studio-*.mjs`, `lib/studio.js`, `lib/studio-render.js` | Guide Studio: sign-in, drafts, preview + checks, images (Kie.ai and uploads), link library and link checks, publish (GitHub commit), `studio-quota` (AI calls per sign-in). Drafts live in Netlify Blobs store `studio` (`.studio-data/` locally). |
 | `netlify/edge-functions/studio-ai.js`, `lib/design-system.js` | The studio's AI (draft, revise, product research) on the Claude API. The prompt file is generated from CLAUDE.md by the build. |
+| `netlify/functions/studio-mcp.mjs`, `lib/studio-mcp-repo.js` | The MCP connector at `/studio/mcp` for the team's Grok Bot: every studio action as a tool, plus read and commit access to the repo. Setup and the two code modes: `docs/grok-mcp-connector.md`. |
 | `affiliates.json` | The affiliate link library. Links listed here render `rel="sponsored"` with a disclosure line; check-guide fails unlisted affiliate links. |
 | `mockup/` | The original hand-built mockup, kept for reference. Safe to delete once the built pages are approved. |
 | `PROMPT.md` | The original brief and setup steps this repo was built from. |
@@ -81,6 +83,7 @@ Locally: add `STUDIO_PASSWORD` (and `ANTHROPIC_API_KEY` for the AI) to `.env`, r
 | `STUDIO_PASSWORD`, `STUDIO_SECRET` (optional) | Guide Studio sign-in (one shared team password; the secret signs the cookie, derived from the password when unset). |
 | `ANTHROPIC_API_KEY` | Guide Studio AI (`netlify/edge-functions/studio-ai.js`). |
 | `GITHUB_TOKEN`, `GITHUB_REPO`, `STUDIO_BRANCH` (optional) | Guide Studio publish: fine-grained token with Contents read/write on this repo; repo defaults to `lifeuntox-sudo/lifeuntox-guides`, branch to `main`. |
+| `STUDIO_MCP_TOKEN`, `STUDIO_MCP_CODE_BRANCH` (optional) | MCP connector for the Grok Bot. The token (32+ random characters) is the bearer secret; unset, the connector answers 404. The code branch is where the agent's code commits land: default `grok-agent` (a person merges it), `main` to deploy them at once. |
 
 Set the same variables in Netlify → Site configuration → Environment variables. On Netlify the site needs `BEEHIIV_API_KEY`, `BEEHIIV_PUB_ID`, `BEEHIIV_AUTOMATION_IDS` and `SITE_URL`; the Guide Studio adds `STUDIO_PASSWORD`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` and `KIE_API_KEY` (it generates covers on the server).
 

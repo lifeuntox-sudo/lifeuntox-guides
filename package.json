@@ -13,7 +13,8 @@
     "phone-index": "node scripts/phone-index-rebuild.js",
     "banner": "node scripts/make-banner.js",
     "image": "node scripts/make-image.js",
-    "test:security": "node scripts/test-security.js"
+    "test:security": "node scripts/test-security.js",
+    "test:mcp": "node scripts/test-mcp.js"
   },
   "engines": {
     "node": ">=20.12"
