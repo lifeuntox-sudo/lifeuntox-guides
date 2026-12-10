@@ -75,7 +75,7 @@ function writeDesignSystem() {
 // function, so neither may ever hold a secret. The build fails if a text file there contains the value
 // of a secret env var or anything shaped like an API key. Findings name the file and the kind of secret,
 // never the value.
-const SECRET_VARS = ['ANTHROPIC_API_KEY', 'KIE_API_KEY', 'GITHUB_TOKEN', 'BEEHIIV_API_KEY', 'STUDIO_PASSWORD', 'STUDIO_SECRET'];
+const SECRET_VARS = ['ANTHROPIC_API_KEY', 'KIE_API_KEY', 'GITHUB_TOKEN', 'BEEHIIV_API_KEY', 'STUDIO_PASSWORD', 'STUDIO_SECRET', 'STUDIO_MCP_TOKEN'];
 const KEY_PATTERNS = [
   ['an Anthropic API key', /sk-ant-[A-Za-z0-9_-]{8,}/],
   ['a GitHub token', /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/],
@@ -112,4 +112,4 @@ function buildStudio() {
   return { assets: n, promptChanged: changed };
 }
 
-module.exports = { buildStudio, designSystemText, listFiles, leakScan, SECRET_VARS, PROMPT_FILE };
+module.exports = { buildStudio, designSystemText, listFiles, leakScan, SECRET_VARS, KEY_PATTERNS, PROMPT_FILE };

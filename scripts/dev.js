@@ -94,6 +94,7 @@ http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   if (url.pathname.startsWith('/.netlify/functions/')) return runFunction(url.pathname.split('/').pop().replace(/[^\w-]/g, ''), req, res, url);
   if (url.pathname === '/studio/api/ai') return runEdge('studio-ai.js', req, res, url);
+  if (url.pathname === '/studio/mcp') return runFunction('studio-mcp', req, res, url);   // the MCP connector (Grok agent)
   if (url.pathname === '/studio') { res.writeHead(301, { location: '/studio/' }); return res.end(); }
   serveStatic(req, res, url);
 }).listen(PORT, '127.0.0.1', () =>   // this machine only: off Netlify there is no sign-in rate limit
