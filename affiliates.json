@@ -542,5 +542,21 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.amazon.com/dp/B09VNCG58F",
     "added": "2026-12-10"
+  },
+  {
+    "brand": "Fritaire",
+    "product": "Fritaire Glass Air Fryer Non Toxic, 9-in-1 Pro, 5 Qt",
+    "url": "https://www.amazon.com/dp/B0D2Y6SRKY?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B0D2Y6SRKY",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "If You Care",
+    "product": "If You Care Parchment Baking Paper, 70 sq ft",
+    "url": "https://www.amazon.com/dp/B001T6JTMY?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B001T6JTMY",
+    "added": "2026-12-10"
   }
 ]

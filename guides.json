@@ -496,5 +496,20 @@
     "keywords": ["canola oil", "seed oils", "cooking oil swap", "extra virgin olive oil", "avocado oil", "ghee", "beef tallow", "smoke point", "fake olive oil", "refined oil"],
     "tags": ["label reading", "cooking", "fats and oils", "heart health", "grocery shopping", "misinformation"],
     "desc": "Is canola oil bad for you? We explain how it is made, what the heart research really says, how to spot refined seed oils, and the best fat for frying, roasting, sauteing, baking and dressings."
+  },
+  {
+    "slug": "3d-printed-meat-label-decoder",
+    "reads": 0,
+    "code": "PRINT",
+    "title": "The 3D Printed Meat Label Decoder",
+    "sub": "What printed \"meat\" is made of, what the label has to say, and how to spot it in your cart",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "5 label clues",
+    "color": "#8b1a1a",
+    "cover": "assets/covers/3d-printed-meat-label-decoder-1.png",
+    "keywords": ["3d printed meat", "plant-based meat", "meat label", "ingredient list", "methylcellulose", "ultra-processed food", "redefine meat", "steakholder foods", "perfecta", "cultivated meat"],
+    "tags": ["label reading", "grocery shopping", "food technology", "ultra-processed food", "plant-based meat", "beginner guide"],
+    "desc": "What is 3D printed meat really made of? We decode real labels with FDA and USDA rules, explain the ultra-processed evidence, show where it is sold in the US and share 2 vetted real-meat picks."
   }
 ]
