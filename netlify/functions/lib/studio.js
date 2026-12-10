@@ -99,10 +99,23 @@ function guard(req) {
 }
 
 // ---------- storage ----------
-let blobStore = null;
-function blobs() {
-  if (!blobStore) blobStore = require('@netlify/blobs').getStore({ name: 'studio', consistency: 'strong' });
-  return blobStore;
+// A fresh client for every call, never kept in a variable: the Blobs token Netlify hands a function belongs to
+// the invocation, and a client cached in a warm instance goes on sending it after it has expired, which
+// Blobs answers with 502 "Failed to decode token" until the instance is recycled (10 Dec 2026 outage).
+const blobs = () => require('@netlify/blobs').getStore({ name: 'studio', consistency: 'strong' });
+// Errors worth trying again: Blobs server errors, throttling, and an expired or undecodable token.
+const transient = e => !!e && (/decode token/i.test(String(e.message)) ||
+  (e.name === 'BlobsInternalError' && (!e.status || e.status >= 500 || [401, 403, 429].includes(e.status))));
+// Runs fn(freshStore), trying up to 3 times in all, about a quarter to three quarters of a second apart.
+async function withRetry(fn) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await fn(blobs()); }
+    catch (e) {
+      if (attempt >= 2 || !transient(e)) throw e;
+      console.error('blobs retry', attempt + 1, e && e.status ? `status ${e.status}` : (e && e.name) || 'error');
+      await new Promise(r => setTimeout(r, 250 * (attempt + 1) + Math.random() * 200));
+    }
+  }
 }
 const LOCAL_DIR = path.join(ROOT, '.studio-data');
 const localFile = key => path.join(LOCAL_DIR, key.replace(/[^a-zA-Z0-9._-]/g, c => (c === '/' ? '__' : '_')));
