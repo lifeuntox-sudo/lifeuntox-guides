@@ -130,6 +130,13 @@ async function handle(req) {
   // Atomic changes (studio.updateDraft): an autosave never overwrites an image picked at the same moment.
   const done = draft => (draft ? studio.json(200, { ok: true, draft }) : studio.json(404, { ok: false, error: 'not_found' }));
   if (b.action === 'save') {
+    // Shrink guard: a save that would cut a long draft to under half its stored size is refused, so a wrong or
+    // empty text (a failed load, a stale tab) cannot wipe a draft. Only an explicit force: true goes through;
+    // the editor sends it only after the user confirms.
+    if (typeof b.md === 'string' && b.force !== true && typeof d.md === 'string' && d.md.length > 2000 && b.md.length < d.md.length * 0.5) {
+      return studio.json(409, { ok: false, code: 'shrink_refused', stored: d.md.length, sent: b.md.length,
+        error: `Not saved: the new text (${b.md.length} characters) is less than half the stored draft (${d.md.length}). The stored draft was left as it is. If you really mean to cut it this much, use "Save anyway".` });
+    }
     return done(await studio.updateDraft(d.id, cur => {
       if (typeof b.md === 'string') cur.md = b.md.slice(0, 400000);
       if (Array.isArray(b.products)) cur.products = b.products.slice(0, 60);
