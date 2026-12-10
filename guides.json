@@ -421,5 +421,20 @@
     "keywords": ["bdnf", "brain derived neurotrophic factor", "neuroplasticity", "psilocybin", "psilocin", "omega-3", "fish oil", "brain habits", "memory", "exercise and brain"],
     "tags": ["brain health", "sleep", "supplements", "misinformation", "stress", "exercise", "aging"],
     "desc": "What is BDNF, and can you raise it without mushrooms? We explain the psilocin lab study in plain English, then give 7 legal daily habits, a 7-day checklist and 3 checked omega-3 supplements."
+  },
+  {
+    "slug": "evidence-backed-herbal-remedies-guide",
+    "reads": 0,
+    "code": "HERBS",
+    "title": "The Evidence-Backed Herbal Remedies Guide",
+    "sub": "10 popular herbs and natural remedies, rated by what the research really shows",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "10 remedies rated",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/evidence-backed-herbal-remedies-guide-1.png",
+    "keywords": ["herbal remedies", "herbs that work", "ginger for nausea", "peppermint oil ibs", "elderberry", "garlic blood pressure", "turmeric", "chamomile", "flexner report", "herb drug interactions"],
+    "tags": ["supplements", "misinformation", "gut health", "immune health", "pregnancy", "label reading", "heavy metals"],
+    "desc": "Which herbal remedies actually work? We explain the Flexner Report fairly, then rate 10 popular herbs and remedies by the evidence, with safety notes, drug interactions and how to choose a quality product."
   }
 ]

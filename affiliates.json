@@ -470,5 +470,37 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.amazon.com/dp/B0046IIPMW",
     "added": "2026-12-10"
+  },
+  {
+    "brand": "Stash",
+    "product": "Peppermint Herbal Tea, 100 tea bags",
+    "url": "https://www.amazon.com/dp/B003D4MW38?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B003D4MW38",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "FGO (From Great Origins)",
+    "product": "Organic Turmeric Ginger Tea, 100 tea bags",
+    "url": "https://www.amazon.com/dp/B0871LZFB1?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0871LZFB1",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Rishi Tea",
+    "product": "Earl Grey Organic Black Loose Leaf Tea, 4 oz",
+    "url": "https://www.amazon.com/dp/B0FP5NJ4SL?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0FP5NJ4SL",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Cora",
+    "product": "100% Organic Cotton Tampons Multipack (18 Regular, 18 Super)",
+    "url": "https://www.amazon.com/dp/B06ZYRXLNV?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B06ZYRXLNV",
+    "added": "2026-12-10"
   }
 ]
