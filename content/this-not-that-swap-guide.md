@@ -66,12 +66,12 @@ Lifeuntox readers get 40% off with code UNTOX. It makes a sweet gift for the hon
 
 ![Front of a Jacobsen Salt Co. Pure Kosher Sea Salt canister](assets/guides/this-not-that-swap-guide-jacobsen-salt-1.jpg)
 
-**"Ancient sea salt is cleaner" does not hold up.** A nonprofit lab, ABNRF, found [0.66 micrograms of lead per teaspoon in Redmond Real Salt](https://abnrf.org/research/studies/salt-study-results), above California's Prop 65 level of 0.5 micrograms a day. It found no heavy metals in Jacobsen, Morton, Maldon or Diamond Crystal.
+**"Ancient sea salt is cleaner" does not hold up.** Unrefined salts can pick up metals where they are made. A lab study of 10 specialty salts, including Maldon, Guérande and Himalayan pink, found [lead above the EU limit in every sample](https://pmc.ncbi.nlm.nih.gov/articles/PMC10459412/). No salt is risk-free by default, so ask any maker for its lead test results.
 
 **Pick:** [Jacobsen Pure Kosher Sea Salt](https://jacobsensalt.com/products/pure-kosher-sea-salt)
 
-:::checks Harvested in Oregon, per the company | No heavy metals detected in the ABNRF test | No recalls or class actions found
-Jacobsen Salt Co. is based in Portland, Oregon. Amazon's listing was sold by an unclear third-party seller at a markup, so we link the brand's own page. **Budget pick:** Morton or Diamond Crystal kosher salt, also non-detect in the same test.
+:::checks Harvested from Netarts Bay, Oregon, per the company | Certified kosher | No recalls or class actions found
+Jacobsen Salt Co. is based in Portland, Oregon. Amazon's listing was sold by an unclear third-party seller at a markup, so we link the brand's own page. **Budget pick:** plain Morton or Diamond Crystal kosher salt.
 
 ### Swap 3: Nuts
 
@@ -156,7 +156,7 @@ Clover Sonoma is based in Petaluma, California. The company itself says A2 milk 
 **Pick:** [Cora 100% Organic Cotton Tampons Multipack](https://www.amazon.com/dp/B06ZYRXLNV?tag=lifeuntox-20)
 
 :::checks Organic cotton, per the company | Sold by Cora, shipped by Amazon | No recalls or class actions found
-Cora is based in San Rafael, California. No tampon brand has proven lower metals across the board.
+Cora is based in San Rafael, California. A 2025 [Prop 65 notice over PFOA](https://oag.ca.gov/prop65/60-Day-Notice-2025-04606) named a Cora tampon multipack. On 05/05/2026, California's Attorney General issued a no-merit letter on that notice, saying it lacked enough support and asking that it be withdrawn. No tampon brand has proven lower metals across the board.
 
 **Toilet paper:** look for "unbleached" or "processed chlorine free" on the pack. We did not name a brand: the top unbleached picks failed our checks, as one is based in Canada and another faces a pending consumer case.
 
@@ -177,7 +177,7 @@ Check each item's tag for GOTS, because not every piece is fully organic. **Budg
 | This | Not that | Verdict | Pick |
 |---|---|---|---|
 | Mixed grains, rice cooked like pasta | Rice every day | Holds up | Any rice, drained |
-| Kosher salt tested non-detect | "Ancient" salt claims | Claim fails | [Jacobsen](https://jacobsensalt.com/products/pure-kosher-sea-salt) |
+| Plain kosher salt | "Ancient" salt claims | Claim fails | [Jacobsen](https://jacobsensalt.com/products/pure-kosher-sea-salt) |
 | Cashews, hazelnuts | Pistachios as "low omega-6" | Partly true | Any nuts you enjoy |
 | Loose-leaf tea | Plastic tea bags | Holds up | [Rishi](https://www.amazon.com/dp/B0FP5NJ4SL?tag=lifeuntox-20) |
 | Low-mercury fish, wild or farmed | No fish | Not clear-cut | [Wild Alaskan Company](https://wildalaskancompany.com/) |
@@ -196,7 +196,7 @@ Pick one swap a week, so it never feels like too much.
 
 1. Week 1: cook rice like pasta and add one other grain.
 2. Week 2: swap tea bags for loose-leaf tea and a steel infuser.
-3. Week 3: buy a salt that tested non-detect for heavy metals.
+3. Week 3: switch to plain kosher salt and ask your salt maker for its lead test results.
 4. Week 4: plan 2 fish meals and check your beef label for a third-party seal.
 5. Week 5: try A2 milk if regular milk upsets your stomach, and buy aged cheese.
 6. Week 6: switch to organic cotton tampons and unbleached paper.
@@ -223,7 +223,7 @@ Lifeuntox earns a commission on partner sales. It never changes what we recommen
 
 1. US Food and Drug Administration. [Arsenic in Rice and Rice Products Risk Assessment Report](https://www.fda.gov/files/food/published/Arsenic-in-Rice-and-Rice-Products-Risk-Assessment-Report-PDF.pdf). 2016.
 2. US Food and Drug Administration. [What You Can Do to Limit Exposure to Arsenic](https://www.fda.gov/food/environmental-contaminants-food/what-you-can-do-limit-exposure-arsenic).
-3. ABNRF. [Salt Study Results](https://abnrf.org/research/studies/salt-study-results).
+3. Di Salvo E, et al. [Gourmet Table Salts: The Mineral Composition Showdown](https://pmc.ncbi.nlm.nih.gov/articles/PMC10459412/). Foods. 2023.
 4. Gonçalves B, et al. [Composition of Nuts and Their Potential Health Benefits, An Overview](https://pmc.ncbi.nlm.nih.gov/articles/PMC10000569/). Foods. 2023.
 5. Harris WS, et al. [Omega-6 fatty acids and risk for cardiovascular disease: a science advisory from the American Heart Association](https://pubmed.ncbi.nlm.nih.gov/19171857/). Circulation. 2009.
 6. Hernandez LM, et al. [Plastic Teabags Release Billions of Microparticles and Nanoparticles into Tea](https://pubmed.ncbi.nlm.nih.gov/31552738/). Environmental Science and Technology. 2019.
@@ -244,3 +244,4 @@ Lifeuntox earns a commission on partner sales. It never changes what we recommen
 21. Wild Alaskan Company. [Home page](https://wildalaskancompany.com/).
 22. Force of Nature. [Grass Fed Ground Beef 85/15, 16 oz](https://forceofnature.com/products/regenerative-ground-beef).
 23. Pact. [Our Sustainability Story](https://wearpact.com/sustainability).
+24. California Attorney General. [60-Day Notice 2025-04606](https://oag.ca.gov/prop65/60-Day-Notice-2025-04606).
