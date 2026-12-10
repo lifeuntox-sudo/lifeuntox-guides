@@ -326,6 +326,7 @@
     const md = $('#md').value;
     try { const { draft } = await api('studio-drafts', { action: 'save', id: state.draft.id, md, ...(force === true ? { force: true } : {}) }); state.draft = draft; if ($('#md').value === md) { state.dirty = false; $('#saveState').textContent = 'Saved'; } setTitle(); }
     catch (err) {
+      if (err.body && err.body.code === 'shrink_refused') return shrinkRefused(err);   // not a passing error: no retry
       state.dirty = true;   // still unsaved: keep the leave-page warning
       // A failed autosave tries again 3 times, 5 s apart; typing starts a fresh autosave and resets the count.
       if (attempt < 3 && err.message !== 'Signed out') {
