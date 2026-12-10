@@ -168,7 +168,7 @@ We checked recall alerts, court records and California chemical-warning notices 
 
 ### 2. Kosterina Original Extra Virgin Olive Oil
 
-![Front of a Kosterina Original Extra Virgin Olive Oil 16.9 oz tin](assets/guides/cooking-oil-swap-guide-kosterina-1.jpg)
+![Front of a Kosterina Original Extra Virgin Olive Oil 16.9 oz bottle](assets/guides/cooking-oil-swap-guide-kosterina-1.jpg)
 
 :::checks Early-harvest Koroneiki olives, per the company | Independent polyphenol testing, per the company | 16.9 oz bottle
 [Kosterina Original](https://www.amazon.com/dp/B087MT3TC7?tag=lifeuntox-20) is a Greek extra virgin olive oil from Koroneiki olives, sold in a bottle. The [company](https://www.kosterina.com/products/singlebottle) says it is meant to be used cold, for drizzling and dressings, and sells a separate Everyday oil for cooking.
