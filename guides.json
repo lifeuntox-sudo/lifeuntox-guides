@@ -451,5 +451,20 @@
     "keywords": ["lab grown chicken", "cell cultivated chicken", "cultivated meat", "upside foods", "good meat", "chicken labels", "air chilled", "no antibiotics ever", "pasture raised chicken", "organic chicken"],
     "tags": ["label reading", "food safety", "meat", "antibiotics", "regulation", "misinformation", "grocery shopping"],
     "desc": "Is lab-grown chicken on your plate? We explain cell-cultivated chicken, who sells it and how USDA requires it to be labeled, then decode 8 chicken label claims and name 2 checked brands."
+  },
+  {
+    "slug": "milling-your-own-flour-guide",
+    "reads": 0,
+    "code": "FLOUR",
+    "title": "The Beginner's Guide to Milling Your Own Flour",
+    "sub": "Why whole grain flour matters, which grains to start with, how to choose a mill, and your first 3 recipes",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "3 starter recipes",
+    "color": "#7a4a1a",
+    "cover": "assets/covers/milling-your-own-flour-guide-1.png",
+    "keywords": ["mill your own flour", "fresh milled flour", "grain mill", "wheat berries", "hard red wheat", "hard white wheat", "whole wheat bread", "nutrimill", "raw flour safety", "enriched flour"],
+    "tags": ["whole grains", "home baking", "food history", "food safety", "budgeting", "beginner guide"],
+    "desc": "Is fresh-milled flour more nutritious? We explain whole vs white flour with USDA data, the real enrichment history, raw flour safety, which wheat to buy, 2 vetted mills and 3 starter recipes."
   }
 ]
