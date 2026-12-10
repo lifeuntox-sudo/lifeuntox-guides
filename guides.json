@@ -466,5 +466,20 @@
     "keywords": ["mill your own flour", "fresh milled flour", "grain mill", "wheat berries", "hard red wheat", "hard white wheat", "whole wheat bread", "nutrimill", "raw flour safety", "enriched flour"],
     "tags": ["whole grains", "home baking", "food history", "food safety", "budgeting", "beginner guide"],
     "desc": "Is fresh-milled flour more nutritious? We explain whole vs white flour with USDA data, the real enrichment history, raw flour safety, which wheat to buy, 2 vetted mills and 3 starter recipes."
+  },
+  {
+    "slug": "this-not-that-swap-guide",
+    "reads": 0,
+    "code": "BETTER",
+    "title": "The This, Not That Swap Guide",
+    "sub": "Every swap from the viral list, checked against the science, with the brands worth buying",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "14 swaps checked",
+    "color": "#7a2a1a",
+    "cover": "assets/covers/this-not-that-swap-guide-1.png",
+    "keywords": ["healthy swaps", "this not that", "brown rice arsenic", "a2 milk", "loose leaf tea", "microplastics tea bags", "sea salt lead", "grass fed beef", "organic cotton tampons", "wild caught fish"],
+    "tags": ["label reading", "heavy metals", "microplastics", "digestion", "budget shopping", "misinformation", "sustainability"],
+    "desc": "Is white rice better than brown? Are tea bags full of plastic? We check 14 viral swaps against FDA, USDA and peer-reviewed research, then name 7 vetted US brands and a printable checklist."
   }
 ]
