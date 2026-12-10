@@ -163,6 +163,7 @@
   function show(view) {
     for (const v of ['Login', 'Home', 'Editor']) $('#view' + v).hidden = v.toLowerCase() !== view;
     $('#barNav').hidden = view === 'login';
+    const le = $('#loadErr'); if (le) le.remove();
   }
   async function route() {
     const id = new URLSearchParams(location.search).get('draft');
@@ -171,8 +172,9 @@
     if (id) return openEditor(id);
     return openHome();
   }
-  window.addEventListener('popstate', route);
-  function go(url) { history.pushState(null, '', url); route(); }
+  // A failed route (a draft or the list would not load) is always shown, never swallowed.
+  window.addEventListener('popstate', () => route().catch(err => toast(err.message, true)));
+  function go(url) { history.pushState(null, '', url); route().catch(err => toast(err.message, true)); }
 
   // ---------- sign in ----------
   $('#loginForm').addEventListener('submit', async e => {
@@ -252,9 +254,33 @@
   });
 
   // ---------- editor ----------
+  // A draft that would not load: say so, lock the editor and never let an autosave run. Without this the
+  // editor showed an empty box and the next keystroke autosaved it over the real draft.
+  function loadFailed(id, err) {
+    state.draft = null; state.loadFailed = true; state.dirty = false;
+    $('#viewEditor').hidden = true;
+    const box = document.createElement('div');
+    box.id = 'loadErr'; box.setAttribute('role', 'alert');
+    box.style.cssText = 'margin:24px auto;max-width:640px;padding:16px 20px;border:2px solid #b3261e;border-radius:8px;background:#fdecea;color:#601410';
+    box.innerHTML = `<p><b>This draft could not be loaded.</b> ${esc(err.message)}</p><p>Nothing has been changed or saved. Editing is switched off so the draft cannot be overwritten.</p><p><button type="button" class="btn" id="loadRetry">Try again</button> <a href="/studio/" data-go>Back to drafts</a></p>`;
+    $('#viewEditor').parentNode.insertBefore(box, $('#viewEditor'));
+    $('#loadRetry').addEventListener('click', () => openEditor(id).catch(e => toast(e.message, true)));
+    toast('Could not load this draft. Editing is switched off so nothing is overwritten.', true);
+  }
   async function openEditor(id, opts = {}) {
-    show('editor');
-    const { draft } = await api('studio-drafts?id=' + encodeURIComponent(id));
+    clearTimeout(state.saveTimer); clearTimeout(state.previewTimer);
+    state.draft = null; state.dirty = false; state.loadFailed = false; state.slotMsg = {};
+    show('editor'); $('#md').value = ''; $('#md').readOnly = true; $('#saveState').textContent = 'Loading…';
+    let draft;
+    for (let i = 0; ; i++) {   // up to 3 tries, 0.5 s then 1.5 s apart: a passing storage hiccup is not shown as a failure
+      try { ({ draft } = await api('studio-drafts?id=' + encodeURIComponent(id))); break; }
+      catch (err) {
+        if (err.message === 'Signed out') throw err;
+        if (i < 2 && !(err.body && err.body.error === 'not_found')) { await new Promise(r => setTimeout(r, 500 + i * 1000)); continue; }
+        loadFailed(id, err); return;
+      }
+    }
+    $('#md').readOnly = false;
     state.draft = draft; state.dirty = false; state.slotMsg = {};
     if (!state.library.length) state.library = (await api('studio-links')).library;
     $('#md').value = draft.md;
@@ -271,6 +297,7 @@
     $('#edAdv').value = fm.placements === 'untox' ? 'untox' : fm.placements === 'none' ? 'none' : fm.sponsor ? 'sponsor' : 'notoxchef';
   }
   $('#md').addEventListener('input', () => {
+    if (!state.draft || state.loadFailed) return;
     state.dirty = true; $('#saveState').textContent = 'Editing…';
     clearTimeout(state.saveTimer); state.saveTimer = setTimeout(save, 1200);
     clearTimeout(state.previewTimer); state.previewTimer = setTimeout(refreshPreview, 1500);
@@ -283,11 +310,30 @@
   }
   for (const ev of ['click', 'keyup', 'select', 'focus']) $('#md').addEventListener(ev, trackCursor);
   window.addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
-  async function save() {
-    if (!state.draft) return;
+  // The server refuses a save that would cut a long draft to under half its size. Say so, and offer "Save anyway",
+  // which only the user can press: the editor never sends force: true by itself.
+  function shrinkRefused(err) {
+    state.dirty = true;
+    const s = $('#saveState'); s.textContent = err.message + ' ';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn ghost small'; btn.textContent = 'Save anyway';
+    btn.addEventListener('click', () => { if (confirm('Save this much shorter text over the stored draft? The stored version cannot be recovered afterwards.')) save(0, true); });
+    s.appendChild(btn);
+    toast('Save refused: the text is much shorter than the stored draft. The stored draft was not changed.', true);
+  }
+  async function save(attempt = 0, force = false) {
+    if (!state.draft || state.loadFailed) return;
     const md = $('#md').value;
-    try { const { draft } = await api('studio-drafts', { action: 'save', id: state.draft.id, md }); state.draft = draft; if ($('#md').value === md) { state.dirty = false; $('#saveState').textContent = 'Saved'; } setTitle(); }
-    catch (err) { $('#saveState').textContent = 'Not saved: ' + err.message; }
+    try { const { draft } = await api('studio-drafts', { action: 'save', id: state.draft.id, md, ...(force === true ? { force: true } : {}) }); state.draft = draft; if ($('#md').value === md) { state.dirty = false; $('#saveState').textContent = 'Saved'; } setTitle(); }
+    catch (err) {
+      if (err.body && err.body.code === 'shrink_refused') return shrinkRefused(err);   // not a passing error: no retry
+      state.dirty = true;   // still unsaved: keep the leave-page warning
+      // A failed autosave tries again 3 times, 5 s apart; typing starts a fresh autosave and resets the count.
+      if (attempt < 3 && err.message !== 'Signed out') {
+        $('#saveState').textContent = 'Not saved: ' + err.message + '. Trying again…';
+        clearTimeout(state.saveTimer); state.saveTimer = setTimeout(() => save(attempt + 1), 5000);
+      } else $('#saveState').textContent = 'Not saved: ' + err.message + '. Your text is still in the box; do not close this page.';
+    }
   }
   async function setMd(md) { $('#md').value = md; state.dirty = true; await save(); syncAdvertiser(); await refreshPreview(); }
   async function refreshPreview() {

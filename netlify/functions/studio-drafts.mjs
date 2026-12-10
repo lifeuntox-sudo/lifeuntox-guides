@@ -3,7 +3,7 @@
 //   GET ?id=           → { draft }
 //   POST { action: 'new', title, code, sub?, advertiser } → { draft }   (from the scaffold; cat and tags left empty for the AI)
 //   POST { action: 'open-live', slug }    → { draft }   (a published guide, read from GitHub or the working copy)
-//   POST { action: 'save', id, md, products?, brief? } → { draft }
+//   POST { action: 'save', id, md, products?, brief?, force? } → { draft }   (409 shrink_refused if md is under half a stored draft over 2,000 characters, unless force: true)
 //   POST { action: 'advertiser', id, advertiser } → { draft }   (rewrites the placement fields in the frontmatter)
 //   POST { action: 'delete', id }        → { ok }
 //
@@ -64,7 +64,20 @@ function liveGuides() {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+// Any failure comes back as readable JSON, never a bare 502. A Blobs (storage) error is a 503 the editor
+// can retry; the draft itself is untouched.
 export default async (req) => {
+  try { return await handle(req); }
+  catch (e) {
+    if (e && e.name === 'BlobsInternalError') {
+      console.error('drafts storage failed', e.status ? `status ${e.status}` : 'error');
+      return studio.json(503, { ok: false, error: 'Draft storage is not answering. Nothing was lost. Try again in a minute.', retry: true }, { 'retry-after': '5' });
+    }
+    return studio.failResponse(e, 'Drafts');
+  }
+};
+
+async function handle(req) {
   const denied = studio.guard(req);
   if (denied) return denied;
   const url = new URL(req.url);
@@ -117,6 +130,13 @@ export default async (req) => {
   // Atomic changes (studio.updateDraft): an autosave never overwrites an image picked at the same moment.
   const done = draft => (draft ? studio.json(200, { ok: true, draft }) : studio.json(404, { ok: false, error: 'not_found' }));
   if (b.action === 'save') {
+    // Shrink guard: a save that would cut a long draft to under half its stored size is refused, so a wrong or
+    // empty text (a failed load, a stale tab) cannot wipe a draft. Only an explicit force: true goes through;
+    // the editor sends it only after the user confirms.
+    if (typeof b.md === 'string' && b.force !== true && typeof d.md === 'string' && d.md.length > 2000 && b.md.length < d.md.length * 0.5) {
+      return studio.json(409, { ok: false, code: 'shrink_refused', stored: d.md.length, sent: b.md.length,
+        error: `Not saved: the new text (${b.md.length} characters) is less than half the stored draft (${d.md.length}). The stored draft was left as it is. If you really mean to cut it this much, use "Save anyway".` });
+    }
     return done(await studio.updateDraft(d.id, cur => {
       if (typeof b.md === 'string') cur.md = b.md.slice(0, 400000);
       if (Array.isArray(b.products)) cur.products = b.products.slice(0, 60);
@@ -132,4 +152,4 @@ export default async (req) => {
     return studio.json(200, { ok: true });
   }
   return studio.json(400, { ok: false, error: 'action' });
-};
+}

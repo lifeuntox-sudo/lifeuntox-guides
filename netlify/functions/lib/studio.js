@@ -99,21 +99,34 @@ function guard(req) {
 }
 
 // ---------- storage ----------
-let blobStore = null;
-function blobs() {
-  if (!blobStore) blobStore = require('@netlify/blobs').getStore({ name: 'studio', consistency: 'strong' });
-  return blobStore;
+// A fresh client for every call, never kept in a variable: the Blobs token Netlify hands a function belongs to
+// the invocation, and a client cached in a warm instance goes on sending it after it has expired, which
+// Blobs answers with 502 "Failed to decode token" until the instance is recycled (10 Dec 2026 outage).
+const blobs = () => require('@netlify/blobs').getStore({ name: 'studio', consistency: 'strong' });
+// Errors worth trying again: Blobs server errors, throttling, and an expired or undecodable token.
+const transient = e => !!e && (/decode token/i.test(String(e.message)) ||
+  (e.name === 'BlobsInternalError' && (!e.status || e.status >= 500 || [401, 403, 429].includes(e.status))));
+// Runs fn(freshStore), trying up to 3 times in all, about a quarter to three quarters of a second apart.
+async function withRetry(fn) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await fn(blobs()); }
+    catch (e) {
+      if (attempt >= 2 || !transient(e)) throw e;
+      console.error('blobs retry', attempt + 1, e && e.status ? `status ${e.status}` : (e && e.name) || 'error');
+      await new Promise(r => setTimeout(r, 250 * (attempt + 1) + Math.random() * 200));
+    }
+  }
 }
 const LOCAL_DIR = path.join(ROOT, '.studio-data');
 const localFile = key => path.join(LOCAL_DIR, key.replace(/[^a-zA-Z0-9._-]/g, c => (c === '/' ? '__' : '_')));
 
 const store = {
   async getJSON(key) {
-    if (ON_LAMBDA) return (await blobs().get(key, { type: 'json' })) || null;
+    if (ON_LAMBDA) return (await withRetry(b => b.get(key, { type: 'json' }))) || null;
     try { return JSON.parse(fs.readFileSync(localFile(key), 'utf8')); } catch (e) { return null; }
   },
   async setJSON(key, value) {
-    if (ON_LAMBDA) return blobs().setJSON(key, value);
+    if (ON_LAMBDA) return withRetry(b => b.setJSON(key, value));
     fs.mkdirSync(LOCAL_DIR, { recursive: true });
     fs.writeFileSync(localFile(key), JSON.stringify(value));
   },
@@ -132,30 +145,31 @@ const store = {
       return next;
     }
     for (let attempt = 0; attempt < 8; attempt++) {
-      const cur = await blobs().getWithMetadata(key, { type: 'json' });
+      // Every attempt re-reads the value and its ETag, so a retried write never uses an old ETag.
+      const cur = await withRetry(b => b.getWithMetadata(key, { type: 'json' }));
       const next = fn(cur ? cur.data : null);
       if (next === undefined) return cur ? cur.data : null;
-      const res = await blobs().setJSON(key, next, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+      const res = await withRetry(b => b.setJSON(key, next, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }));
       if (res && res.modified) return next;
       await new Promise(r => setTimeout(r, 20 + Math.random() * 80));
     }
     throw safeError('The studio is busy. Try again in a moment.', 503);
   },
   async getBin(key) {
-    if (ON_LAMBDA) { const ab = await blobs().get(key, { type: 'arrayBuffer' }); return ab ? Buffer.from(ab) : null; }
+    if (ON_LAMBDA) { const ab = await withRetry(b => b.get(key, { type: 'arrayBuffer' })); return ab ? Buffer.from(ab) : null; }
     try { return fs.readFileSync(localFile(key)); } catch (e) { return null; }
   },
   async setBin(key, buf) {
-    if (ON_LAMBDA) return blobs().set(key, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    if (ON_LAMBDA) return withRetry(b => b.set(key, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)));
     fs.mkdirSync(LOCAL_DIR, { recursive: true });
     fs.writeFileSync(localFile(key), buf);
   },
   async del(key) {
-    if (ON_LAMBDA) return blobs().delete(key);
+    if (ON_LAMBDA) return withRetry(b => b.delete(key));
     try { fs.unlinkSync(localFile(key)); } catch (e) { /* already gone */ }
   },
   async list(prefix) {
-    if (ON_LAMBDA) { const { blobs: items } = await blobs().list({ prefix }); return items.map(b => b.key); }
+    if (ON_LAMBDA) { const { blobs: items } = await withRetry(b => b.list({ prefix })); return items.map(b => b.key); }
     if (!fs.existsSync(LOCAL_DIR)) return [];
     const p = prefix.replace(/\//g, '__');
     return fs.readdirSync(LOCAL_DIR).filter(f => f.startsWith(p)).map(f => f.replace(/__/g, '/'));
