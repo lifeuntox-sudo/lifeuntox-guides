@@ -61,6 +61,7 @@ Caramel, annatto, beta-carotene and paprika oleoresin all sit on the FDA's list 
 9. **Lycopene** (E160d): a red taken from tomatoes.
 
 :::promo
+![Glassmark Goods offer for Lifeuntox readers](assets/banners/hidden-food-dye-swap-guide-promo-1.jpg)
 Swap dyed yogurt for plain yogurt and berries, and one thing is missing: a slow, golden drizzle of honey to make it a treat.
 
 A sticky bottle that drips and clogs turns that clean habit into a chore, and chores are what make you quit.
@@ -194,6 +195,7 @@ Use this 4-step test on your next grocery trip.
 :::
 
 :::cta You cut the hidden dyes. Keep the sweetness real this Christmas.
+![Glassmark Goods offer for Lifeuntox readers](assets/banners/hidden-food-dye-swap-guide-cta-1.jpg)
 Food companies color what they want you to crave. Real food carries its own color and never needs a label to prove it.
 
 You do not have to give up sweet. Plain yogurt and fruit, with honey poured from glass, give you the treat without the added dye.
