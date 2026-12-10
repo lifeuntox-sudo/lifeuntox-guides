@@ -376,5 +376,20 @@
     "keywords": ["lab-grown meat", "cell-cultivated", "cultivated meat", "bioengineered", "gmo", "precision fermentation", "animal-free dairy", "upside foods", "impossible burger", "pink pineapple", "arctic apples", "food labels"],
     "tags": ["label reading", "gmo", "regulation", "grocery shopping", "meat", "seafood", "food allergies"],
     "desc": "Fifteen lab-made and gene-changed food brands are tied to the US market, and most shoppers have never heard their names. Learn each one, the label words that reveal them, and simple whole-food swaps."
+  },
+  {
+    "slug": "purple-foods-guide",
+    "reads": 0,
+    "code": "POTATO",
+    "title": "The Purple Foods Guide",
+    "sub": "Where to find purple potatoes, how to cook them, and 5 more purple foods",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "5 easy recipes",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/purple-foods-guide-1.png",
+    "keywords": ["purple potatoes", "purple majesty", "stokes purple", "purple sweet potato", "anthocyanins", "chlorogenic acid", "resistant starch", "colon cancer research", "purple foods", "eat the rainbow"],
+    "tags": ["gut health", "cancer", "antioxidants", "misinformation", "family meals", "pesticides"],
+    "desc": "Purple potatoes went viral for a colon cancer study. We explain the lab and mouse research in plain English, where to buy purple potatoes, how to cook them, 5 recipes and 5 more purple foods."
   }
 ]
