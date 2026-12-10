@@ -391,5 +391,20 @@
     "keywords": ["purple potatoes", "purple majesty", "stokes purple", "purple sweet potato", "anthocyanins", "chlorogenic acid", "resistant starch", "colon cancer research", "purple foods", "eat the rainbow"],
     "tags": ["gut health", "cancer", "antioxidants", "misinformation", "family meals", "pesticides"],
     "desc": "Purple potatoes went viral for a colon cancer study. We explain the lab and mouse research in plain English, where to buy purple potatoes, how to cook them, 5 recipes and 5 more purple foods."
+  },
+  {
+    "slug": "at-home-lower-back-pain-relief-guide",
+    "reads": 0,
+    "code": "ICE",
+    "title": "The At-Home Lower Back Pain Relief Guide",
+    "sub": "Drug-free ways to ease lower back pain at home, and when to see a doctor",
+    "cat": "Personal care",
+    "added": "2026-12-10",
+    "badge": "6 gentle moves",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/at-home-lower-back-pain-relief-guide-1.png",
+    "keywords": ["lower back pain", "back pain relief", "ice or heat", "back stretches", "liver 1 acupressure", "ice cube trick", "heating pad safety", "acupressure mat", "sciatica", "red flag symptoms"],
+    "tags": ["back pain", "exercise", "sleep", "home safety", "posture", "pain relief"],
+    "desc": "Lower back pain flaring up? We checked the ice cube toe trick, then lay out what works better at home: heat or ice, 6 gentle stretches, sleep and sitting tips, walking, two checked tools and the red flags."
   }
 ]
