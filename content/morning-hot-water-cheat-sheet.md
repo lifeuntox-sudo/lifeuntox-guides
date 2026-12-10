@@ -145,15 +145,15 @@ These are the two jars we use for this cup. Laxmi Turmeric Powder comes in a big
 Sold online. [See Laxmi Turmeric Powder](https://www.amazon.com/dp/B003XD0CZO?tag=lifeuntox-20) and [see Simply Organic Daily Grind](https://www.amazon.com/dp/B00O86CXXE?tag=lifeuntox-20).
 :::
 
-#### Our pick: Traditional Medicinals Organic Turmeric Ginger & Meadowsweet
+#### Our pick: FGO Organic Turmeric Ginger Tea
 
-:::checks Organic | Caffeine free | Turmeric, ginger and meadowsweet
-This is the turmeric tea bag we reach for. The [brand page](https://www.traditionalmedicinals.com/products/turmeric-with-meadowsweet-ginger-tea) lists organic turmeric, organic meadowsweet and organic ginger, and calls it caffeine free. That makes it a handy pick for the ginger cup too. Read the ingredient list on the box before you buy.
+:::checks USDA Organic | Caffeine free | Turmeric, ginger and cinnamon
+This is the turmeric tea bag we reach for. The [brand page](https://fromgreatorigins.com/products/turmeric-ginger-tea-bags) lists USDA Certified Organic turmeric, ginger root and cinnamon, and says it is naturally caffeine-free. That makes it a handy pick for the ginger cup too. Read the ingredient list on the box before you buy.
 
-![Box of Traditional Medicinals Organic Turmeric Ginger and Meadowsweet tea, front of pack](assets/guides/morning-hot-water-cheat-sheet-tm-meadowsweet-1.jpg)
+![Front of an FGO Organic Turmeric Ginger Tea pack, 100 tea bags](assets/guides/morning-hot-water-cheat-sheet-fgo-turmeric-ginger-1.jpg)
 
 :::buy
-Sold online. [See Traditional Medicinals Organic Turmeric Ginger & Meadowsweet](https://www.amazon.com/dp/B0BTDLYRYQ?tag=lifeuntox-20).
+Sold online. [See FGO Organic Turmeric Ginger Tea](https://www.amazon.com/dp/B0871LZFB1?tag=lifeuntox-20).
 :::
 
 ### 6. Mint: when you feel crampy
@@ -170,15 +170,15 @@ Cramps and gas can wreck a morning. Mint has some evidence behind it, but not fo
 
 The catch is heartburn. NCCIH lists it as a side effect of peppermint oil taken by mouth. Its [review of IBS research](https://www.nccih.nih.gov/health/providers/digest/irritable-bowel-syndrome-and-complementary-health-approaches-science) notes that peppermint oil without that coating can cause or worsen heartburn.
 
-#### Our pick: Traditional Medicinals Organic Peppermint
+#### Our pick: Stash Peppermint Herbal Tea
 
-:::checks Organic | Caffeine-free herbal tea | Tea bags
-When fresh mint is not in the fridge, this is the box we buy. It is a simple organic peppermint tea. Check that the listing title and ingredients say peppermint before you buy.
+:::checks Peppermint leaves only | Caffeine-free herbal tea | 100 tea bags
+When fresh mint is not in the fridge, this is the box we buy. It is a simple peppermint tea, and the ingredients list peppermint leaves only. Check that the listing title and ingredients say peppermint before you buy.
 
-![Box of Traditional Medicinals Organic Peppermint tea, front of pack](assets/guides/morning-hot-water-cheat-sheet-peppermint-tea-1.jpg)
+![Front of a Stash Peppermint Herbal Tea box, 100 tea bags](assets/guides/morning-hot-water-cheat-sheet-stash-peppermint-1.jpg)
 
 :::buy
-Sold at most grocers and online. [See Traditional Medicinals Organic Peppermint](https://www.amazon.com/dp/B008AI4FE6?tag=lifeuntox-20).
+Sold at most grocers and online. [See Stash Peppermint Herbal Tea](https://www.amazon.com/dp/B003D4MW38?tag=lifeuntox-20).
 :::
 
 ## Who should check with a doctor first
