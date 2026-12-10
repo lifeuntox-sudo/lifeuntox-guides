@@ -145,4 +145,4 @@ async function handle(req) {
     return studio.json(200, { ok: true });
   }
   return studio.json(400, { ok: false, error: 'action' });
-};
+}
