@@ -361,5 +361,20 @@
     "keywords": ["vitamin b1", "thiamine", "thiamin", "parkinson's", "benfotiamine", "ttfd", "high dose thiamine", "b1 injections", "neurologist questions", "b1 supplements"],
     "tags": ["brain health", "supplements", "energy", "misinformation", "label reading"],
     "desc": "Can vitamin B1 help Parkinson's? We explain the two small thiamine studies in plain English, the forms of B1, food sources, signs of low B1, questions for the neurologist and three checked supplements."
+  },
+  {
+    "slug": "lab-made-food-label-guide",
+    "reads": 0,
+    "code": "LAB",
+    "title": "The Lab-Made Food Label Guide",
+    "sub": "15 lab-made and gene-changed food brands, and the label words that give them away",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "15 brands explained",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/lab-made-food-label-guide-1.png",
+    "keywords": ["lab-grown meat", "cell-cultivated", "cultivated meat", "bioengineered", "gmo", "precision fermentation", "animal-free dairy", "upside foods", "impossible burger", "pink pineapple", "arctic apples", "food labels"],
+    "tags": ["label reading", "gmo", "regulation", "grocery shopping", "meat", "seafood", "food allergies"],
+    "desc": "Fifteen lab-made and gene-changed food brands are tied to the US market, and most shoppers have never heard their names. Learn each one, the label words that reveal them, and simple whole-food swaps."
   }
 ]

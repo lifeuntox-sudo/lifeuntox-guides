@@ -406,5 +406,29 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.amazon.com/dp/B00JA9D914",
     "added": "2026-12-10"
+  },
+  {
+    "brand": "Nordic Naturals",
+    "product": "Ultimate Omega 1280 mg, Lemon, 60 soft gels",
+    "url": "https://www.amazon.com/dp/B000HDV7YS?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B000HDV7YS",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Carlson",
+    "product": "Elite Omega-3 Gems 1600 mg, Lemon, 60 soft gels",
+    "url": "https://www.amazon.com/dp/B01JP463IE?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B01JP463IE",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Thorne",
+    "product": "Omega-3 with CoQ10, 90 gelcaps",
+    "url": "https://www.amazon.com/dp/B0051KHHSC?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0051KHHSC",
+    "added": "2026-12-10"
   }
 ]
