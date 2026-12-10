@@ -64,7 +64,20 @@ function liveGuides() {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+// Any failure comes back as readable JSON, never a bare 502. A Blobs (storage) error is a 503 the editor
+// can retry; the draft itself is untouched.
 export default async (req) => {
+  try { return await handle(req); }
+  catch (e) {
+    if (e && e.name === 'BlobsInternalError') {
+      console.error('drafts storage failed', e.status ? `status ${e.status}` : 'error');
+      return studio.json(503, { ok: false, error: 'Draft storage is not answering. Nothing was lost. Try again in a minute.', retry: true }, { 'retry-after': '5' });
+    }
+    return studio.failResponse(e, 'Drafts');
+  }
+};
+
+async function handle(req) {
   const denied = studio.guard(req);
   if (denied) return denied;
   const url = new URL(req.url);
