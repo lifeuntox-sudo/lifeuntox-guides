@@ -149,6 +149,7 @@ async function checkSource(src, opts = {}) {
 
   // images (banner ads): the file must exist under site/
   const walk = (ns, f) => ns.forEach(n => { f(n); if (n.children) walk(n.children, f); });
+  walk(nodes, n => { if (n.type === 'stray') fail(`stray "${n.raw}" does not close a block. A :::checks line is one line and needs no closing :::; delete this line`, L(n.line)); });
   walk(nodes, n => { if (n.type === 'image' && !/^https?:\/\//i.test(n.src) && !fileExists(n.src)) fail(`image file missing: site/${n.src}`, L(n.line)); });
 
   // placements: every paragraph in :::promo and :::cta must fit in two lines (about 150 characters at the article width)

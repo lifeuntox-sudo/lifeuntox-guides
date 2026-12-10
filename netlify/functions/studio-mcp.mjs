@@ -1,3 +1,4 @@
+
 // Guide Studio MCP connector: lets an outside AI agent (the team's Grok Bot) work the Guide Studio
 // and the site's repo through the Model Context Protocol.
 //
@@ -314,15 +315,26 @@ const TOOLS = [
       sub: S('One line on what the reader gets.'),
       slug: S('Optional slug (lowercase words joined by hyphens). Default: made from the title.'),
       md: S('Optional: the complete guide Markdown, frontmatter included, in the design system.'),
-      advertiser: ADVERTISER
+      advertiser: ADVERTISER,
+      allow_duplicate: { type: 'boolean', description: 'Make a new draft even if one with the same title and code was made in the last 15 minutes. Default false, so a retry never creates a duplicate.' }
     }, ['title', 'code']),
     run: async (args, ctx) => {
       const body = { action: 'new', title: text(args, 'title', { required: true, max: 140 }), code: text(args, 'code', { required: true, max: 24 }), sub: text(args, 'sub', { max: 160 }), slug: text(args, 'slug', { max: 120 }), advertiser: args.advertiser && typeof args.advertiser === 'object' ? args.advertiser : undefined };
       const md = text(args, 'md', { max: 400000 });
+      // Retry safety: a retry after a timeout must not make a second draft. A draft with the same title and code made in
+      // the last 15 minutes is returned as it is (nothing changes); allow_duplicate: true makes another on purpose.
+      if (args.allow_duplicate !== true) {
+        const list = need(await ctx.call(draftsFn, 'studio-drafts', { method: 'GET' })).drafts || [];
+        const same = list.find(x => x.source === 'new' && !x.published && String(x.code).toUpperCase() === body.code.toUpperCase().replace(/[^A-Z0-9]/g, '') && String(x.title).trim().toLowerCase() === body.title.trim().toLowerCase() && Date.now() - Date.parse(x.updated) < 15 * 60 * 1000);
+        if (same) throw new ToolError(`A draft called "${body.title}" (${same.code}) already exists: id ${same.id}, updated ${same.updated}. Nothing new was created. Use check_draft, save_draft or edit_draft on that id, or pass allow_duplicate: true to make a second draft on purpose.`, { id: same.id });
+      }
       const d = need(await ctx.call(draftsFn, 'studio-drafts', { body })).draft;
       if (md) need(await ctx.call(draftsFn, 'studio-drafts', { body: { action: 'save', id: d.id, md } }));
       await record('create_draft', `${d.id} ${body.title}`, true);
-      return { id: d.id, checks: await checksOf(ctx.call, d.id) };
+      // The draft is saved by now, so a failing check must not turn the call into an error: the id is returned.
+      let checks;
+      try { checks = await checksOf(ctx.call, d.id); } catch (e) { checks = { unchecked: true, note: 'The draft is saved but the checks did not finish. Run check_draft on this id.' }; }
+      return { id: d.id, checks };
     }
   },
   {
