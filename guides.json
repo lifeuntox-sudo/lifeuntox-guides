@@ -346,5 +346,20 @@
     "keywords": ["hot water", "morning routine", "lemon water", "ginger tea", "turmeric tea", "black pepper", "cucumber water", "mint tea", "peppermint tea", "bloating", "constipation", "blood sugar", "herbal tea", "heartburn", "organic spices"],
     "tags": ["morning routine", "gut health", "blood sugar", "energy", "misinformation", "label reading"],
     "desc": "Six popular morning hot water cups, from lemon to turmeric, checked against the research. Get the exact recipe for each, the best time to drink it, who should skip it, and the tea and spice picks we trust."
+  },
+  {
+    "slug": "vitamin-b1-parkinsons-research-guide",
+    "reads": 0,
+    "code": "B1",
+    "title": "The Vitamin B1 and Parkinson's Research Guide",
+    "sub": "What the thiamine studies really found, and what to ask the neurologist",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "2 studies explained",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/vitamin-b1-parkinsons-research-guide-1.png",
+    "keywords": ["vitamin b1", "thiamine", "thiamin", "parkinson's", "benfotiamine", "ttfd", "high dose thiamine", "b1 injections", "neurologist questions", "b1 supplements"],
+    "tags": ["brain health", "supplements", "energy", "misinformation", "label reading"],
+    "desc": "Can vitamin B1 help Parkinson's? We explain the two small thiamine studies in plain English, the forms of B1, food sources, signs of low B1, questions for the neurologist and three checked supplements."
   }
 ]
