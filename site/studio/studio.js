@@ -310,10 +310,21 @@
   }
   for (const ev of ['click', 'keyup', 'select', 'focus']) $('#md').addEventListener(ev, trackCursor);
   window.addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
-  async function save(attempt = 0) {
+  // The server refuses a save that would cut a long draft to under half its size. Say so, and offer "Save anyway",
+  // which only the user can press: the editor never sends force: true by itself.
+  function shrinkRefused(err) {
+    state.dirty = true;
+    const s = $('#saveState'); s.textContent = err.message + ' ';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn ghost small'; btn.textContent = 'Save anyway';
+    btn.addEventListener('click', () => { if (confirm('Save this much shorter text over the stored draft? The stored version cannot be recovered afterwards.')) save(0, true); });
+    s.appendChild(btn);
+    toast('Save refused: the text is much shorter than the stored draft. The stored draft was not changed.', true);
+  }
+  async function save(attempt = 0, force = false) {
     if (!state.draft || state.loadFailed) return;
     const md = $('#md').value;
-    try { const { draft } = await api('studio-drafts', { action: 'save', id: state.draft.id, md }); state.draft = draft; if ($('#md').value === md) { state.dirty = false; $('#saveState').textContent = 'Saved'; } setTitle(); }
+    try { const { draft } = await api('studio-drafts', { action: 'save', id: state.draft.id, md, ...(force === true ? { force: true } : {}) }); state.draft = draft; if ($('#md').value === md) { state.dirty = false; $('#saveState').textContent = 'Saved'; } setTitle(); }
     catch (err) {
       state.dirty = true;   // still unsaved: keep the leave-page warning
       // A failed autosave tries again 3 times, 5 s apart; typing starts a fresh autosave and resets the count.
