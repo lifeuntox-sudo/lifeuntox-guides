@@ -297,6 +297,7 @@
     $('#edAdv').value = fm.placements === 'untox' ? 'untox' : fm.placements === 'none' ? 'none' : fm.sponsor ? 'sponsor' : 'notoxchef';
   }
   $('#md').addEventListener('input', () => {
+    if (!state.draft || state.loadFailed) return;
     state.dirty = true; $('#saveState').textContent = 'Editing…';
     clearTimeout(state.saveTimer); state.saveTimer = setTimeout(save, 1200);
     clearTimeout(state.previewTimer); state.previewTimer = setTimeout(refreshPreview, 1500);
