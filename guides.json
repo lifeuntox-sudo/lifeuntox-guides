@@ -331,5 +331,20 @@
     "keywords": ["fast food", "beef tallow", "tallow fries", "seed oils", "steak n shake", "smashburger", "sweetgreen", "avocado oil", "eating out", "restaurant cooking oil", "what to order", "clean fast food"],
     "tags": ["seed oils", "heart health", "additives", "ultra-processed food", "label reading", "family meals"],
     "desc": "Not near a Steak 'n Shake? We checked which chains confirm their fryer oil on their own sites, what to order at five big chains, and the questions that find cleaner fast food near you."
+  },
+  {
+    "slug": "morning-hot-water-cheat-sheet",
+    "reads": 0,
+    "code": "SIP",
+    "title": "The Morning Hot Water Cheat Sheet",
+    "sub": "6 morning cups, the exact recipe for each, and what the research really says",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "6 cups, fact-checked",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/morning-hot-water-cheat-sheet-1.png",
+    "keywords": ["hot water", "morning routine", "lemon water", "ginger tea", "turmeric tea", "black pepper", "cucumber water", "mint tea", "peppermint tea", "bloating", "constipation", "blood sugar", "herbal tea", "heartburn", "organic spices"],
+    "tags": ["morning routine", "gut health", "blood sugar", "energy", "misinformation", "label reading"],
+    "desc": "Six popular morning hot water cups, from lemon to turmeric, checked against the research. Get the exact recipe for each, the best time to drink it, who should skip it, and the tea and spice picks we trust."
   }
 ]
