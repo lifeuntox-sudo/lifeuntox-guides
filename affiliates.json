@@ -318,5 +318,77 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.buddhateas.com/products/turmeric-ginger-tea",
     "added": "2026-12-10"
+  },
+  {
+    "brand": "Thorne",
+    "product": "Basic B Complex, 60 capsules",
+    "url": "https://www.amazon.com/dp/B00HST919C?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B00HST919C",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Pure Encapsulations",
+    "product": "BenfoMax, 200 mg benfotiamine, 90 capsules",
+    "url": "https://www.amazon.com/dp/B00EPQMZYO?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B00EPQMZYO",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Life Extension",
+    "product": "Benfotiamine with Thiamine, 100 mg, 120 capsules",
+    "url": "https://www.amazon.com/dp/B000MYXVTQ?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B000MYXVTQ",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Traditional Medicinals",
+    "product": "Organic Turmeric with Meadowsweet & Ginger Tea (16 bags)",
+    "url": "https://www.amazon.com/dp/B00O86CXXE?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.wegmans.com/shop/product/893386-Herbal-Supplement-Organic-Turmeric-with-Meadowsweet-Ginger-Tea-Bags",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "The Little Potato Company",
+    "product": "Little Purely Purples creamer potatoes (1.5 lb)",
+    "url": "https://www.littlepotatoes.com/product/little-purely-purples/",
+    "program": "Brand site (no affiliate program)",
+    "productUrl": "https://www.littlepotatoes.com/product/little-purely-purples/",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Melissa's",
+    "product": "Purple Potatoes (4 lb)",
+    "url": "https://www.melissas.com/products/purple-potatoes",
+    "program": "Brand site (no affiliate program)",
+    "productUrl": "https://www.melissas.com/products/purple-potatoes",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Frieda's",
+    "product": "Stokes Purple Sweet Potato",
+    "url": "https://www.friedas.com/products/stokes-purple-sweet-potato/",
+    "program": "Brand site (no affiliate program)",
+    "productUrl": "https://www.friedas.com/products/stokes-purple-sweet-potato/",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Traditional Medicinals",
+    "product": "Organic Turmeric Ginger with Meadowsweet Tea",
+    "url": "https://www.amazon.com/dp/B0BTDLYRYQ?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0BTDLYRYQ",
+    "added": "2026-12-10"
+  },
+  {
+    "brand": "Traditional Medicinals",
+    "product": "Organic Peppermint Tea",
+    "url": "https://www.amazon.com/dp/B008AI4FE6?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B008AI4FE6",
+    "added": "2026-12-10"
   }
 ]

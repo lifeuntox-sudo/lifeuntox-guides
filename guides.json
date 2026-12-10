@@ -316,5 +316,20 @@
     "keywords": ["sunscreen", "benzene", "mineral sunscreen", "zinc oxide", "spray sunscreen", "aerosol sunscreen", "sunscreen recall", "toluene", "styrene", "kids sunscreen", "face sunscreen", "broad spectrum", "sun safety"],
     "tags": ["skin health", "cancer", "kids", "label reading", "regulation"],
     "desc": "Benzene, a chemical that raises cancer risk, turned up in sunscreen sprays and led to recalls. Keep wearing sunscreen. Here are 4 mineral sunscreens we checked, 4 recalled sprays to skip, and how to check yours."
+  },
+  {
+    "slug": "clean-fast-food-guide",
+    "reads": 0,
+    "code": "TALLOW",
+    "title": "The Clean Fast Food Guide",
+    "sub": "Where to eat out with fewer seed oils, and what to order",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "3 confirmed chains",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/clean-fast-food-guide-1.png",
+    "keywords": ["fast food", "beef tallow", "tallow fries", "seed oils", "steak n shake", "smashburger", "sweetgreen", "avocado oil", "eating out", "restaurant cooking oil", "what to order", "clean fast food"],
+    "tags": ["seed oils", "heart health", "additives", "ultra-processed food", "label reading", "family meals"],
+    "desc": "Not near a Steak 'n Shake? We checked which chains confirm their fryer oil on their own sites, what to order at five big chains, and the questions that find cleaner fast food near you."
   }
 ]
