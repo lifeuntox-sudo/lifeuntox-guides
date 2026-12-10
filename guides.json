@@ -301,5 +301,20 @@
     "keywords": ["food dyes", "natural food colors", "hidden food dyes", "caramel color", "carmine", "cochineal extract", "annatto", "paprika extract", "beta carotene", "curcumin", "anthocyanins", "color added", "no artificial colors", "label reading"],
     "tags": ["food dyes", "additives", "label reading", "ultra-processed food", "heart health", "blood sugar", "cancer", "grocery shopping"],
     "desc": "So-called natural colors like caramel, paprika extract and carmine now hide in sodas, candy and snacks. A new study links them to high blood pressure. Learn the names, and swap the foods that carry them."
+  },
+  {
+    "slug": "benzene-free-sunscreen-swap-guide",
+    "reads": 0,
+    "code": "SPF",
+    "title": "The Benzene-Free Sunscreen Swap Guide",
+    "sub": "4 mineral sunscreens to swap in, and 4 recalled sprays to skip",
+    "cat": "Personal care",
+    "added": "2026-12-10",
+    "badge": "4 checked mineral picks",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/benzene-free-sunscreen-swap-guide-1.png",
+    "keywords": ["sunscreen", "benzene", "mineral sunscreen", "zinc oxide", "spray sunscreen", "aerosol sunscreen", "sunscreen recall", "toluene", "styrene", "kids sunscreen", "face sunscreen", "broad spectrum", "sun safety"],
+    "tags": ["skin health", "cancer", "kids", "label reading", "regulation"],
+    "desc": "Benzene, a chemical that raises cancer risk, turned up in sunscreen sprays and led to recalls. Keep wearing sunscreen. Here are 4 mineral sunscreens we checked, 4 recalled sprays to skip, and how to check yours."
   }
 ]
