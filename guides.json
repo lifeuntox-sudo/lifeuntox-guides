@@ -511,5 +511,20 @@
     "keywords": ["3d printed meat", "plant-based meat", "meat label", "ingredient list", "methylcellulose", "ultra-processed food", "redefine meat", "steakholder foods", "perfecta", "cultivated meat"],
     "tags": ["label reading", "grocery shopping", "food technology", "ultra-processed food", "plant-based meat", "beginner guide"],
     "desc": "What is 3D printed meat really made of? We decode real labels with FDA and USDA rules, explain the ultra-processed evidence, show where it is sold in the US and share 2 vetted real-meat picks."
+  },
+  {
+    "slug": "non-toxic-air-fryer-swap-guide",
+    "reads": 0,
+    "code": "FRYER",
+    "title": "The Non-Toxic Air Fryer Swap Guide",
+    "sub": "What PTFE, PFAS and PFOA really mean, what the research shows, and which air fryer to buy instead",
+    "cat": "Home",
+    "added": "2026-12-10",
+    "badge": "1 vetted glass air fryer",
+    "color": "#1f4d2b",
+    "cover": "assets/covers/non-toxic-air-fryer-swap-guide-1.png",
+    "keywords": ["non-toxic air fryer", "ptfe free air fryer", "pfas free air fryer", "glass air fryer", "pfoa", "teflon", "forever chemicals", "nonstick coating", "unbleached parchment", "fritaire"],
+    "tags": ["kitchen swaps", "forever chemicals", "cookware safety", "label reading", "holiday gifts", "beginner guide"],
+    "desc": "Is your air fryer basket toxic? We explain PTFE, PFAS and PFOA, what the kidney cancer research really shows, the exact PFAS settlement, how to check your basket and 2 vetted swaps."
   }
 ]
