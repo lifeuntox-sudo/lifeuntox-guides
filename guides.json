@@ -406,5 +406,20 @@
     "keywords": ["lower back pain", "back pain relief", "ice or heat", "back stretches", "liver 1 acupressure", "ice cube trick", "heating pad safety", "acupressure mat", "sciatica", "red flag symptoms"],
     "tags": ["back pain", "exercise", "sleep", "home safety", "posture", "pain relief"],
     "desc": "Lower back pain flaring up? We checked the ice cube toe trick, then lay out what works better at home: heat or ice, 6 gentle stretches, sleep and sitting tips, walking, two checked tools and the red flags."
+  },
+  {
+    "slug": "natural-bdnf-booster-guide",
+    "reads": 0,
+    "code": "NEURON",
+    "title": "The Natural BDNF Booster Guide",
+    "sub": "7 legal, research-backed daily habits that support your brain's growth protein",
+    "cat": "Food",
+    "added": "2026-12-10",
+    "badge": "7 brain habits",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/natural-bdnf-booster-guide-1.png",
+    "keywords": ["bdnf", "brain derived neurotrophic factor", "neuroplasticity", "psilocybin", "psilocin", "omega-3", "fish oil", "brain habits", "memory", "exercise and brain"],
+    "tags": ["brain health", "sleep", "supplements", "misinformation", "stress", "exercise", "aging"],
+    "desc": "What is BDNF, and can you raise it without mushrooms? We explain the psilocin lab study in plain English, then give 7 legal daily habits, a 7-day checklist and 3 checked omega-3 supplements."
   }
 ]
