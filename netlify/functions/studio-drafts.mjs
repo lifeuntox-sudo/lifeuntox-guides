@@ -3,7 +3,7 @@
 //   GET ?id=           → { draft }
 //   POST { action: 'new', title, code, sub?, advertiser } → { draft }   (from the scaffold; cat and tags left empty for the AI)
 //   POST { action: 'open-live', slug }    → { draft }   (a published guide, read from GitHub or the working copy)
-//   POST { action: 'save', id, md, products?, brief? } → { draft }
+//   POST { action: 'save', id, md, products?, brief?, force? } → { draft }   (409 shrink_refused if md is under half a stored draft over 2,000 characters, unless force: true)
 //   POST { action: 'advertiser', id, advertiser } → { draft }   (rewrites the placement fields in the frontmatter)
 //   POST { action: 'delete', id }        → { ok }
 //
