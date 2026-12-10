@@ -163,6 +163,7 @@
   function show(view) {
     for (const v of ['Login', 'Home', 'Editor']) $('#view' + v).hidden = v.toLowerCase() !== view;
     $('#barNav').hidden = view === 'login';
+    const le = $('#loadErr'); if (le) le.remove();
   }
   async function route() {
     const id = new URLSearchParams(location.search).get('draft');
@@ -171,8 +172,9 @@
     if (id) return openEditor(id);
     return openHome();
   }
-  window.addEventListener('popstate', route);
-  function go(url) { history.pushState(null, '', url); route(); }
+  // A failed route (a draft or the list would not load) is always shown, never swallowed.
+  window.addEventListener('popstate', () => route().catch(err => toast(err.message, true)));
+  function go(url) { history.pushState(null, '', url); route().catch(err => toast(err.message, true)); }
 
   // ---------- sign in ----------
   $('#loginForm').addEventListener('submit', async e => {
