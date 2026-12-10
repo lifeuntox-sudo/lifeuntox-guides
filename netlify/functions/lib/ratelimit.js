@@ -11,12 +11,11 @@
 //   if (hit) return hit;   // a 429 Response
 const ON_LAMBDA = !!(process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
 
-let store = null;
+// A fresh client on every call, never cached: the Blobs token belongs to the current invocation and a client
+// kept in a warm instance goes on sending it after it has expired ("Failed to decode token").
 function getRateStore() {
-  if (store) return store;
   const { getStore } = require('@netlify/blobs');
-  store = getStore({ name: 'ratelimit', consistency: 'strong' });
-  return store;
+  return getStore({ name: 'ratelimit', consistency: 'strong' });
 }
 
 function clientIp(req) {
