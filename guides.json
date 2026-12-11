@@ -526,5 +526,20 @@
     "keywords": ["non-toxic air fryer", "ptfe free air fryer", "pfas free air fryer", "glass air fryer", "pfoa", "teflon", "forever chemicals", "nonstick coating", "unbleached parchment", "fritaire"],
     "tags": ["kitchen swaps", "forever chemicals", "cookware safety", "label reading", "holiday gifts", "beginner guide"],
     "desc": "Is your air fryer basket toxic? We explain PTFE, PFAS and PFOA, what the kidney cancer research really shows, the exact PFAS settlement, how to check your basket and 2 vetted swaps."
+  },
+  {
+    "slug": "high-protein-comfort-food-swap-book",
+    "reads": 0,
+    "code": "COMFORT",
+    "title": "The High-Protein Comfort Food Swap Book",
+    "sub": "Four classic comfort meals remade with whole-food swaps, exact measurements and calculated macros",
+    "cat": "Food",
+    "added": "2026-12-11",
+    "badge": "4 recipes with macros",
+    "color": "#8a4b1f",
+    "cover": "assets/covers/high-protein-comfort-food-swap-book-1.png",
+    "keywords": ["high protein comfort food", "sweet potato lasagna", "cottage cheese mac and cheese", "cauliflower crust pizza", "greek yogurt alfredo", "high protein recipes", "healthy comfort food", "recipe macros", "whole food swaps"],
+    "tags": ["recipes", "high protein", "comfort food", "whole foods", "meal prep", "holiday gifts"],
+    "desc": "Four high-protein comfort food recipes with exact US and metric measurements, steps and calculated macros: sweet potato lasagna, cottage cheese mac and cheese, cauliflower pizza and Greek yogurt alfredo."
   }
 ]
