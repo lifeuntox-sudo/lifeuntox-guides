@@ -541,5 +541,20 @@
     "keywords": ["high protein comfort food", "sweet potato lasagna", "cottage cheese mac and cheese", "cauliflower crust pizza", "greek yogurt alfredo", "high protein recipes", "healthy comfort food", "recipe macros", "whole food swaps"],
     "tags": ["recipes", "high protein", "comfort food", "whole foods", "meal prep", "holiday gifts"],
     "desc": "Four high-protein comfort food recipes with exact US and metric measurements, steps and calculated macros: sweet potato lasagna, cottage cheese mac and cheese, cauliflower pizza and Greek yogurt alfredo."
+  },
+  {
+    "slug": "foolproof-homemade-kimchi-blueprint",
+    "reads": 0,
+    "code": "KIMCHI",
+    "title": "The Foolproof Homemade Kimchi Blueprint",
+    "sub": "Exact salt-to-cabbage weights, a rice porridge paste that sticks, safe ferment times and a troubleshooting chart",
+    "cat": "Food",
+    "added": "2026-12-11",
+    "badge": "1 batch, exact weights",
+    "color": "#9b2d20",
+    "cover": "assets/covers/foolproof-homemade-kimchi-blueprint-1.png",
+    "keywords": ["homemade kimchi", "kimchi recipe", "napa cabbage kimchi", "how to ferment kimchi", "kimchi salt ratio", "rice porridge paste", "gochugaru", "kahm yeast vs mold", "kimchi troubleshooting"],
+    "tags": ["gut health", "food safety", "recipes", "food storage", "beginner guide", "holiday gifts"],
+    "desc": "Make foolproof napa cabbage kimchi at home. Exact salt-to-cabbage weights, a rice porridge paste that sticks, safe room-temperature ferment times, storage rules and a troubleshooting chart for bubbles, kahm yeast and mold."
   }
 ]
