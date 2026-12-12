@@ -631,5 +631,20 @@
     "keywords": ["Chipotle grill", "Chipotle plancha", "Chipotle Teflon", "PTFE release sheets", "nonstick cookware", "Teflon flu", "PFAS cookware", "cast iron", "carbon steel", "stainless steel cookware", "PFOA-free"],
     "tags": ["pfas", "eating out", "kitchen swaps", "lung health", "food safety", "holiday gifts"],
     "desc": "Chipotle has not said what its new grill sheets are made of. Here is what is documented, why nonstick coatings matter above 500°F, what to ask when you eat out and the PTFE-free pans to cook on at home."
+  },
+  {
+    "slug": "cayenne-pepper-safe-use-guide",
+    "reads": 0,
+    "code": "CAYENNE",
+    "title": "The Cayenne Pepper Safe Use Guide",
+    "sub": "How much cayenne to take, how to take it, what the research says and how to buy it clean",
+    "cat": "Food",
+    "added": "2026-12-12",
+    "badge": "5 benefits rated, 5 recipes",
+    "color": "#8b2c2c",
+    "cover": "assets/covers/cayenne-pepper-safe-use-guide-1.png",
+    "keywords": ["cayenne pepper", "capsaicin", "how much cayenne to take", "cayenne in water", "cayenne for digestion", "cayenne and stomach ulcers", "cayenne for circulation", "cayenne tincture", "clean spices"],
+    "tags": ["digestion", "gut health", "heart health", "pain relief", "metabolism", "herbal remedies", "holiday gifts"],
+    "desc": "How much cayenne to take, how to take it and whether it suits you. What the research says about your stomach lining, digestion, circulation, pain and metabolism, rated honestly, plus clean buying tips and 5 easy recipes."
   }
 ]
