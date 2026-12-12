@@ -616,5 +616,20 @@
     "keywords": ["PFAS toilet paper", "forever chemicals toilet paper", "BPA toilet paper", "bamboo toilet paper", "PFAS-free toilet paper", "bidet attachment", "non-toxic toilet paper", "recycled toilet paper BPA"],
     "tags": ["pfas", "hormone health", "bathroom swaps", "sustainability", "cancer prevention", "holiday gifts"],
     "desc": "Two studies found PFAS and BPA in toilet paper. Here is what they really showed, which bamboo brands publish PFAS lab tests, how bidets compare, and the cost per roll of each swap."
+  },
+  {
+    "slug": "clean-eating-out-nonstick-free-cooking-guide",
+    "reads": 0,
+    "code": "GRILL",
+    "title": "The Clean Eating Out and Nonstick-Free Cooking Guide",
+    "sub": "What we know about Chipotle's new grills, what to ask when you eat out and what to cook on at home instead of Teflon",
+    "cat": "Kitchen",
+    "added": "2026-12-12",
+    "badge": "8 questions, 3 vetted pans",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/clean-eating-out-nonstick-free-cooking-guide-1.png",
+    "keywords": ["Chipotle grill", "Chipotle plancha", "Chipotle Teflon", "PTFE release sheets", "nonstick cookware", "Teflon flu", "PFAS cookware", "cast iron", "carbon steel", "stainless steel cookware", "PFOA-free"],
+    "tags": ["pfas", "eating out", "kitchen swaps", "lung health", "food safety", "holiday gifts"],
+    "desc": "Chipotle has not said what its new grill sheets are made of. Here is what is documented, why nonstick coatings matter above 500°F, what to ask when you eat out and the PTFE-free pans to cook on at home."
   }
 ]
