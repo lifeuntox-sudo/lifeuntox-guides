@@ -556,5 +556,20 @@
     "keywords": ["homemade kimchi", "kimchi recipe", "napa cabbage kimchi", "how to ferment kimchi", "kimchi salt ratio", "rice porridge paste", "gochugaru", "kahm yeast vs mold", "kimchi troubleshooting"],
     "tags": ["gut health", "food safety", "recipes", "food storage", "beginner guide", "holiday gifts"],
     "desc": "Make foolproof napa cabbage kimchi at home. Exact salt-to-cabbage weights, a rice porridge paste that sticks, safe room-temperature ferment times, storage rules and a troubleshooting chart for bubbles, kahm yeast and mold."
+  },
+  {
+    "slug": "clean-citrus-buying-washing-guide",
+    "reads": 0,
+    "code": "LEMON",
+    "title": "The Clean Citrus Buying and Washing Guide",
+    "sub": "What the fungicides and waxes on lemons do, how to buy organic and unwaxed, a simple washing method and smart swaps for juice and zest",
+    "cat": "Food",
+    "added": "2026-12-12",
+    "badge": "4-step wash method",
+    "color": "#c9a227",
+    "cover": "assets/covers/clean-citrus-buying-washing-guide-1.png",
+    "keywords": ["lemon wax", "imazalil", "thiabendazole", "pyrimethanil", "post-harvest fungicide citrus", "how to wash lemons", "organic lemons", "unwaxed lemons", "lemon zest safety", "restaurant lemon wedges"],
+    "tags": ["produce washing", "pesticides", "food labels", "kitchen tips", "organic shopping"],
+    "desc": "What imazalil, thiabendazole, pyrimethanil and wax coatings do on conventional lemons, what the peel label means, how to buy organic and unwaxed citrus for less, a baking soda washing method, what washing cannot remove, restaurant wedges and swaps for juice and zest."
   }
 ]
