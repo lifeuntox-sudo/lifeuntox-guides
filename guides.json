@@ -571,5 +571,20 @@
     "keywords": ["lemon wax", "imazalil", "thiabendazole", "pyrimethanil", "post-harvest fungicide citrus", "how to wash lemons", "organic lemons", "unwaxed lemons", "lemon zest safety", "restaurant lemon wedges"],
     "tags": ["produce washing", "pesticides", "food labels", "kitchen tips", "organic shopping"],
     "desc": "What imazalil, thiabendazole, pyrimethanil and wax coatings do on conventional lemons, what the peel label means, how to buy organic and unwaxed citrus for less, a baking soda washing method, what washing cannot remove, restaurant wedges and swaps for juice and zest."
+  },
+  {
+    "slug": "lab-grown-meat-label-guide",
+    "reads": 0,
+    "code": "MEAT",
+    "title": "The Lab-Grown Meat Label Guide",
+    "sub": "What USDA announced on December 9, which 8 states ban cell-cultivated meat, and how to read labels and menus with confidence",
+    "cat": "Food",
+    "added": "2026-12-12",
+    "badge": "8 state bans explained",
+    "color": "#7a3b2e",
+    "cover": "assets/covers/lab-grown-meat-label-guide-1.png",
+    "keywords": ["lab-grown meat", "cell-cultivated meat", "cell-cultured meat", "lab-grown meat ban states", "USDA lab-grown meat", "cultivated chicken label", "how to read meat labels", "traceable meat", "grass fed label"],
+    "tags": ["food labels", "food policy", "news explainer", "shopping guide", "meat"],
+    "desc": "USDA's December 9, 2026 announcement on lab-grown meat explained. How cell-cultivated meat is made, how FDA and USDA regulate it, what the 8 state bans cover, a label and menu decoder, both sides of the debate, and how to buy traceable meat."
   }
 ]
