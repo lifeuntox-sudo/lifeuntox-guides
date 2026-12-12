@@ -586,5 +586,20 @@
     "keywords": ["lab-grown meat", "cell-cultivated meat", "cell-cultured meat", "lab-grown meat ban states", "USDA lab-grown meat", "cultivated chicken label", "how to read meat labels", "traceable meat", "grass fed label"],
     "tags": ["food labels", "food policy", "news explainer", "shopping guide", "meat"],
     "desc": "USDA's December 9, 2026 announcement on lab-grown meat explained. How cell-cultivated meat is made, how FDA and USDA regulate it, what the 8 state bans cover, a label and menu decoder, both sides of the debate, and how to buy traceable meat."
+  },
+  {
+    "slug": "clean-acne-care-swap-guide",
+    "reads": 0,
+    "code": "ACNE",
+    "title": "The Clean Acne Care Swap Guide",
+    "sub": "What the benzoyl peroxide and benzene lawsuits claimed, what the FDA found, a label check and vetted swaps for every step of your routine",
+    "cat": "Personal care",
+    "added": "2026-12-12",
+    "badge": "5 vetted swaps",
+    "color": "#2f5d50",
+    "cover": "assets/covers/clean-acne-care-swap-guide-1.png",
+    "keywords": ["benzoyl peroxide benzene", "CeraVe benzene lawsuit", "acne products benzene", "benzene in acne cream", "salicylic acid cleanser", "adapalene gel", "mineral sunscreen for acne", "pimple patches", "clean acne care"],
+    "tags": ["skin care", "product safety", "benzene", "teens", "chemical exposure"],
+    "desc": "What the CeraVe and La Roche-Posay benzoyl peroxide lawsuits claimed, what Valisure and the FDA found about benzene, how to check and store your acne products, and vetted swaps for cleansers, spot care, adapalene, moisturizer and mineral sunscreen."
   }
 ]
