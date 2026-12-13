@@ -811,5 +811,20 @@
     "keywords": ["carbon monoxide detector for car", "Ford Escape recall", "Bronco Sport recall", "catalytic converter recall", "carbon monoxide poisoning symptoms", "check recall by VIN", "RV carbon monoxide alarm", "UL 2034", "exhaust leak signs"],
     "tags": ["carbon monoxide", "home safety", "emergency preparedness", "lung health", "regulation", "kids"],
     "desc": "Ford recalled 704,152 SUVs over cracked catalytic converters that can leak carbon monoxide into the cabin. Learn the signs, check your VIN, and see 5 vetted detectors."
+  },
+  {
+    "slug": "clean-drinking-water-at-home-guide",
+    "reads": 0,
+    "code": "SPRING",
+    "title": "The Clean Drinking Water at Home Guide",
+    "sub": "How Zurich's spring water system works, how to check and test your own tap water, 4 certified filters and an emergency water plan",
+    "cat": "Water",
+    "added": "2026-12-14",
+    "badge": "6 vetted picks",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/clean-drinking-water-at-home-guide-1.png",
+    "keywords": ["clean drinking water", "Zurich spring water fountains", "water quality report", "consumer confidence report", "test tap water", "reverse osmosis", "water filter PFAS lead", "NSF 53", "emergency water storage", "fluoride filter"],
+    "tags": ["lead", "pfas", "chlorine", "emergency preparedness", "heavy metals", "kids"],
+    "desc": "Zurich's spring water fountains keep flowing in a blackout. Learn how to check your tap water, what each filter removes, 4 certified filters, a lab test and how much water to store."
   }
 ]
