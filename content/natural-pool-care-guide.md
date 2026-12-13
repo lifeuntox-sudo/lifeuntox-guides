@@ -14,11 +14,12 @@ cover_subject: a clear blue backyard swimming pool on a bright sunny day with a 
 keywords: [natural pool care, copper in pools, copper silver ionizer, mineral pool sanitizer, salt water chlorine generator, less chlorine pool, pool algae, copper pool stains, pool water test kit, epa registered pool sanitizer]
 tags: [pool care, home safety, water quality, copper, chlorine alternatives, backyard]
 desc: Does copper really work in a pool? Learn the history of copper in swimming pools, how salt, mineral, ionizer and UV options compare, what the EPA and CDC say, how to test copper and avoid stains, plus 5 vetted picks.
-partner_product_1: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
-partner_product_2: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
+partner_product_1: https://stan.store/lifeuntox/p/the-untoxic-diet
+partner_product_2: https://stan.store/lifeuntox/p/the-untoxic-diet
 disclosure: This guide is for education only and is not medical advice. Brand claims are quoted as each company's own. Brands were checked for recalls, lawsuits and Prop 65 notices as of December 13, 2026. We earn a commission on affiliate products.
-sponsor: Glassmark Goods
-sponsor_palette: ice
+sponsor: Lifeuntox
+sponsor_note: The Untoxic Diet cookbook
+sponsor_palette: evergreen
 ---
 
 :::inside
@@ -50,16 +51,16 @@ That label sets a target of 0.2 to 0.4 ppm of copper. It also says to keep 0.5 t
 The rules for public pools say the same thing. The CDC's Model Aquatic Health Code allows only EPA-registered copper and silver systems. It caps copper at 1.3 ppm and silver at 0.10 ppm, and it still requires the normal chlorine or bromine level, per the [CDC code](https://www.cdc.gov/model-aquatic-health-code/media/pdfs/2024/11/5th-Ed-MAHC-Code-508.pdf).
 
 :::promo
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/natural-pool-care-guide-promo-1.jpg)
-A pool under its winter cover, a kitchen full of holiday baking, and honey in a sticky plastic bottle.
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-pool-care-guide-promo-2.jpg)
+**Less chlorine in the pool. Less ultra-processed food on the plate.**
 
-You are learning to check what touches your water. Check what touches your food too.
+You cut harsh chemicals from your water. The Untoxic Diet cookbook does it for dinner: easy, affordable real-food recipes and meal plans.
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a clean, no-drip pour.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Lifeuntox readers get 40% off with code UNTOX. It makes a lovely Christmas gift for anyone who loves to host.
+Today it is $27, down from $39.99. You save $12.99.
 
-[See the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 :::gate Get the side-by-side comparison, the copper test plan and the vetted picks, free
@@ -165,19 +166,17 @@ Start with the test, then change one thing at a time.
 6. Keep your chlorine level. Lower it only as far as the label says.
 :::
 
-:::cta The Gift That Gets Used
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/natural-pool-care-guide-cta-1.jpg)
-The quiet truth: clean water is a series of small, careful choices.
+:::cta Now Cook the Clean Way
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-pool-care-guide-cta-2.jpg)
+Clean pool water is half of a lower-chemical home. Dinner is the other half.
 
-You just learned to check labels, levels and what actually touches your water. Bring that care to your kitchen this Christmas.
+The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to make cooking without ultra-processed food an everyday habit.
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, so you skip the sticky plastic bottle.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Lifeuntox readers get 40% off with code UNTOX. Order one to keep and one to give.
+Today it is $27, down from $39.99. You save $12.99.
 
-Lifeuntox earns a commission on partner sales. It never changes what we recommend.
-
-[Get 40% off the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
