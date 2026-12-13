@@ -721,5 +721,20 @@
     "keywords": ["avocado oil", "avocado oil mayo", "avocado oil chips", "avocado oil dressing", "fake avocado oil", "UC Davis avocado oil study", "olive oil mayo", "olive oil chips", "seed oils", "label reading"],
     "tags": ["label reading", "cooking oils", "seed oils", "grocery shopping", "snacks", "condiments", "holiday gifts"],
     "desc": "A UC Davis lab tested avocado oil chips, mayo and dressings and found 48 of 54 samples held other oils. See the results, a label cheat sheet, 6 checked swaps and 3 dressings you can make in 30 seconds."
+  },
+  {
+    "slug": "10-minute-salt-reset-guide",
+    "reads": 0,
+    "code": "SALT",
+    "title": "The 10-Minute Salt Reset Guide",
+    "sub": "Which salt to use, how to set it up and the evening routine that works, with an honest look at the evidence",
+    "cat": "Home",
+    "added": "2026-12-13",
+    "badge": "5 vetted salts and tools",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/10-minute-salt-reset-guide-1.png",
+    "keywords": ["salt reset", "barefoot on salt", "Epsom salt foot soak", "Epsom salt", "Himalayan salt", "sea salt", "grounding", "earthing", "cortisol", "sleep routine", "evening wind-down", "magnesium"],
+    "tags": ["sleep", "stress", "magnesium", "evening routine", "foot soak", "holiday gifts"],
+    "desc": "Standing barefoot on salt is a popular 10-minute reset. Here is what the research shows, which salt to buy, how to set it up safely and a 7-day evening plan that pairs it with a warm foot soak and slow breathing."
   }
 ]
