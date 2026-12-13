@@ -676,5 +676,20 @@
     "keywords": ["natural pool care", "copper in pools", "copper silver ionizer", "mineral pool sanitizer", "salt water chlorine generator", "less chlorine pool", "pool algae", "copper pool stains", "pool water test kit", "epa registered pool sanitizer"],
     "tags": ["pool care", "home safety", "water quality", "copper", "chlorine alternatives", "backyard"],
     "desc": "Does copper really work in a pool? Learn the history of copper in swimming pools, how salt, mineral, ionizer and UV options compare, what the EPA and CDC say, how to test copper and avoid stains, plus 5 vetted picks."
+  },
+  {
+    "slug": "fresh-air-home-guide",
+    "reads": 0,
+    "code": "AIR",
+    "title": "The Fresh Air Home Guide",
+    "sub": "How to burp your home every day, what the studies say about indoor air, and 5 swaps that cut pollution at the source",
+    "cat": "Home",
+    "added": "2026-12-13",
+    "badge": "5 vetted swaps",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/fresh-air-home-guide-1.png",
+    "keywords": ["indoor air quality", "burp your home", "open windows in winter", "VOCs", "indoor air pollution", "CO2 monitor", "bedroom ventilation", "air purifier", "wildfire smoke", "non-toxic home"],
+    "tags": ["indoor air", "home safety", "sleep", "chemical exposure", "lung health", "fragrance", "holiday gifts"],
+    "desc": "Indoor air can hold 2 to 5 times more organic pollutants than outdoor air, per EPA. Learn the daily burping routine, what CO2 does to sleep, when to skip it, and 5 vetted swaps."
   }
 ]
