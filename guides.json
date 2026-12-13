@@ -691,5 +691,20 @@
     "keywords": ["indoor air quality", "burp your home", "open windows in winter", "VOCs", "indoor air pollution", "CO2 monitor", "bedroom ventilation", "air purifier", "wildfire smoke", "non-toxic home"],
     "tags": ["indoor air", "home safety", "sleep", "chemical exposure", "lung health", "fragrance", "holiday gifts"],
     "desc": "Indoor air can hold 2 to 5 times more organic pollutants than outdoor air, per EPA. Learn the daily burping routine, what CO2 does to sleep, when to skip it, and 5 vetted swaps."
+  },
+  {
+    "slug": "pantry-remedies-cheat-sheet",
+    "reads": 0,
+    "code": "PANTRY",
+    "title": "The Pantry Remedies Cheat Sheet",
+    "sub": "Six pantry tricks with exact amounts, steps, timing and an honest rating of what the research says",
+    "cat": "Personal care",
+    "added": "2026-12-13",
+    "badge": "6 remedies, 6 vetted products",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/pantry-remedies-cheat-sheet-1.png",
+    "keywords": ["pantry remedies", "baking soda apple wash", "castor oil age spots", "black seed oil", "apple cider vinegar foot soak", "coconut oil baking soda teeth", "magnesium glycinate sleep", "home remedies evidence"],
+    "tags": ["home remedies", "pesticide residue", "sleep", "oral health", "skin care", "holiday gifts"],
+    "desc": "Six viral pantry tricks, each with exact amounts, steps and timing, the clean product to buy, and a plain rating of what the research says. One has strong lab data. Most are still unproven."
   }
 ]
