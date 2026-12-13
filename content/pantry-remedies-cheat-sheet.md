@@ -14,11 +14,12 @@ cover_subject: a tidy wooden kitchen shelf with a box of baking soda, a small am
 keywords: [pantry remedies, baking soda apple wash, castor oil age spots, black seed oil, apple cider vinegar foot soak, coconut oil baking soda teeth, magnesium glycinate sleep, home remedies evidence]
 tags: [home remedies, pesticide residue, sleep, oral health, skin care, holiday gifts]
 desc: Six viral pantry tricks, each with exact amounts, steps and timing, the clean product to buy, and a plain rating of what the research says. One has strong lab data. Most are still unproven.
-partner_product_1: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
-partner_product_2: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
+partner_product_1: https://stan.store/lifeuntox/p/the-untoxic-diet
+partner_product_2: https://stan.store/lifeuntox/p/the-untoxic-diet
 disclosure: This guide is for education only and is not medical advice for your specific situation. Brand claims are quoted as each company's own. Brands were checked for recalls, lawsuits and Prop 65 notices as of December 13, 2026. We earn a commission on affiliate products.
-sponsor: Glassmark Goods
-sponsor_palette: evergreen
+sponsor: Lifeuntox
+sponsor_note: The Untoxic Diet cookbook
+sponsor_palette: crimson
 ---
 
 :::inside
@@ -62,14 +63,16 @@ The same study found that 20% of the thiabendazole and 4.4% of the phosmet had s
 [Bob's Red Mill Baking Soda](https://www.amazon.com/dp/B078T4YT67?tag=lifeuntox-20) is a single-ingredient product. The company says it is mined from the earth and may contain trace amounts of naturally occurring aluminum, per its [support page](https://support.bobsredmill.com/hc/en-us/articles/32880825173907-Does-your-baking-soda-have-aluminum-in-it).
 
 :::promo
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/pantry-remedies-cheat-sheet-promo-1.jpg)
-Good news for your kitchen. It also makes a great Christmas gift for the person who loves a cleaner home.
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/pantry-remedies-cheat-sheet-promo-2.jpg)
+**Stock the pantry, then cook from it.**
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a glass body and a no-drip pour.
+The Untoxic Diet cookbook turns real-food basics into easy, affordable dinners and meal plans, so your cleaner pantry gets used.
 
-Lifeuntox readers get 40% off with code UNTOX. It is a lovely gift for anyone who cooks with honey.
+Real dinners from $1.05 a serving, and every recipe is priced at store-brand prices.
 
-[See the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+Today it is $27, down from $39.99. You save $12.99.
+
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## 2. Castor oil and baking soda for age spots
@@ -210,19 +213,17 @@ Five steps to try the best-backed tricks first.
 5. Keep sunscreen on your hands and face every day.
 :::
 
-:::cta The Clean Kitchen Gift
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/pantry-remedies-cheat-sheet-cta-1.jpg)
-You just stocked a cleaner pantry. Bring the same care to your kitchen table.
+:::cta Now Cook the Clean Way
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/pantry-remedies-cheat-sheet-cta-2.jpg)
+A cleaner pantry works best when you know what to make with it.
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a glass body and a no-drip pour.
+The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to help you break free from ultra-processed food.
 
-It replaces the plastic squeeze bottle and looks lovely under the tree.
+Real dinners from $1.05 a serving, and every recipe is priced at store-brand prices.
 
-Lifeuntox readers get 40% off with code UNTOX. Order one for your kitchen and one to give this Christmas.
+Today it is $27, down from $39.99. You save $12.99.
 
-Lifeuntox earns a commission on partner sales. It never changes what we recommend.
-
-[Get 40% off the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
