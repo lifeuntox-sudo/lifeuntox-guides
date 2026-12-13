@@ -14,11 +14,12 @@ cover_subject: a wooden board with a halved ripe avocado, a glass bottle of gold
 keywords: [avocado oil, avocado oil mayo, avocado oil chips, avocado oil dressing, fake avocado oil, UC Davis avocado oil study, olive oil mayo, olive oil chips, seed oils, label reading]
 tags: [label reading, cooking oils, seed oils, grocery shopping, snacks, condiments, holiday gifts]
 desc: A UC Davis lab tested avocado oil chips, mayo and dressings and found 48 of 54 samples held other oils. See the results, a label cheat sheet, 6 checked swaps and 3 dressings you can make in 30 seconds.
-partner_product_1: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
-partner_product_2: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
+partner_product_1: https://stan.store/lifeuntox/p/the-untoxic-diet
+partner_product_2: https://stan.store/lifeuntox/p/the-untoxic-diet
 disclosure: This guide is for education only and is not medical advice. Test results apply only to the lots UC Davis tested. Brand claims are quoted as each company's own. Products were checked for recalls, lawsuits and Prop 65 notices as of December 13, 2026. We earn a commission on affiliate links.
-sponsor: Glassmark Goods
-sponsor_palette: crimson
+sponsor: Lifeuntox
+sponsor_note: The Untoxic Diet cookbook
+sponsor_palette: evergreen
 ---
 
 :::inside
@@ -59,16 +60,16 @@ UC Davis says olive oil has been tested and checked for decades. Avocado oil is 
 :::
 
 :::promo
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/real-avocado-oil-swap-guide-promo-1.jpg)
-Picture the stocking on Christmas morning: a gift that is useful, pretty and not plastic.
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-avocado-oil-swap-guide-promo-2.jpg)
+**You know what is really in the jar. Now cook with it.**
 
-You just learned how a label can hide what is inside. The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials.
+The Untoxic Diet cookbook gives you easy, affordable real-food recipes and meal plans, so the clean ingredients you buy get used.
 
-It is clear glass with a no-drip pour, so honey and syrup stay in glass, not plastic.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Lifeuntox readers get 40% off with code UNTOX. It is an easy holiday gift.
+Today it is $27, down from $39.99. You save $12.99.
 
-[See the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 :::gate Get the 6 checked swaps, the label cheat sheet and 3 dressing recipes, free
@@ -191,19 +192,17 @@ Use these steps this week.
 5. Email a brand before you buy and ask for the oil test report for the lot. A brand that tests its oil can show you.
 :::
 
-:::cta Gift Idea
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/real-avocado-oil-swap-guide-cta-1.jpg)
-The quiet truth: the label tells you what a company wants you to buy, and a lab tells you what is in the jar.
+:::cta Now Cook the Clean Way
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-avocado-oil-swap-guide-cta-2.jpg)
+Reading labels is step one. Cooking real food every day is what makes it count.
 
-You now know how to read both. Bring the same care to the glass that holds your honey and syrup.
+The Untoxic Diet gives you easy, affordable recipes and meal plans to help you break free from ultra-processed food.
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a no-drip pour.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Lifeuntox readers get 40% off with code UNTOX. Order one for your kitchen and one to give this Christmas.
+Today it is $27, down from $39.99. You save $12.99.
 
-Lifeuntox earns a commission on partner sales. It never changes what we recommend.
-
-[Get 40% off the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
