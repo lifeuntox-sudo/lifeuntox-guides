@@ -28,6 +28,13 @@ const PARTNER_THEME = 'christmas';
 // both at the user's request. Guides keep their :::gate lines either way.
 const EMAIL_GATE = true;
 
+// What the gate covers. true = the whole guide sits behind the gate: no readable preview,
+// the email form comes straight after the header and every guide uses one gate heading.
+// false = the reader gets everything before the :::gate line first (the old preview), and
+// the gate heading is the guide's own (":::gate Get the other 8 brands, free").
+// Set to true 2026-12-13 at the user's request. Guides keep their :::gate lines either way.
+const GATE_COVERS_ALL = true;
+
 // Untox app boxes (guides with `placements: untox`). false = the build leaves out both
 // boxes (:::promo and :::cta) on every Untox guide; the blocks stay in the Markdown.
 // Switched off 2026-12-07 at the user's request, until they say otherwise.
@@ -67,4 +74,4 @@ function siteUrl() {
   return u.replace(/\/+$/, '');
 }
 
-module.exports = { ROOT, SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, COVERS_DIR, DEFAULT_SITE_URL, PARTNER_PLACEMENTS, PARTNER_THEME, EMAIL_GATE, UNTOX_PLACEMENTS, UNTOX, loadEnv, siteUrl };
+module.exports = { ROOT, SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, COVERS_DIR, DEFAULT_SITE_URL, PARTNER_PLACEMENTS, PARTNER_THEME, EMAIL_GATE, GATE_COVERS_ALL, UNTOX_PLACEMENTS, UNTOX, loadEnv, siteUrl };

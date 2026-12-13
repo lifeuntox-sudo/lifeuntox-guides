@@ -13,7 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, PARTNER_PLACEMENTS, EMAIL_GATE, loadEnv, siteUrl } = require('./lib/config');
+const { SITE_DIR, CONTENT_DIR, TEMPLATES_DIR, PARTNER_PLACEMENTS, EMAIL_GATE, GATE_COVERS_ALL, loadEnv, siteUrl } = require('./lib/config');
 const { parseFrontmatter } = require('./lib/frontmatter');
 const { renderArticle, inline, esc, escAttr } = require('./lib/markdown');
 const guidesDb = require('./lib/guides');
@@ -26,6 +26,7 @@ const SYNC_FIELDS = ['code', 'title', 'sub', 'cat', 'added', 'badge', 'color', '
 const LIGHT = ['#7cb342', '#c9a227', '#d9a441']; // placeholder colours that need dark text
 const WORDS_PER_MINUTE = 220;
 const DEFAULT_GATE_TITLE = 'Get the rest of this guide, free';
+const FULL_GATE_TITLE = 'Unlock the full guide, free';   // the one heading every guide uses while GATE_COVERS_ALL is true
 // Shown under the meta line on any guide with a link from the affiliate library (affiliates.json).
 const AFFILIATE_NOTE = 'This guide contains affiliate links. Lifeuntox earns a small commission at no cost to you. It never changes what we recommend.';
 const DEFAULT_DISCLOSURE = 'This guide is for education only and is not medical advice. Some links are affiliate links; they never change what we recommend.';
@@ -148,6 +149,10 @@ function renderGuidePage(d, guides, pages, tpl, SITE_URL, chrome) {
     // No :::gate marker: drop the gate UI and the locked wrapper.
     page = page.replace(/<!-- gate:start -->[\s\S]*?<!-- gate:end -->/, '{{ARTICLE_POST}}');
   }
+  // Gate covers the whole guide: nothing is readable before it, so the part written before
+  // the :::gate line moves behind the gate too, and the form sits straight under the header.
+  const fullGate = art.hasGate && GATE_COVERS_ALL;
+  if (fullGate) page = page.replace('<div class="locked" id="locked">', '<div class="locked full" id="locked">');
   const html = fill(page, {
     PAGE_TITLE: esc(`${fm.title}: ${fm.sub} · Lifeuntox`),
     META_DESC: escAttr(fm.desc),
@@ -161,9 +166,10 @@ function renderGuidePage(d, guides, pages, tpl, SITE_URL, chrome) {
     READ_MIN: String(readMin),
     AFFILIATE_NOTE: art.affiliateLinks ? `\n      <p class="aff-note">${esc(AFFILIATE_NOTE)}</p>` : '',
     COVER: coverHTML(g),
-    ARTICLE_PRE: art.pre,
-    GATE_TITLE: esc(art.gateTitle || DEFAULT_GATE_TITLE),
-    ARTICLE_POST: art.post,
+    ARTICLE_PRE: fullGate ? '' : art.pre,
+    GATE_TITLE: esc(fullGate ? FULL_GATE_TITLE : art.gateTitle || DEFAULT_GATE_TITLE),
+    GATE_WHAT: fullGate ? 'the full guide' : 'the rest of this guide',
+    ARTICLE_POST: fullGate ? art.pre + '\n' + art.post : art.post,
     DISCLOSURE: inline(fm.disclosure || DEFAULT_DISCLOSURE),
     MORE_GUIDES: more,
     // The Untox boxes use the app's typeface; only pages that carry them load it.

@@ -102,7 +102,7 @@ Netlify issues the HTTPS certificate automatically once the record resolves (usu
 ## How a page is built
 
 1. `content/<slug>.md` is parsed: frontmatter → page data, body → HTML via `scripts/lib/markdown.js` (a small purpose-built renderer for the `:::` blocks; no dependency).
-2. The body is split at `:::gate`. Everything before it is visible; everything after sits inside the blurred, gated wrapper.
+2. The body is split at `:::gate`. While `GATE_COVERS_ALL` in `scripts/lib/config.js` is true (the current setting), the whole body sits inside the blurred, gated wrapper and the email form comes straight after the header. When it is false, everything before `:::gate` is visible and only the rest is gated.
 3. `templates/guide.html` placeholders are filled: title, deck, topic, updated date, read time (words ÷ 220), cover (3D CSS book until a cover image exists), Open Graph and Twitter meta, Article JSON-LD, the four "More free guides", the Beehiiv form action.
 4. `build-index.js` extracts the article text from the built page (minus the gate form chrome) into `guides.json` → `text`.
 5. `templates/index.html` gets `guides.json` injected as the `GUIDES` array, plus a `page` flag per guide so cards only link to pages that exist.
