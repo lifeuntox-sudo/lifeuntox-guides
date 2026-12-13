@@ -14,10 +14,11 @@ cover_subject: a bare pair of feet standing on a thin layer of coarse white sea 
 keywords: [salt reset, barefoot on salt, Epsom salt foot soak, Epsom salt, Himalayan salt, sea salt, grounding, earthing, cortisol, sleep routine, evening wind-down, magnesium]
 tags: [sleep, stress, magnesium, evening routine, foot soak, holiday gifts]
 desc: Standing barefoot on salt is a popular 10-minute reset. Here is what the research shows, which salt to buy, how to set it up safely and a 7-day evening plan that pairs it with a warm foot soak and slow breathing.
-partner_product_1: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
-partner_product_2: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
+partner_product_1: https://stan.store/lifeuntox/p/the-untoxic-diet
+partner_product_2: https://stan.store/lifeuntox/p/the-untoxic-diet
 disclosure: This guide is for education only and is not medical advice for your specific situation. Brand claims are quoted as each company's own. Brands were checked for recalls, lawsuits and Prop 65 notices as of December 13, 2026. We earn a commission on affiliate products.
-sponsor: Glassmark Goods
+sponsor: Lifeuntox
+sponsor_note: The Untoxic Diet cookbook
 sponsor_palette: evergreen
 ---
 
@@ -57,14 +58,16 @@ The salt is not the active ingredient. The benefits that have real support come 
 :::
 
 :::promo
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/10-minute-salt-reset-guide-promo-1.jpg)
-Cold nights call for slow evenings. Pour a little honey into your tea and let the day go.
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/10-minute-salt-reset-guide-promo-2.jpg)
+**Slow down your evening. Keep dinner simple too.**
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a glass body and a no-drip pour.
+The Untoxic Diet cookbook gives you easy, affordable real-food recipes and meal plans, so a calm evening starts with a simple meal.
 
-Lifeuntox readers get 40% off with code UNTOX. It makes a lovely Christmas gift for anyone who loves a calm evening.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-[See the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+Today it is $27, down from $39.99. You save $12.99.
+
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 :::gate Get the salt picks, 10-minute routine and 7-day plan, free
@@ -187,19 +190,17 @@ Five steps you can take this week.
 5. Repeat for 7 nights and notice how you sleep.
 :::
 
-:::cta The Cosy Christmas Gift
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/10-minute-salt-reset-guide-cta-1.jpg)
-You just built a calmer evening. Bring that same care to someone you love this Christmas.
+:::cta Now Cook the Clean Way
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/10-minute-salt-reset-guide-cta-2.jpg)
+A calmer evening is easier when dinner is already sorted.
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a glass body and a no-drip pour.
+The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to help you break free from ultra-processed food.
 
-It replaces the sticky plastic bottle and sits well beside a tea tray or in a gift basket.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Lifeuntox readers get 40% off with code UNTOX. Order one for yourself and one to give.
+Today it is $27, down from $39.99. You save $12.99.
 
-Lifeuntox earns a commission on partner sales. It never changes what we recommend.
-
-[Get 40% off the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
