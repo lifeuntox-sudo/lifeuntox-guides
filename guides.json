@@ -661,5 +661,20 @@
     "keywords": ["menstrual cycle", "uterine lining", "endometrium", "how the uterus rebuilds", "Harvard uterus study", "McKinley lab", "menstruation explained", "how to track your cycle", "normal period length", "heavy periods"],
     "tags": ["women's health", "hormones", "research news", "cycle tracking", "reproductive health"],
     "desc": "How the uterine lining thickens, sheds and rebuilds each month, what the December 2026 Harvard study in mice found, why it is not yet confirmed in women, and what is normal for cycle length and bleeding, with simple ways to track your cycle."
+  },
+  {
+    "slug": "natural-pool-care-guide",
+    "reads": 0,
+    "code": "POOL",
+    "title": "The Natural Pool Care Guide",
+    "sub": "Does copper really work in a pool, and what are your options besides heavy chlorine?",
+    "cat": "Home",
+    "added": "2026-12-13",
+    "badge": "5 vetted pool picks",
+    "color": "#1f4d2b",
+    "cover": "assets/covers/natural-pool-care-guide-1.png",
+    "keywords": ["natural pool care", "copper in pools", "copper silver ionizer", "mineral pool sanitizer", "salt water chlorine generator", "less chlorine pool", "pool algae", "copper pool stains", "pool water test kit", "epa registered pool sanitizer"],
+    "tags": ["pool care", "home safety", "water quality", "copper", "chlorine alternatives", "backyard"],
+    "desc": "Does copper really work in a pool? Learn the history of copper in swimming pools, how salt, mineral, ionizer and UV options compare, what the EPA and CDC say, how to test copper and avoid stains, plus 5 vetted picks."
   }
 ]

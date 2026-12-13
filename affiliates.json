@@ -448,14 +448,6 @@
     "added": "2026-12-10"
   },
   {
-    "brand": "Graza",
-    "product": "Sizzle Extra Virgin Olive Oil, 25.3 fl oz squeeze bottle",
-    "url": "https://www.amazon.com/dp/B09WV8DBPV?tag=lifeuntox-20",
-    "program": "Amazon Associates",
-    "productUrl": "https://www.amazon.com/dp/B09WV8DBPV",
-    "added": "2026-12-10"
-  },
-  {
     "brand": "Organic Valley",
     "product": "Organic Ghee (Clarified Butter), 13 oz",
     "url": "https://www.amazon.com/dp/B0046IIPMW?tag=lifeuntox-20",
@@ -576,14 +568,6 @@
     "added": "2026-12-11"
   },
   {
-    "brand": "SaltWorks",
-    "product": "SaltWorks Pure Ocean Premium Sea Salt, Coarse, 16 oz",
-    "url": "https://www.amazon.com/dp/B07JJNR8HJ?tag=lifeuntox-20",
-    "program": "Amazon Associates",
-    "productUrl": "https://www.amazon.com/dp/B07JJNR8HJ",
-    "added": "2026-12-11"
-  },
-  {
     "brand": "Ball",
     "product": "Ball Wide Mouth Half-Gallon Mason Jars, 3-pack",
     "url": "https://www.amazon.com/dp/B07FHK53Q5?tag=lifeuntox-20",
@@ -694,5 +678,221 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.amazon.com/dp/B0FCVRX3GB",
     "added": "2026-12-12"
+  },
+  {
+    "brand": "Epsoak",
+    "product": "Pure Epsom Salt, 5 lb",
+    "url": "https://www.amazon.com/dp/B004N79BYC?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B004N79BYC",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Diamond Crystal",
+    "product": "Kosher Salt, 3 lb",
+    "url": "https://www.amazon.com/dp/B0011BPMUK?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0011BPMUK",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Jacobsen Salt Co.",
+    "product": "Pure Kosher Sea Salt, 12 oz",
+    "url": "https://www.amazon.com/dp/B08KQL9C66?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B08KQL9C66",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Vollrath",
+    "product": "8-Quart Stainless Steel Economy Mixing Bowl 47938",
+    "url": "https://www.amazon.com/dp/B003A4EVN0?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B003A4EVN0",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Aranet",
+    "product": "Aranet4 Home CO2 Monitor",
+    "url": "https://www.amazon.com/dp/B07YY7BH2W?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B07YY7BH2W",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Branch Basics",
+    "product": "Branch Basics Surface Cleaning Kit",
+    "url": "https://www.amazon.com/dp/B0D9WGSBK5?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B0D9WGSBK5",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Graza",
+    "product": "Classic Sea Salt Olive Oil Potato Chips",
+    "url": "https://www.amazon.com/dp/B0GXWL99HX?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0GXWL99HX",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Big Dipper Wax Works",
+    "product": "Big Dipper Wax Works 100% Beeswax Pillar Candle, 3 x 6 in",
+    "url": "https://www.amazon.com/dp/B0043X9W4U?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B0043X9W4U",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Torres Selecta",
+    "product": "Extra Virgin Olive Oil Crisps",
+    "url": "https://www.amazon.com/dp/B00K5TGQBI?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B00K5TGQBI",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Coway",
+    "product": "Coway Airmega Mighty AP-1512HH Air Purifier",
+    "url": "https://www.amazon.com/dp/B00BTKAPUU?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B00BTKAPUU",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Graza",
+    "product": "Fancy Mayo",
+    "url": "https://www.amazon.com/dp/B0FZM7R3BT?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0FZM7R3BT",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Grove",
+    "product": "AvoYeah Mayo Sauce",
+    "url": "https://www.amazon.com/dp/B0H3J3QN4P?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0H3J3QN4P",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Zodiac",
+    "product": "Nature2 Express Mineral Sanitization System",
+    "url": "https://www.amazon.com/dp/B002IT5JE8?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B002IT5JE8",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Grove",
+    "product": "AvoYeah Garlic Aioli Sauce",
+    "url": "https://www.amazon.com/dp/B0H3J7F622?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0H3J7F622",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Taylor Technologies",
+    "product": "Taylor K-2006C Service Complete Pool Water Test Kit",
+    "url": "https://www.amazon.com/dp/B0002IXIJ0?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0002IXIJ0",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Bella Sun Luci",
+    "product": "Sonoma Vinaigrette",
+    "url": "https://www.amazon.com/dp/B0B57K5N4Q?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0B57K5N4Q",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Graza",
+    "product": "Sizzle Extra Virgin Olive Oil (squeeze bottle)",
+    "url": "https://www.amazon.com/dp/B09WV8DBPV?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B09WV8DBPV",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Bob's Red Mill",
+    "product": "Baking Soda 16 oz",
+    "url": "https://www.amazon.com/dp/B078T4YT67?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B078T4YT67",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Sky Organics",
+    "product": "Organic Castor Oil 16 fl oz",
+    "url": "https://www.amazon.com/dp/B0186U9736?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0186U9736",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "MAJU",
+    "product": "Black Seed Oil 8 oz",
+    "url": "https://www.amazon.com/dp/B0797GC3N1?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0797GC3N1",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Eden Foods",
+    "product": "Eden Organic Apple Cider Vinegar 16 oz",
+    "url": "https://www.amazon.com/dp/B004N87YB8?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B004N87YB8",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Dr. Bronner's",
+    "product": "Organic Virgin Coconut Oil 14 oz",
+    "url": "https://www.amazon.com/dp/B00CJ8IHR4?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B00CJ8IHR4",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Thorne",
+    "product": "Magnesium Glycinate 90 capsules",
+    "url": "https://www.amazon.com/dp/B0F5XYHRPV?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0F5XYHRPV",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Coway",
+    "product": "Coway Airmega Mighty2 Air Purifier AP-1512N(W)",
+    "url": "https://www.amazon.com/dp/B0GS7FF1D6?tag=lifeuntox-20",
+    "program": "amazon",
+    "productUrl": "https://www.amazon.com/dp/B0GS7FF1D6",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "SaltWorks",
+    "product": "Pure Ocean Premium Sea Salt, Coarse, 16 oz",
+    "url": "https://www.amazon.com/dp/B07JJNR8HJ?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B07JJNR8HJ",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Bragg",
+    "product": "Organic Vinaigrette Salad Dressing and Marinade 12 fl oz",
+    "url": "https://www.amazon.com/dp/B000E60TMY?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B000E60TMY",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Sky Organics",
+    "product": "Organic Castor Oil Glass Bottle 16 fl oz",
+    "url": "https://www.amazon.com/dp/B0FKVPJVBM?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0FKVPJVBM",
+    "added": "2026-12-13"
   }
 ]
