@@ -796,5 +796,20 @@
     "keywords": ["front yard food forest", "edible landscaping", "grow food in front yard", "food forest layers", "right to garden law", "municipal code garden", "organic seeds", "dwarf fruit trees", "lawn to garden"],
     "tags": ["backyard", "budget", "pesticides", "family meals", "regulation", "sustainability"],
     "desc": "A Chino man was fined over his front yard food forest. Learn the layers of a food forest, how to prep soil without chemicals, how to check your city's rules, and 5 vetted suppliers."
+  },
+  {
+    "slug": "car-carbon-monoxide-detector-guide",
+    "reads": 0,
+    "code": "CO",
+    "title": "The Car Carbon Monoxide Detector Guide",
+    "sub": "What the Ford Escape and Bronco Sport recall means, how to check your VIN, and 5 vetted carbon monoxide detectors",
+    "cat": "Home",
+    "added": "2026-12-14",
+    "badge": "5 vetted detectors",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/car-carbon-monoxide-detector-guide-1.png",
+    "keywords": ["carbon monoxide detector for car", "Ford Escape recall", "Bronco Sport recall", "catalytic converter recall", "carbon monoxide poisoning symptoms", "check recall by VIN", "RV carbon monoxide alarm", "UL 2034", "exhaust leak signs"],
+    "tags": ["carbon monoxide", "home safety", "emergency preparedness", "lung health", "regulation", "kids"],
+    "desc": "Ford recalled 704,152 SUVs over cracked catalytic converters that can leak carbon monoxide into the cabin. Learn the signs, check your VIN, and see 5 vetted detectors."
   }
 ]
