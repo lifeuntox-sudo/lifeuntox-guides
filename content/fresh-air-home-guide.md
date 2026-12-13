@@ -14,11 +14,12 @@ cover_subject: a bright living room in winter with a tall window opened wide, sh
 keywords: [indoor air quality, burp your home, open windows in winter, VOCs, indoor air pollution, CO2 monitor, bedroom ventilation, air purifier, wildfire smoke, non-toxic home]
 tags: [indoor air, home safety, sleep, chemical exposure, lung health, fragrance, holiday gifts]
 desc: Indoor air can hold 2 to 5 times more organic pollutants than outdoor air, per EPA. Learn the daily burping routine, what CO2 does to sleep, when to skip it, and 5 vetted swaps.
-partner_product_1: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
-partner_product_2: https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser
+partner_product_1: https://stan.store/lifeuntox/p/the-untoxic-diet
+partner_product_2: https://stan.store/lifeuntox/p/the-untoxic-diet
 disclosure: This guide is for education only and is not medical advice for your specific situation. Brand claims are quoted as each company's own. Brands were checked for recalls, lawsuits and Prop 65 notices as of December 13, 2026. We earn a commission on affiliate products.
-sponsor: Glassmark Goods
-sponsor_palette: frost
+sponsor: Lifeuntox
+sponsor_note: The Untoxic Diet cookbook
+sponsor_palette: evergreen
 ---
 
 :::inside
@@ -55,14 +56,16 @@ The EPA lists the main sources of VOCs in a home. Most of them are everyday prod
 The EPA adds that these products can release gases while you use them and, to a lesser degree, while they sit in storage. After some jobs, such as paint stripping, levels can stay high for hours.
 
 :::promo
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/fresh-air-home-guide-promo-1.jpg)
-A fresh-air home is a gift to your whole family. The kitchen is a great place to carry that care into the holidays.
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/fresh-air-home-guide-promo-2.jpg)
+**You cleaned up the air. Now clean up dinner.**
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials and pours without drips.
+The Untoxic Diet cookbook brings the same fresh-start thinking to your kitchen: easy, affordable real-food recipes and meal plans.
 
-Lifeuntox readers get 40% off with code UNTOX. It is an easy Christmas gift for anyone going non-toxic.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-[See the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+Today it is $27, down from $39.99. You save $12.99.
+
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 :::gate Get the daily routine, the CO2 targets and the 5 vetted swaps, free
@@ -180,19 +183,17 @@ Five steps to a fresher home by next weekend.
 5. Burp the house after cooking, cleaning or painting.
 :::
 
-:::cta The Clean Kitchen Gift
-![Glassmark Goods offer for Lifeuntox readers](assets/banners/fresh-air-home-guide-cta-1.jpg)
-You just made your home air fresher. Bring the same care to your kitchen table.
+:::cta Now Cook the Clean Way
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/fresh-air-home-guide-cta-2.jpg)
+A fresher home is easier to keep when the food in it is just as simple.
 
-The Glassmark Goods Glass Honey & Syrup Dispenser is made from non-toxic materials, with a glass body and a no-drip pour.
+The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to help you break free from ultra-processed food.
 
-It replaces the plastic squeeze bottle and looks lovely under the tree.
+100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Lifeuntox readers get 40% off with code UNTOX. Order one for your kitchen and one to give this Christmas.
+Today it is $27, down from $39.99. You save $12.99.
 
-Lifeuntox earns a commission on partner sales. It never changes what we recommend.
-
-[Get 40% off the Glass Honey & Syrup Dispenser](https://glassmarkgoods.com/discount/UNTOX?redirect=/products/glass-honey-dispenser)
+[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
