@@ -751,5 +751,20 @@
     "keywords": ["COVID vs flu", "PJ.2.1", "Perijove variant", "RSV symptoms", "rapid test negative", "serial testing", "how long to stay home sick", "long COVID", "home sickness kit", "winter illness"],
     "tags": ["immune health", "home remedies", "lung health", "emergency preparedness", "kids"],
     "desc": "COVID, flu and RSV look alike. Learn the symptom differences, why a rapid test can miss COVID early, how long to stay home, and the 5 picks for a home sickness kit."
+  },
+  {
+    "slug": "natural-fiber-closet-swap-guide",
+    "reads": 0,
+    "code": "FABRIC",
+    "title": "The Natural Fiber Closet Swap Guide",
+    "sub": "Why polyester is plastic, how to read a clothing label, and 7 vetted natural fiber swaps from tees to bedsheets",
+    "cat": "Personal care",
+    "added": "2026-12-14",
+    "badge": "7 vetted swaps",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/natural-fiber-closet-swap-guide-1.png",
+    "keywords": ["polyester is plastic", "natural fiber clothing", "organic cotton", "microfibers in laundry", "merino wool base layer", "cashmere sweater", "clothing label fiber content", "capsule wardrobe", "non-toxic clothing"],
+    "tags": ["microplastics", "endocrine disruptors", "chemical exposure", "sustainability", "child labor", "kids"],
+    "desc": "Polyester is plastic, and it sheds microfibers in every wash. Learn how to read a clothing label, a two-tee capsule plan, and 7 vetted natural fiber swaps for your whole closet."
   }
 ]
