@@ -736,5 +736,20 @@
     "keywords": ["salt reset", "barefoot on salt", "Epsom salt foot soak", "Epsom salt", "Himalayan salt", "sea salt", "grounding", "earthing", "cortisol", "sleep routine", "evening wind-down", "magnesium"],
     "tags": ["sleep", "stress", "magnesium", "evening routine", "foot soak", "holiday gifts"],
     "desc": "Standing barefoot on salt is a popular 10-minute reset. Here is what the research shows, which salt to buy, how to set it up safely and a 7-day evening plan that pairs it with a warm foot soak and slow breathing."
+  },
+  {
+    "slug": "winter-sickness-survival-guide",
+    "reads": 0,
+    "code": "REMEDY",
+    "title": "The Winter Sickness Survival Guide",
+    "sub": "How to tell COVID, flu and RSV apart, when to test, how long to stay home, and a home sickness kit",
+    "cat": "Family",
+    "added": "2026-12-14",
+    "badge": "5 vetted kit picks",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/winter-sickness-survival-guide-1.png",
+    "keywords": ["COVID vs flu", "PJ.2.1", "Perijove variant", "RSV symptoms", "rapid test negative", "serial testing", "how long to stay home sick", "long COVID", "home sickness kit", "winter illness"],
+    "tags": ["immune health", "home remedies", "lung health", "emergency preparedness", "kids"],
+    "desc": "COVID, flu and RSV look alike. Learn the symptom differences, why a rapid test can miss COVID early, how long to stay home, and the 5 picks for a home sickness kit."
   }
 ]
