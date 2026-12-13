@@ -766,5 +766,20 @@
     "keywords": ["polyester is plastic", "natural fiber clothing", "organic cotton", "microfibers in laundry", "merino wool base layer", "cashmere sweater", "clothing label fiber content", "capsule wardrobe", "non-toxic clothing"],
     "tags": ["microplastics", "endocrine disruptors", "chemical exposure", "sustainability", "child labor", "kids"],
     "desc": "Polyester is plastic, and it sheds microfibers in every wash. Learn how to read a clothing label, a two-tee capsule plan, and 7 vetted natural fiber swaps for your whole closet."
+  },
+  {
+    "slug": "real-soy-sauce-swap-guide",
+    "reads": 0,
+    "code": "SOY",
+    "title": "The Real Soy Sauce Swap Guide",
+    "sub": "How real brewed soy sauce differs from the chemical kind, how to read the label, and 7 vetted swaps from tamari to takeout packets",
+    "cat": "Food",
+    "added": "2026-12-14",
+    "badge": "7 vetted swaps",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/real-soy-sauce-swap-guide-1.png",
+    "keywords": ["real soy sauce", "naturally brewed soy sauce", "hydrolyzed soy protein", "takeout soy sauce packets", "Kari-Out", "tamari", "coconut aminos", "low sodium soy sauce", "3-MCPD", "Codex soy sauce"],
+    "tags": ["label reading", "condiments", "additives", "food labels", "eating out", "ultra-processed food"],
+    "desc": "That takeout soy sauce packet may not be brewed at all. Learn the two ways soy sauce is made, how to read the label, and 7 vetted swaps from tamari to coconut aminos."
   }
 ]

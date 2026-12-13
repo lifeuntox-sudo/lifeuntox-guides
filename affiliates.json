@@ -1078,5 +1078,29 @@
     "program": "Amazon Associates",
     "productUrl": "https://www.amazon.com/dp/B06XS2P1XG",
     "added": "2026-12-13"
+  },
+  {
+    "brand": "Eden Foods",
+    "product": "Organic Shoyu Soy Sauce (new, cypress-barrel aged), 10 fl oz",
+    "url": "https://www.amazon.com/dp/B0DHYHVCFK?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0DHYHVCFK",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "Ohsawa",
+    "product": "Organic Nama Shoyu, 10 oz",
+    "url": "https://www.amazon.com/dp/B0019LA78E?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B0019LA78E",
+    "added": "2026-12-13"
+  },
+  {
+    "brand": "San-J",
+    "product": "Organic Tamari Gluten Free, 20 oz",
+    "url": "https://www.amazon.com/dp/B007TBMHIG?tag=lifeuntox-20",
+    "program": "Amazon Associates",
+    "productUrl": "https://www.amazon.com/dp/B007TBMHIG",
+    "added": "2026-12-13"
   }
 ]
