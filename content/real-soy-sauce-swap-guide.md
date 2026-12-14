@@ -52,9 +52,9 @@ Once you read soy sauce labels, you start reading everything. Real meals make it
 
 100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Holiday price: $27, down from $39.99.
+Holiday price: $17, down from $39.99.
 
-[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
+[Get The Untoxic Diet for $17](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 :::gate Get the label cheat sheet and the 7 vetted swaps, free
@@ -171,9 +171,9 @@ The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food 
 
 100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Holiday price: $27, down from $39.99. You save $12.99.
+Holiday price: $17, down from $39.99. You save $22.99.
 
-[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
+[Get The Untoxic Diet for $17](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
