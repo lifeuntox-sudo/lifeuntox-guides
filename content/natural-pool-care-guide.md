@@ -58,9 +58,9 @@ You cut harsh chemicals from your water. The Untoxic Diet cookbook does it for d
 
 100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Today it is $27, down from $39.99. You save $12.99.
+Today it is $17, down from $39.99. You save $22.99.
 
-[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
+[Get The Untoxic Diet for $17](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 :::gate Get the side-by-side comparison, the copper test plan and the vetted picks, free
@@ -174,9 +174,9 @@ The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to 
 
 100 recipes and 4 meal plans. 10 ingredients, 30 minutes, under $5 a meal. Instant download.
 
-Today it is $27, down from $39.99. You save $12.99.
+Today it is $17, down from $39.99. You save $22.99.
 
-[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
+[Get The Untoxic Diet for $17](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
