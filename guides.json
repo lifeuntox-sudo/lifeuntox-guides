@@ -826,5 +826,20 @@
     "keywords": ["clean drinking water", "Zurich spring water fountains", "water quality report", "consumer confidence report", "test tap water", "reverse osmosis", "water filter PFAS lead", "NSF 53", "emergency water storage", "fluoride filter"],
     "tags": ["lead", "pfas", "chlorine", "emergency preparedness", "heavy metals", "kids"],
     "desc": "Zurich's spring water fountains keep flowing in a blackout. Learn how to check your tap water, what each filter removes, 4 certified filters, a lab test and how much water to store."
+  },
+  {
+    "slug": "castor-oil-home-use-guide",
+    "reads": 0,
+    "code": "CASTOR",
+    "title": "The Castor Oil Home Use Guide",
+    "sub": "What castor oil is, how to use it at home step by step, an honest evidence rating for each use, and 5 vetted oils and pack kits",
+    "cat": "Personal care",
+    "added": "2026-12-15",
+    "badge": "5 vetted picks",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/castor-oil-home-use-guide-1.png",
+    "keywords": ["castor oil", "castor oil belly button", "castor oil pack", "pechoti", "castor oil for constipation", "castor oil for hair", "cold-pressed castor oil", "hexane-free castor oil", "best castor oil"],
+    "tags": ["natural remedies", "gut health", "skin care", "hair care", "constipation"],
+    "desc": "Castor oil in your belly button is everywhere. Learn how to use castor oil at home step by step, what the research says about each use, and 5 vetted picks."
   }
 ]
