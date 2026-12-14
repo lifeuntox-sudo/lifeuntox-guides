@@ -871,5 +871,20 @@
     "keywords": ["PJ.2.1", "Perijove variant", "natural remedies for COVID", "cold and flu home remedies", "honey for cough", "salt water gargle", "zinc for colds", "vitamin C cold", "bone broth", "sick day kitchen"],
     "tags": ["home remedies", "nutrition", "sleep", "stress", "cold and flu"],
     "desc": "The new PJ.2.1 variant is spreading. Learn which home remedies have real research behind them, how to use them, and the 5 vetted picks for your sick-day kitchen."
+  },
+  {
+    "slug": "14-day-egg-plan-buying-guide",
+    "reads": 0,
+    "code": "EGGS",
+    "title": "The 14-Day Egg Plan and Buying Guide",
+    "sub": "What is really in an egg, what the guidelines say about egg cholesterol, a 14-day two-egg breakfast plan, and how to pick the best eggs",
+    "cat": "Food",
+    "added": "2026-12-15",
+    "badge": "5 vetted egg brands",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/14-day-egg-plan-buying-guide-1.png",
+    "keywords": ["eggs every day", "14 day egg plan", "egg nutrition", "choline", "egg cholesterol", "pasture-raised eggs", "free-range vs cage-free", "egg carton labels", "best egg brands", "egg breakfast recipes"],
+    "tags": ["protein", "brain health", "breakfast", "meal planning", "label reading"],
+    "desc": "What happens if you eat eggs every day? Learn what is in an egg, what the guidelines say about cholesterol, a 14-day breakfast plan, and which eggs to buy."
   }
 ]
