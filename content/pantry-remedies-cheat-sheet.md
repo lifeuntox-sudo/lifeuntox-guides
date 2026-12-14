@@ -70,9 +70,9 @@ The Untoxic Diet cookbook turns real-food basics into easy, affordable dinners a
 
 Real dinners from $1.05 a serving, and every recipe is priced at store-brand prices.
 
-Today it is $27, down from $39.99. You save $12.99.
+Today it is $17, down from $39.99. You save $22.99.
 
-[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
+[Get The Untoxic Diet for $17](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## 2. Castor oil and baking soda for age spots
@@ -221,9 +221,9 @@ The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to 
 
 Real dinners from $1.05 a serving, and every recipe is priced at store-brand prices.
 
-Today it is $27, down from $39.99. You save $12.99.
+Today it is $17, down from $39.99. You save $22.99.
 
-[Get The Untoxic Diet for $27](https://stan.store/lifeuntox/p/the-untoxic-diet)
+[Get The Untoxic Diet for $17](https://stan.store/lifeuntox/p/the-untoxic-diet)
 :::
 
 ## Sources
