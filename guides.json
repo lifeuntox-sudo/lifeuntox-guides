@@ -856,5 +856,20 @@
     "keywords": ["diet soda", "zero sugar drinks", "artificial sweeteners", "aspartame", "erythritol", "xylitol", "sucralose", "diet soda stroke dementia study", "healthy soda alternatives", "sparkling water", "kombucha"],
     "tags": ["brain health", "heart health", "gut health", "label reading", "sugar"],
     "desc": "Daily diet soda was linked to higher stroke and dementia risk in a major study. Learn how to spot sweeteners on labels, plus 8 vetted swaps and a 14-day plan."
+  },
+  {
+    "slug": "natural-remedies-guide-new-variant",
+    "reads": 0,
+    "code": "VARIANT",
+    "title": "The Natural Remedies Guide for the New Variant",
+    "sub": "What to know about the PJ.2.1 variant, the home remedies with real research behind them, and a 5-item real-food sick-day kitchen",
+    "cat": "Family",
+    "added": "2026-12-15",
+    "badge": "5 vetted kitchen picks",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/natural-remedies-guide-new-variant-1.png",
+    "keywords": ["PJ.2.1", "Perijove variant", "natural remedies for COVID", "cold and flu home remedies", "honey for cough", "salt water gargle", "zinc for colds", "vitamin C cold", "bone broth", "sick day kitchen"],
+    "tags": ["home remedies", "nutrition", "sleep", "stress", "cold and flu"],
+    "desc": "The new PJ.2.1 variant is spreading. Learn which home remedies have real research behind them, how to use them, and the 5 vetted picks for your sick-day kitchen."
   }
 ]
