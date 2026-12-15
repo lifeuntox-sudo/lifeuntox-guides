@@ -132,7 +132,10 @@ export default async (req) => {
     else if (cid) { const c = (d.candidates || []).find(x => x.cid === cid && x.state === 'ready'); if (c) { key = c.key; mime = c.mime; } }
     const buf = key && await studio.store.getBin(key);
     if (!buf) return new Response('not found', { status: 404 });
-    return new Response(buf, { status: 200, headers: { 'content-type': mime, 'cache-control': 'private, max-age=600', 'x-content-type-options': 'nosniff' } });
+    // Always revalidate: a replaced ad or cover keeps its path, and the browser must not show the old copy for 10 minutes.
+    const etag = key ? `"${String(key).split('/').pop()}"` : null;
+    if (etag && req.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { etag, 'cache-control': 'private, no-cache' } });
+    return new Response(buf, { status: 200, headers: { 'content-type': mime, 'cache-control': 'private, no-cache', ...(etag ? { etag } : {}), 'x-content-type-options': 'nosniff' } });
   }
   if (req.method !== 'POST') return studio.json(405, { ok: false, error: 'method' });
   const b = await studio.readBody(req, 6 * 1024 * 1024);
