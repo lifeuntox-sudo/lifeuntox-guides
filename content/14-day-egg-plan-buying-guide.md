@@ -54,7 +54,7 @@ Claims that two weeks of eggs will firm your skin, rebalance your hormones or gr
 - **Biotin** is found in eggs, meat, fish, seeds and nuts, and most people get enough from food, per the [NIH](https://ods.od.nih.gov/factsheets/Biotin-Consumer/).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/14-day-egg-plan-buying-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/14-day-egg-plan-buying-guide-promo-2.jpg)
 **Eggs for breakfast. Real food for every meal after.**
 
 Two eggs is a great start to the day. Simple, real-food recipes make lunch and dinner just as easy.
@@ -145,7 +145,7 @@ We checked each for lawsuits, recalls and humane-washing claims. Eggs are perish
 **Also worth a look:** eggs from a local farm or farmers market, where you can ask how the hens live. Find one near you in the [USDA National Farmers Market Directory](https://www.ams.usda.gov/local-food-directories/farmersmarkets).
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/14-day-egg-plan-buying-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/14-day-egg-plan-buying-guide-cta-2.jpg)
 You have the egg plan. Now make every meal after breakfast just as real.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food simple.
