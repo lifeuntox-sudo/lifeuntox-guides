@@ -47,7 +47,7 @@ A food forest is a planting that copies the layers of a natural forest, with foo
 It can be many acres or a single fruit tree with helper plants around it, per [South Dakota State University Extension](https://extension.sdstate.edu/sites/default/files/2026-06/MC-04302-v2.pdf). That is why it works in a front yard.
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/front-yard-food-forest-starter-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/front-yard-food-forest-starter-guide-promo-2.jpg)
 **Growing your own food? Cook it the clean way.**
 
 A garden full of real food deserves simple, real recipes to match.
@@ -159,7 +159,7 @@ Five steps to start growing food out front.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/front-yard-food-forest-starter-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/front-yard-food-forest-starter-guide-cta-2.jpg)
 You are growing real food. Now turn it into simple, clean meals all week.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox keeps cooking easy.
