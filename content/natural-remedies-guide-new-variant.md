@@ -63,7 +63,7 @@ These are the home remedies with the best evidence for easing symptoms.
 **Steam.** A Cochrane review found the current evidence shows no clear benefit or harm from breathing heated, humidified air for colds, per [Cochrane](https://pubmed.ncbi.nlm.nih.gov/28849871/). The CDC lists a hot shower or a bowl of hot water as ways to breathe in steam; take care with the bowl, which can scald, per the [CDC](https://www.cdc.gov/common-cold/treatment/index.html).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-remedies-guide-new-variant-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-remedies-guide-new-variant-promo-2.jpg)
 **Getting better? Let real food do the work.**
 
 Rest and broth carry you through the sick days. Simple, real meals keep you strong on the healthy ones.
@@ -131,7 +131,7 @@ A simple day for when you are under the weather.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-remedies-guide-new-variant-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-remedies-guide-new-variant-cta-2.jpg)
 You know how to rest and recover. Now make the healthy days just as easy.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox keeps healthy meals simple.
