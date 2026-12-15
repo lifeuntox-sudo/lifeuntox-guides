@@ -886,5 +886,20 @@
     "keywords": ["eggs every day", "14 day egg plan", "egg nutrition", "choline", "egg cholesterol", "pasture-raised eggs", "free-range vs cage-free", "egg carton labels", "best egg brands", "egg breakfast recipes"],
     "tags": ["protein", "brain health", "breakfast", "meal planning", "label reading"],
     "desc": "What happens if you eat eggs every day? Learn what is in an egg, what the guidelines say about cholesterol, a 14-day breakfast plan, and which eggs to buy."
+  },
+  {
+    "slug": "3-day-sardine-reset-guide",
+    "reads": 0,
+    "code": "SARDINE",
+    "title": "The 3-Day Sardine Reset Guide",
+    "sub": "How a three-day sardine fast works, what is in a can, who should skip it, a step-by-step plan, and 5 vetted cans to buy",
+    "cat": "Food",
+    "added": "2026-12-15",
+    "badge": "5 vetted cans",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/3-day-sardine-reset-guide-1.png",
+    "keywords": ["sardine fast", "3 day sardine fast", "sardine diet", "sardines nutrition", "omega-3", "ketosis", "best canned sardines", "sardines in olive oil", "BPA-free sardines", "low mercury fish"],
+    "tags": ["protein", "fasting", "heart health", "omega-3s", "meal planning"],
+    "desc": "Three days, one food. Learn what is in a can of sardines, how the sardine fast works, who should skip it, a step-by-step plan and 5 vetted cans to buy."
   }
 ]
