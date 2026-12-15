@@ -84,7 +84,9 @@ async function renderDraft(draft, { forPreview = true } = {}) {
 // resolve against the site root, pending images come from the studio store, the gate is open.
 function previewHtml(html, draft) {
   for (const p of pendingImages(draft)) {
-    const url = `/.netlify/functions/studio-image?id=${encodeURIComponent(draft.id)}&path=${encodeURIComponent(p)}`;
+    // v = the stored copy's key: it changes every time the image at this path is replaced, so a swapped ad never shows the old file
+    const v = String(((draft.images || {})[p] || {}).key || '').split('/').pop();
+    const url = `/.netlify/functions/studio-image?id=${encodeURIComponent(draft.id)}&path=${encodeURIComponent(p)}${v ? `&v=${encodeURIComponent(v)}` : ''}`;
     html = html.split(`"${p}"`).join(`"${url}"`).split(`"${p} `).join(`"${url} `);
   }
   return html
