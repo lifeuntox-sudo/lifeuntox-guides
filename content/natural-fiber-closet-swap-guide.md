@@ -47,7 +47,7 @@ Every time synthetic clothes are washed, they shed tiny plastic threads called m
 Synthetic fibers can also carry chemical additives. A 2022 review found that plastic fibers can hold and release additives such as phthalates and bisphenols. These are known endocrine disruptors, meaning they can interfere with hormones, per [a 2022 review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9748405/). The authors say more research is needed to measure how much reaches people from clothing.
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-fiber-closet-swap-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-fiber-closet-swap-guide-promo-2.jpg)
 **Cleaning out the plastic? Start with dinner too.**
 
 What you wear touches your skin all day. What you eat matters just as much.
@@ -157,7 +157,7 @@ Five steps to a cleaner closet.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-fiber-closet-swap-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-fiber-closet-swap-guide-cta-2.jpg)
 You just took the plastic out of your closet. Now take the junk out of your kitchen.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food simple.
