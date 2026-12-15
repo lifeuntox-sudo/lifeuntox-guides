@@ -56,7 +56,15 @@ function privateAddress(ip) {
   }
   const v = String(ip).toLowerCase();
   if (!net.isIPv6(v)) return true;
-  if (v.startsWith('::ffff:')) return privateAddress(v.slice(7));
+  // IPv4-mapped IPv6, dotted or hex (::ffff:7f00:1 is 127.0.0.1).
+  const mapped = /^::ffff:(.+)$/.exec(v);
+  if (mapped) {
+    if (net.isIPv4(mapped[1])) return privateAddress(mapped[1]);
+    const h = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(mapped[1]);
+    if (!h) return true;
+    const hi = parseInt(h[1], 16), lo = parseInt(h[2], 16);
+    return privateAddress(String(hi >> 8) + '.' + String(hi & 255) + '.' + String(lo >> 8) + '.' + String(lo & 255));
+  }
   return v === '::' || v === '::1' || /^f[cd]/.test(v) || /^fe[89ab]/.test(v) || v.startsWith('ff') || v.startsWith('64:ff9b') || v.startsWith('2001:db8');
 }
 
