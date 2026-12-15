@@ -55,7 +55,7 @@ This is the use everyone is talking about. Here is how people do it, followed by
 **What the research says: no evidence.** We found no study showing that oil in the belly button is absorbed into the body or helps the liver, gallbladder or gut. Claims about a special "Pechoti gland" behind the navel have no scientific support. At best, it moisturizes the skin and gives you a calming bedtime ritual.
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/castor-oil-home-use-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/castor-oil-home-use-guide-promo-2.jpg)
 **Into natural remedies? Start with your plate.**
 
 Home remedies are a start. Real food is where the biggest change happens, and it can be simple.
@@ -143,7 +143,7 @@ A simple weekly routine.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/castor-oil-home-use-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/castor-oil-home-use-guide-cta-2.jpg)
 You know how to use castor oil the smart way. Now make your meals just as clean.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food simple.
