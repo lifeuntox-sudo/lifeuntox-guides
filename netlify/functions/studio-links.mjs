@@ -31,7 +31,15 @@ function privateAddress(ip) {
       (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0 && (c === 0 || c === 2)) || (a === 198 && (b === 18 || b === 19));
   }
   const v = ip.toLowerCase();
-  if (v.startsWith('::ffff:')) return privateAddress(v.slice(7));
+  // IPv4-mapped IPv6. A URL parser rewrites [::ffff:127.0.0.1] as [::ffff:7f00:1], so read the hex form too.
+  const mapped = /^::ffff:(.+)$/.exec(v);
+  if (mapped) {
+    if (net.isIPv4(mapped[1])) return privateAddress(mapped[1]);
+    const h = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(mapped[1]);
+    if (!h) return true;
+    const hi = parseInt(h[1], 16), lo = parseInt(h[2], 16);
+    return privateAddress(String(hi >> 8) + '.' + String(hi & 255) + '.' + String(lo >> 8) + '.' + String(lo & 255));
+  }
   return v === '::' || v === '::1' || /^f[cd]/.test(v) || /^fe[89ab]/.test(v) || v.startsWith('ff');
 }
 async function publicHttps(url) {
