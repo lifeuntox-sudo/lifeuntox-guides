@@ -60,7 +60,7 @@ UC Davis says olive oil has been tested and checked for decades. Avocado oil is 
 :::
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-avocado-oil-swap-guide-promo-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-avocado-oil-swap-guide-promo-3.jpg)
 **You know what is really in the jar. Now cook with it.**
 
 The Untoxic Diet cookbook gives you easy, affordable real-food recipes and meal plans, so the clean ingredients you buy get used.
@@ -193,7 +193,7 @@ Use these steps this week.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-avocado-oil-swap-guide-cta-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-avocado-oil-swap-guide-cta-3.jpg)
 Reading labels is step one. Cooking real food every day is what makes it count.
 
 The Untoxic Diet gives you easy, affordable recipes and meal plans to help you break free from ultra-processed food.
