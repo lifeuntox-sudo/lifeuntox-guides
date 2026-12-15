@@ -47,7 +47,7 @@ Two proposed class actions have been filed against Ford in federal court: one in
 Ford's own report gives its timeline. It first looked at reports of exhaust smell in January 2023, and closed that review in February 2023 after concluding the condition did not pose an unreasonable risk to safety. It reopened the issue after its legal team was told of the two deaths in July 2026, and its expanded testing found that the most severe cracks could push in-cabin CO above Ford's internal standards during long idling. Ford approved the recall on November 17, 2026, per the [recall report](https://static.nhtsa.gov/odi/rcl/2026/RCLRPT-26V782-9154.pdf).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/car-carbon-monoxide-detector-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/car-carbon-monoxide-detector-guide-promo-2.jpg)
 **You protect the air in your car. Protect what is on your plate too.**
 
 Clean living starts with what you can control. Dinner is one of the easiest places to start.
@@ -140,7 +140,7 @@ Five steps to protect your family on the road.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/car-carbon-monoxide-detector-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/car-carbon-monoxide-detector-guide-cta-2.jpg)
 You just made the drive safer. Now make the dinner table cleaner.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food simple.
