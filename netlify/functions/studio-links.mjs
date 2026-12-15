@@ -24,9 +24,11 @@ const HTTPS = /^https:\/\/[^\s"'<>]+$/;
 // ---------- safe link check ----------
 function privateAddress(ip) {
   if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
+    // 192.0.0.0/16 is not reserved as a whole: only 192.0.0.0/24 (IETF protocol assignments) and
+    // 192.0.2.0/24 (TEST-NET-1) are special-use. The rest, such as Automattic's public 192.0.64.0/18, is allowed.
+    const [a, b, c] = ip.split('.').map(Number);
     return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19));
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0 && (c === 0 || c === 2)) || (a === 198 && (b === 18 || b === 19));
   }
   const v = ip.toLowerCase();
   if (v.startsWith('::ffff:')) return privateAddress(v.slice(7));
