@@ -56,7 +56,7 @@ The EPA lists the main sources of VOCs in a home. Most of them are everyday prod
 The EPA adds that these products can release gases while you use them and, to a lesser degree, while they sit in storage. After some jobs, such as paint stripping, levels can stay high for hours.
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/fresh-air-home-guide-promo-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/fresh-air-home-guide-promo-3.jpg)
 **You cleaned up the air. Now clean up dinner.**
 
 The Untoxic Diet cookbook brings the same fresh-start thinking to your kitchen: easy, affordable real-food recipes and meal plans.
@@ -184,7 +184,7 @@ Five steps to a fresher home by next weekend.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/fresh-air-home-guide-cta-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/fresh-air-home-guide-cta-3.jpg)
 A fresher home is easier to keep when the food in it is just as simple.
 
 The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to help you break free from ultra-processed food.
