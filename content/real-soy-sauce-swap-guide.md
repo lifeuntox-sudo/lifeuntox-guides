@@ -45,7 +45,7 @@ If the ingredients say "hydrolyzed soy protein" or "hydrolyzed corn protein," th
 **The fast way is acid hydrolysis.** Soy protein is broken down with hydrochloric acid, then neutralized. Color and sweeteners are often added so it looks and tastes close to the real thing. The FDA says the acid can react with leftover fat to form 3-MCPD, a chemical in a group identified as carcinogens. It considers acid-hydrolyzed protein with more than 1 part per million of 3-MCPD an unsafe food additive, per the [FDA](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cpg-sec-500500-guidance-levels-3-mcpd-3-chloro-12-propanediol-acid-hydrolyzed-protein-and-asian).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-soy-sauce-swap-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-soy-sauce-swap-guide-promo-2.jpg)
 **Better sauce deserves better food.**
 
 Once you read soy sauce labels, you start reading everything. Real meals make it easy.
@@ -164,7 +164,7 @@ Five steps to real soy sauce.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-soy-sauce-swap-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/real-soy-sauce-swap-guide-cta-2.jpg)
 You just upgraded your soy sauce. Now make the meals it goes on just as clean.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food simple.
