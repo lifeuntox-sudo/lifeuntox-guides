@@ -55,7 +55,7 @@ Sources: the CDC pages on [flu and COVID](https://www.cdc.gov/flu/about/flu-vs-c
 **About the "razor blade" sore throat:** many people sick with the new variant describe a sore throat that feels like swallowing razor blades. That is how patients describe it, not an official symptom name. A sore throat is on the CDC's list of COVID symptoms, per the [CDC](https://www.cdc.gov/covid/signs-symptoms/index.html).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/winter-sickness-survival-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/winter-sickness-survival-guide-promo-2.jpg)
 **Feeling rough? Make real food the easy part.**
 
 When the house is sick, nobody wants a hard recipe. The Untoxic Diet keeps dinner simple.
@@ -85,7 +85,7 @@ A combo test checks for COVID and flu from one swab. Knowing fast matters. Flu a
 ### 1. iHealth Flu A&B/COVID-19 Rapid Test
 
 :::checks Cleared by FDA (510(k) K251092) | Tests for COVID, flu A and flu B | Results in 15 minutes, per the company
-[iHealth Flu A&B/COVID-19 Rapid Test](https://www.amazon.com/dp/B0GRCH129V?tag=lifeuntox-20) uses one nasal swab to check for three viruses. The FDA lists it in its device database under [K251092](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?id=K251092). This Amazon listing is a single test, so order 2 per person to repeat at 48 hours, or pick a multi-pack on [iHealth's own site](https://ihealthlabs.com/products/ihealth-covid-19-flu-a-b-antigen-rapid-home-test). We found no recalls, product lawsuits or Prop 65 notices.
+[iHealth Flu A&B/COVID-19 Rapid Test](https://www.amazon.com/dp/B0GRCH129V?tag=lifeuntox-20) uses one nasal swab to check for three viruses. The FDA lists it in its device database under [K251092](https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251092.pdf). This Amazon listing is a single test, so order 2 per person to repeat at 48 hours, or pick a multi-pack on [iHealth's own site](https://ihealthlabs.com/products/ihealth-covid-19-flu-a-b-antigen-rapid-home-test). We found no recalls, product lawsuits or Prop 65 notices.
 
 ### 2. Braun ThermoScan 7 Ear Thermometer
 
@@ -176,7 +176,7 @@ Stock these before the next bug lands in your home.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/winter-sickness-survival-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/winter-sickness-survival-guide-cta-2.jpg)
 You have the kit for sick days. Now make the healthy days easier too.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox puts simple, real food on the table.
@@ -198,7 +198,7 @@ Holiday price: $17, down from $39.99. You save $22.99.
 7. Centers for Disease Control and Prevention. [Symptoms of COVID-19](https://www.cdc.gov/covid/signs-symptoms/index.html).
 8. National Institute of Biomedical Imaging and Bioengineering, NIH. [NIH study informs antigen testing for the SARS-CoV-2 virus](https://www.nibib.nih.gov/news-events/newsroom/nih-study-informs-antigen-testing-sars-cov-2-virus).
 9. Centers for Disease Control and Prevention. [Treatment of Flu](https://www.cdc.gov/flu/treatment/index.html).
-10. US Food and Drug Administration. [510(k) Premarket Notification K251092](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?id=K251092).
+10. US Food and Drug Administration. [510(k) Premarket Notification K251092](https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251092.pdf).
 11. Centers for Disease Control and Prevention. [Preventing Spread of Respiratory Viruses When You're Sick](https://www.cdc.gov/respiratory-viruses/prevention/precautions-when-sick.html).
 12. Centers for Disease Control and Prevention. [About Handwashing](https://www.cdc.gov/clean-hands/about/index.html).
 13. Centers for Disease Control and Prevention. [Taking Steps for Cleaner Air for Respiratory Virus Prevention](https://www.cdc.gov/respiratory-viruses/prevention/air-quality.html).
