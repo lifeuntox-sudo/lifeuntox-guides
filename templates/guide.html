@@ -195,6 +195,7 @@
   .locked .content{filter:blur(6px);user-select:none;pointer-events:none;max-height:560px;overflow:hidden;
     -webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);}
   .gate{position:relative;z-index:2;align-self:start;margin:120px 0 0;min-width:0;background:#fff;border:1px solid var(--line);border-top:4px solid var(--leaf);padding:30px;box-shadow:0 20px 50px rgba(26,26,26,.12);}
+  .locked.full .gate{margin-top:56px;}   /* whole guide gated: keep the form in the first screen */
   .gate h3{margin:0 0 6px;font-size:24px;font-weight:600;color:var(--forest);letter-spacing:-.02em;}
   .gate p{margin:0 0 16px;font-size:16px;color:var(--ink-soft);}
   .gate form{display:flex;gap:8px;}
@@ -274,12 +275,12 @@
     {{ARTICLE_PRE}}
 
     <!-- gate:start -->
-    <!-- ===== GATE: everything below is blurred for first-time visitors ===== -->
+    <!-- ===== GATE: everything below is blurred for first-time visitors (the whole guide while GATE_COVERS_ALL is true) ===== -->
     <div class="locked" id="locked">
       <!-- gate-ui -->
       <div class="gate" id="gate">
         <h3>{{GATE_TITLE}}</h3>
-        <p id="gate-copy">Pop your email in and the rest of this guide unlocks straight away. You will also get our daily email: one short, science-first read on the toxins hiding in your water, food, cookware and home, and the exact swap that gets them out. Live cleaner. Feel better. Free, and you can leave any time.</p>
+        <p id="gate-copy">Pop your email in and {{GATE_WHAT}} unlocks straight away. You will also get our daily email: one short, science-first read on the toxins hiding in your water, food, cookware and home, and the exact swap that gets them out. Live cleaner. Feel better. Free, and you can leave any time.</p>
         <form id="gateform">
           <label class="sr" for="ge">Email address</label>
           <input id="ge" type="email" placeholder="Email address" required autocomplete="email">
@@ -364,7 +365,7 @@ const params = new URLSearchParams(location.search);
 if(remembered() || params.get('s')==='1') unlock();
 
 const hp = () => { const h = gateform && gateform.querySelector('input[name=website]'); return h ? h.value : ''; };
-const SUBSCRIBE_COPY = "Pop your email in and the rest of this guide unlocks straight away. You will also get our daily email: one short, science-first read on the toxins hiding in your water, food, cookware and home, and the exact swap that gets them out. Live cleaner. Feel better. Free, and you can leave any time.";
+const SUBSCRIBE_COPY = "Pop your email in and {{GATE_WHAT}} unlocks straight away. You will also get our daily email: one short, science-first read on the toxins hiding in your water, food, cookware and home, and the exact swap that gets them out. Live cleaner. Feel better. Free, and you can leave any time.";
 const VERIFY_COPY = "Enter the email you subscribed with. We check it against the list and unlock the guide.";
 let verifyMode = false;
 const gateform=document.getElementById('gateform'), gateErr=document.getElementById('gate-err'), ge=document.getElementById('ge');
