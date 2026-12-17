@@ -901,5 +901,20 @@
     "keywords": ["sardine fast", "3 day sardine fast", "sardine diet", "sardines nutrition", "omega-3", "ketosis", "best canned sardines", "sardines in olive oil", "BPA-free sardines", "low mercury fish"],
     "tags": ["protein", "fasting", "heart health", "omega-3s", "meal planning"],
     "desc": "Three days, one food. Learn what is in a can of sardines, how the sardine fast works, who should skip it, a step-by-step plan and 5 vetted cans to buy."
+  },
+  {
+    "slug": "real-fish-and-egg-buying-guide",
+    "reads": 0,
+    "code": "SALMON",
+    "title": "The Real Fish and Egg Buying Guide",
+    "sub": "How factory color charts dye farmed salmon, egg yolks and chicken skin, how to read the label, and 8 vetted US grocery picks",
+    "cat": "Food",
+    "added": "2026-12-17",
+    "badge": "8 vetted picks",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/real-fish-and-egg-buying-guide-1.png",
+    "keywords": ["wild caught salmon", "farmed salmon color added", "astaxanthin", "SalmoFan", "sockeye salmon", "pasture raised eggs", "egg yolk color fan", "undyed chicken", "air chilled chicken", "grocery buying guide"],
+    "tags": ["seafood", "eggs", "poultry", "label reading", "food labels", "grocery swaps"],
+    "desc": "That bright pink salmon fillet was gray until a farmer picked its shade from a color chart. Learn how to spot real wild salmon, pasture-raised eggs and undyed chicken, plus 8 vetted US grocery picks."
   }
 ]
