@@ -976,5 +976,20 @@
     "keywords": ["canned sardines", "best canned sardines", "sardines in extra virgin olive oil", "sardines in water", "seed oil free sardines", "BPA free sardines", "low mercury fish", "omega-3 fish"],
     "tags": ["omega-3s", "clean swaps", "grocery shopping", "heart health", "protein"],
     "desc": "One wrong oil on the back of a sardine tin turns a healthy fish into a seed-oil trap. Get our label check, 8 vetted US brands in extra virgin olive oil or water, and 5 quick meal ideas."
+  },
+  {
+    "slug": "safe-spice-rack-guide",
+    "reads": 0,
+    "code": "SPICE",
+    "title": "The \"Safe Spice Rack\" Guide (Clean Swaps)",
+    "sub": "Which cinnamon and spice brands passed heavy-metal testing, and which jars to toss from the FDA lead list",
+    "cat": "Food",
+    "added": "2026-12-18",
+    "badge": "9 vetted swaps",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/safe-spice-rack-guide-1.png",
+    "keywords": ["safe cinnamon brands", "low lead cinnamon", "Ceylon cinnamon heavy metal tested", "FDA cinnamon lead recall list", "non toxic spices", "clean spice swaps", "low heavy metal turmeric"],
+    "tags": ["clean swaps", "heavy metals", "spices", "pantry", "grocery shopping"],
+    "desc": "The FDA flagged more than 20 ground cinnamon brands for high lead through December 2026. Get the full list, learn how to spot safer Ceylon cinnamon, and shop 9 vetted swaps."
   }
 ]
