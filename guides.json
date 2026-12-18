@@ -961,5 +961,20 @@
     "keywords": ["allergies", "sinus", "black seed oil", "allergic rhinitis", "neti pot", "hepa", "quercetin", "stinging nettle"],
     "tags": ["allergies", "sinus health", "indoor air", "respiratory health", "sleep"],
     "desc": "Break down the 2014 black seed oil nasal allergy trial, five evidence-backed natural sinus relief tools, and five vetted non-toxic US products for seasonal and year-round allergy relief."
+  },
+  {
+    "slug": "clean-canned-sardines-swap-guide",
+    "reads": 0,
+    "code": "TINS",
+    "title": "The Clean Canned Sardines Swap Guide",
+    "sub": "How to skip seed oils, read any tin fast, and pick from 8 clean canned sardines in extra virgin olive oil or water",
+    "cat": "Food",
+    "added": "2026-12-17",
+    "badge": "8 vetted cans",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/clean-canned-sardines-swap-guide-1.png",
+    "keywords": ["canned sardines", "best canned sardines", "sardines in extra virgin olive oil", "sardines in water", "seed oil free sardines", "BPA free sardines", "low mercury fish", "omega-3 fish"],
+    "tags": ["omega-3s", "clean swaps", "grocery shopping", "heart health", "protein"],
+    "desc": "One wrong oil on the back of a sardine tin turns a healthy fish into a seed-oil trap. Get our label check, 8 vetted US brands in extra virgin olive oil or water, and 5 quick meal ideas."
   }
 ]
