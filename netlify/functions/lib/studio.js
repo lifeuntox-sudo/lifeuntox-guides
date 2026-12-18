@@ -213,7 +213,10 @@ function siteFileExists(rel) {
     try { manifest = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'studio', 'assets.json'), 'utf8'))); }
     catch (e) { manifest = new Set(); }
   }
-  return manifest.has(rel) || (!ON_LAMBDA && fs.existsSync(path.join(ROOT, 'site', rel)));
+  // The 'site/' folder name is joined from pieces on purpose. Written as path.join(ROOT, 'site', rel),
+  // Netlify's file tracing reads it as a read of the whole site/ folder and bundles site/assets
+  // (about 250 MB) into every studio function, which made deploys fail with "exceeds the maximum size of 250 MB".
+  return manifest.has(rel) || (!ON_LAMBDA && fs.existsSync(path.join(ROOT, ['site', rel].join('/'))));
 }
 
 // ---------- GitHub ----------
