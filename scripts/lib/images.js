@@ -28,7 +28,18 @@ function fresh(out, src) {
 function deriveCover(cover) {
   if (!cover || !/\.png$/i.test(cover)) return null;
   const src = path.join(SITE_DIR, cover);
-  if (!fs.existsSync(src)) return null;
+  if (!fs.existsSync(src)) {
+    // Functions do not carry the cover PNGs (site/assets is too big to bundle), only the derived JPEGs.
+    // In read-only mode, take the size from the full-size JPEG the build made from the same PNG.
+    if (!readOnly) return null;
+    const jpg = path.join(SITE_DIR, cover.replace(/\.png$/i, '') + '.jpg'), smallJpg = path.join(SITE_DIR, cover.replace(/\.png$/i, '') + '-' + SMALL_WIDTH + '.jpg');
+    if (!fs.existsSync(jpg) || !fs.existsSync(smallJpg)) return null;
+    try {
+      const d = jpegDimensions(fs.readFileSync(jpg));
+      const base = cover.replace(/\.png$/i, '');
+      return { full: base + '.jpg', small: base + '-' + SMALL_WIDTH + '.jpg', width: d.width, height: d.height, smallWidth: SMALL_WIDTH, smallHeight: Math.round(d.height * SMALL_WIDTH / d.width) };
+    } catch (e) { return null; }
+  }
   const base = cover.replace(/\.png$/i, '');
   const full = base + '.jpg', small = base + '-' + SMALL_WIDTH + '.jpg';
   const fullPath = path.join(SITE_DIR, full), smallPath = path.join(SITE_DIR, small);

@@ -29,5 +29,12 @@
     "site/studio/assets.json",
     "netlify/edge-functions/lib/design-system.js",
     "site/assets/lifeuntox-logo.png",
+    "site/assets/lifeuntox-header-logo.png",
+    "site/assets/lifeuntox-mark.jpg",
+    "site/assets/notoxchef-logo.png",
+    "site/assets/partner-notoxchef.png",
+    "site/assets/covers/*.jpg",
+    "site/assets/banners/*.jpg",
+    "site/assets/guides/*.jpg",
     "images/fonts/*.ttf"
   ]
