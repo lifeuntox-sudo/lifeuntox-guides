@@ -916,5 +916,20 @@
     "keywords": ["wild caught salmon", "farmed salmon color added", "astaxanthin", "SalmoFan", "sockeye salmon", "pasture raised eggs", "egg yolk color fan", "undyed chicken", "air chilled chicken", "grocery buying guide"],
     "tags": ["seafood", "eggs", "poultry", "label reading", "food labels", "grocery swaps"],
     "desc": "That bright pink salmon fillet was gray until a farmer picked its shade from a color chart. Learn how to spot real wild salmon, pasture-raised eggs and undyed chicken, plus 8 vetted US grocery picks."
+  },
+  {
+    "slug": "daily-cancer-risk-swaps-checklist",
+    "reads": 0,
+    "code": "HABITS",
+    "title": "The Daily Cancer-Risk Swaps Checklist",
+    "sub": "Six everyday habits that add toxic load or stress your cells, what the science shows, and 8 vetted US swaps",
+    "cat": "Home",
+    "added": "2026-12-17",
+    "badge": "8 vetted swaps",
+    "color": "#1a4a1a",
+    "cover": "assets/covers/daily-cancer-risk-swaps-checklist-1.png",
+    "keywords": ["daily cancer risk swaps", "non-toxic daily habits", "microwave glass food containers", "aluminum-free deodorant", "charred meat HCA PAH", "stainless steel water bottle hot car", "analog bedside alarm clock", "meal spacing blood sugar"],
+    "tags": ["microplastics", "heavy metals", "chemical exposure", "sleep", "metabolism", "endocrine disruptors"],
+    "desc": "Six everyday habits add up fast. Get the plain-English science on microwaving plastic, aluminum deodorant, charred meat, bedside phones, hot-car bottles, and meal spacing, plus 8 vetted swaps."
   }
 ]
