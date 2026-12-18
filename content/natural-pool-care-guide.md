@@ -51,7 +51,7 @@ That label sets a target of 0.2 to 0.4 ppm of copper. It also says to keep 0.5 t
 The rules for public pools say the same thing. The CDC's Model Aquatic Health Code allows only EPA-registered copper and silver systems. It caps copper at 1.3 ppm and silver at 0.10 ppm, and it still requires the normal chlorine or bromine level, per the [CDC code](https://www.cdc.gov/model-aquatic-health-code/media/pdfs/2024/11/5th-Ed-MAHC-Code-508.pdf).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-pool-care-guide-promo-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-pool-care-guide-promo-3.jpg)
 **Less chlorine in the pool. Less ultra-processed food on the plate.**
 
 You cut harsh chemicals from your water. The Untoxic Diet cookbook does it for dinner: easy, affordable real-food recipes and meal plans.
@@ -167,7 +167,7 @@ Start with the test, then change one thing at a time.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-pool-care-guide-cta-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/natural-pool-care-guide-cta-3.jpg)
 Clean pool water is half of a lower-chemical home. Dinner is the other half.
 
 The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to make cooking without ultra-processed food an everyday habit.

@@ -49,7 +49,7 @@ Your water company must send you a water quality report every year by July 1. It
 You can find yours on your water bill, on your water company's website, or through the EPA's search tool, per the [EPA](https://www.epa.gov/ccr/ccr-information-consumers). If you have a private well, there is no report, so testing is up to you.
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/clean-drinking-water-at-home-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/clean-drinking-water-at-home-guide-promo-2.jpg)
 **Clean water first. Clean food next.**
 
 You are fixing what comes out of the tap. The food on your plate is the next easy win.
@@ -149,7 +149,7 @@ Five steps to cleaner, safer water at home.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/clean-drinking-water-at-home-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/clean-drinking-water-at-home-guide-cta-2.jpg)
 Your water is cleaner. Now let your cooking match it.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes clean meals simple.

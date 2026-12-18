@@ -58,7 +58,7 @@ The salt is not the active ingredient. The benefits that have real support come 
 :::
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/10-minute-salt-reset-guide-promo-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/10-minute-salt-reset-guide-promo-3.jpg)
 **Slow down your evening. Keep dinner simple too.**
 
 The Untoxic Diet cookbook gives you easy, affordable real-food recipes and meal plans, so a calm evening starts with a simple meal.
@@ -191,7 +191,7 @@ Five steps you can take this week.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/10-minute-salt-reset-guide-cta-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/10-minute-salt-reset-guide-cta-3.jpg)
 A calmer evening is easier when dinner is already sorted.
 
 The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to help you break free from ultra-processed food.

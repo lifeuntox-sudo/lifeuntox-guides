@@ -63,7 +63,7 @@ The same study found that 20% of the thiabendazole and 4.4% of the phosmet had s
 [Bob's Red Mill Baking Soda](https://www.amazon.com/dp/B078T4YT67?tag=lifeuntox-20) is a single-ingredient product. The company says it is mined from the earth and may contain trace amounts of naturally occurring aluminum, per its [support page](https://support.bobsredmill.com/hc/en-us/articles/32880825173907-Does-your-baking-soda-have-aluminum-in-it).
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/pantry-remedies-cheat-sheet-promo-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/pantry-remedies-cheat-sheet-promo-3.jpg)
 **Stock the pantry, then cook from it.**
 
 The Untoxic Diet cookbook turns real-food basics into easy, affordable dinners and meal plans, so your cleaner pantry gets used.
@@ -214,7 +214,7 @@ Five steps to try the best-backed tricks first.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/pantry-remedies-cheat-sheet-cta-2.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/pantry-remedies-cheat-sheet-cta-3.jpg)
 A cleaner pantry works best when you know what to make with it.
 
 The Untoxic Diet gives you easy, affordable real-food recipes and meal plans to help you break free from ultra-processed food.

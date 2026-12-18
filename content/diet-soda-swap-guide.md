@@ -49,7 +49,7 @@ Claims online that sweeteners damage the blood-brain barrier or inflame the brai
 The World Health Organization advises against using non-sugar sweeteners to control weight or lower disease risk, per the [WHO](https://www.who.int/news/item/15-05-2023-who-advises-not-to-use-non-sugar-sweeteners-for-weight-control-in-newly-released-guideline). The simplest takeaway is to move away from daily diet soda without going back to full-sugar soda.
 
 :::promo
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/diet-soda-swap-guide-promo-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/diet-soda-swap-guide-promo-2.jpg)
 **Ditching diet soda? Fix your plate too.**
 
 Once you start reading drink labels, the food labels come next. Real meals make the switch easy.
@@ -154,7 +154,7 @@ Two weeks to break the habit without white-knuckling it.
 :::
 
 :::cta Now Cook the Clean Way
-![The Untoxic Diet cookbook by Lifeuntox](assets/banners/diet-soda-swap-guide-cta-1.jpg)
+![The Untoxic Diet cookbook by Lifeuntox](assets/banners/diet-soda-swap-guide-cta-2.jpg)
 You just swapped the diet soda. Now make your meals just as clean.
 
 The Untoxic Diet: Real-Food Cookbook + Meal Plans by @lifeuntox makes real food simple.
